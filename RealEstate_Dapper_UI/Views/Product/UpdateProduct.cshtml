@@ -1,0 +1,76 @@
+@model UpdateProductDtos
+
+@{
+    ViewData["Title"] = "UpdateProduct";
+    Layout = "~/Views/Admin/Index.cshtml";
+}
+
+<div class="container-fluid pt-4 px-4">
+    <div class="row g-4">
+        <div class="col-12">
+            <div class="bg-light rounded h-100 p-4">
+                <h6 class="mb-4"> Ürün Güncelleme Sayfası</h6>
+                <form method="post">
+                    <input type="hidden" asp-for="ProductID" />
+                    <label>Ilan Basligi</label>
+                    <input type="text" asp-for="Title" class="form-control" />
+                    <br />
+                    <label>Sehir</label>
+                    <input type="text" asp-for="City" class="form-control" />
+                    <br />
+                    <label>Ilce</label>
+                    <input type="text" asp-for="District" class="form-control" />
+                    <br />
+                    <label>Adres</label>
+                    <input type="text" asp-for="Adress" class="form-control" />
+                    <br />
+                    <label>Kategori</label>
+                    <input type="text" asp-for="ProductCategory" class="form-control" />
+                    <br />
+                    <label>Fiyat</label>
+                    <input type="text" asp-for="Price" class="form-control" />
+                    <br />
+                    <label>Fotograf URL</label>
+                    <input type="text" asp-for="CoverImage" class="form-control" />
+                    <br />
+                    <label>Emlak Tipi (Daire, Villa vb.)</label>
+                    <input type="text" asp-for="Type" class="form-control" />
+                    <br />
+                    <label>İlan Açıklaması</label>
+                    <textarea asp-for="Description" class="form-control" rows="5"></textarea>
+                    <br />
+                    <hr />
+                    <h6 class="mb-3">Ürün Detayları</h6>
+
+                    <label>Toplam Oda Sayısı (Örn: 4)</label>
+                    <input type="text" asp-for="RoomCount" class="form-control" />
+                    <br />
+                    <label>Yatak Odası Sayısı</label>
+                    <input type="text" asp-for="BedRoomCount" class="form-control" />
+                    <br />
+                    <label>Banyo Sayısı</label>
+                    <input type="text" asp-for="BathCount" class="form-control" />
+                    <br />
+                    <label>Metrekare</label>
+                    <input type="text" asp-for="ProductSize" class="form-control" />
+                    <br />
+                    
+                    <label>Garaj Kapasitesi (Örn: 2 Araçlık)</label>
+                    <input type="text" asp-for="GarageSize" class="form-control" />
+                    <br />
+                    <label>Yapım Yılı</label>
+                    <input type="text" asp-for="BuiltYear" class="form-control" />
+                    <br />
+                    <label>Lokasyon Bilgisi</label>
+                    <input type="text" asp-for="Location" class="form-control" />
+                    <br />
+                    <label>Tanıtım Videosu URL</label>
+                    <input type="text" asp-for="VideoUrl" class="form-control" />
+                    <br />
+
+                    <button class="btn btn-primary">Ürünü Güncelle</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

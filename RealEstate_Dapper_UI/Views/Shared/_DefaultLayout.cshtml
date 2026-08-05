@@ -1,0 +1,36 @@
+
+@{
+    Layout = null;
+}
+
+<!--
+Author: W3layouts
+Author URL: http://w3layouts.com
+-->
+<!doctype html>
+<html lang="en">
+@await Component.InvokeAsync("_HeaderViewComponentPartial")
+  <body>
+
+<!--header-->
+@await Component.InvokeAsync("_NavbarViewComponentPartial")
+
+<!--/header-->
+
+<!-- contacts -->
+@RenderBody()
+<!-- //contacts -->
+ <!-- footers 20 -->
+    @await Component.InvokeAsync("_DefaultFooterComponentPartial")
+
+
+<!-- jQuery and Bootstrap JS -->
+    @await Component.InvokeAsync("_DefaultScriptComponentPartial")
+
+<!-- //MENU-JS -->
+
+<!-- bootstrap -->
+
+</body>
+
+</html>

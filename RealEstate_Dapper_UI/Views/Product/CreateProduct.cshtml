@@ -1,0 +1,46 @@
+@model CreateProductDtos
+@{
+    ViewData["Title"] = "CreateProduct";
+    Layout = "~/Views/Admin/Index.cshtml";
+}
+
+<div class="container-fluid pt-4 px-4">
+    <div class="row g-4">
+        <div class="col-12">
+            <div class="bg-light rounded h-100 p-4">
+                <h6 class="mb-4">Yeni Ürün Ekleme Sayfasi</h6>
+                <form method="post">
+                    <label>Ilan Basligi</label>
+                    <input type="text" asp-for="Title" class="form-control" />
+                    <br />
+                    <label>Sehir</label>
+                    <input type="text" asp-for="City" class="form-control" />
+                    <br />
+                    <label>Ilce</label>
+                    <input type="text" asp-for="District" class="form-control" />
+                    <br />
+                    <label>Adres</label>
+                    <input type="text" asp-for="Adress" class="form-control" />
+                    <br />
+                    <label>Kategori</label>
+                    <input type="datalist" asp-for="ProductCategory" class="form-control" />
+                    <br />
+                    <label>Fiyat</label>
+                    <input type="text" asp-for="Price" class="form-control" />
+                    <br />
+                    <label>Fotoğraf URL</label>
+                    <input type="text" asp-for="CoverImage" class="form-control" />
+                    <br />
+                    <label>Emlak Tipi (Daire, Villa vb.)</label>
+                    <input type="text" asp-for="Type" class="form-control" />
+                    <br />
+                    <label>İlan Açıklaması</label>
+                    <textarea asp-for="Description" class="form-control" rows="5"></textarea>
+                    <br />
+                    <button class="btn btn-primary"> Bilgileri Kaydet</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
