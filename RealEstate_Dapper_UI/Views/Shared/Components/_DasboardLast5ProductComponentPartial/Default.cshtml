@@ -1,4 +1,4 @@
-@model List<ResultProductDtos>
+﻿@model List<ResultProductDtos>
 @{
     int count = 0;
 }
@@ -16,7 +16,7 @@
                         <th scope="col"></th>
                         <th scope="col">Tarih</th>
                         <th scope="col">Başlık</th>
-                        <th scope="col">Şehir - İlçe</th>
+                        <th scope="col">Åehir - İlçe</th>
                         <th scope="col">Kategori</th>
                         <th scope="col">Fiyat</th>
                         <th scope="col">İlanı Gör</th>
@@ -31,7 +31,7 @@
                         <td>00.00.0000</td>
                         <td>@item.Title</td>
                         <td>@item.City - @item.District</td>
-                        <td>@item.ProductCategory</td>
+                        <td>@item.CategoryID</td>
                         <td>@item.Price</td>
                         <td><a class="btn btn-sm btn-primary" href="">İlanı Gör</a></td>
                     </tr>
@@ -41,3 +41,4 @@
         </div>
     </div>
 </div>
+

@@ -1,4 +1,4 @@
-@model UpdateProductDtos
+﻿@model UpdateProductDtos
 
 @{
     ViewData["Title"] = "UpdateProduct";
@@ -12,25 +12,25 @@
                 <h6 class="mb-4"> Ürün Güncelleme Sayfası</h6>
                 <form method="post">
                     <input type="hidden" asp-for="ProductID" />
-                    <label>Ilan Basligi</label>
+                    <label>İlan Başlığı</label>
                     <input type="text" asp-for="Title" class="form-control" />
                     <br />
-                    <label>Sehir</label>
+                    <label>Åehir</label>
                     <input type="text" asp-for="City" class="form-control" />
                     <br />
-                    <label>Ilce</label>
+                    <label>İlçe</label>
                     <input type="text" asp-for="District" class="form-control" />
                     <br />
                     <label>Adres</label>
-                    <input type="text" asp-for="Adress" class="form-control" />
+                    <input type="text" asp-for="Address" class="form-control" />
                     <br />
                     <label>Kategori</label>
-                    <input type="text" asp-for="ProductCategory" class="form-control" />
+                    <input type="text" asp-for="CategoryID" class="form-control" />
                     <br />
                     <label>Fiyat</label>
                     <input type="text" asp-for="Price" class="form-control" />
                     <br />
-                    <label>Fotograf URL</label>
+                    <label>Fotoğraf URL</label>
                     <input type="text" asp-for="CoverImage" class="form-control" />
                     <br />
                     <label>Emlak Tipi (Daire, Villa vb.)</label>
@@ -74,3 +74,5 @@
         </div>
     </div>
 </div>
+
+

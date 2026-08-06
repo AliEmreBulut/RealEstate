@@ -7,8 +7,8 @@
             @foreach(var item in Model ?? new List<ResultBottomGridDto>()) 
             {
             <div class="col-lg-4 col-md-6 grids-feature">
-                <div class="area-box no-box-shadow">
-                    <span class="@item.Icon"></span>
+                <div class="area-box no-box-shadow p-4">
+                    <span class="fa @item.Icon"></span>
                     <h4><a href="#feature" class="title-head">@item.Title</a></h4>
                     <p>@item.Description</p>
                     <a href="#more" class="more">Daha Fazlası <span class="fa fa-long-arrow-right"></span> </a>

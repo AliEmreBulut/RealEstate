@@ -1,4 +1,4 @@
-@{
+﻿@{
     ViewData["Title"] = "İlanlar";
     Layout = "~/Views/Shared/_DefaultLayout.cshtml";
 }
@@ -19,7 +19,8 @@
 <section class="locations-1" id="locations">
     <div class="locations py-5">
         <div class="container py-lg-5 py-md-4 py-2">
-            @await Component.InvokeAsync("_ListingComponentPartial")
+            @await Component.InvokeAsync("_ListingComponentPartial", new { page = ViewBag.Page })
         </div>
     </div>
 </section>
+

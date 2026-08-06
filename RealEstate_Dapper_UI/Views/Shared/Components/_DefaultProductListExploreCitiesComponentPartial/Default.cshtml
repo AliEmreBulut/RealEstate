@@ -1,4 +1,4 @@
-@model List<ResultPopularLocationDto>
+﻿@model List<ResultPopularLocationDto>
 
 <section class="locations-1 popular" id="locations">
     <div class="locations py-5">
@@ -9,7 +9,7 @@
             </div>
             <div class="row pt-5">
 
-                @foreach(var item in Model ?? new List<ResultPopularLocationDto>()) 
+                @foreach(var item in (Model ?? new List<ResultPopularLocationDto>()).Take(4)) 
                 {
                 <div class="col-lg-3 col-md-4 col-6 mb-3">
                     <a href="#url">
@@ -28,3 +28,4 @@
         </div>
     </div>
 </section>
+
