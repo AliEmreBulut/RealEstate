@@ -15574,7 +15574,7 @@ nav ul li a:hover {
 }
 
 .w3l-footers-20 .grid-col-4 {
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: repeat(4, 1fr);
   grid-gap: 30px;
 }
 
@@ -15636,11 +15636,15 @@ nav ul li a:hover {
 .w3l-footers-20 ul.links li a {
   font-size: 17px;
   line-height: 25px;
-  text-align: center;
+  text-align: left;
   color: #8289ab;
 }
 
-.w3l-footers-20 ul.links li,
+.w3l-footers-20 ul.links li {
+  display: block;
+  margin-bottom: 10px;
+}
+
 .w3l-footers-20 ul.social li {
   display: inline-block;
   margin-right: 15px;
