@@ -13,8 +13,9 @@ namespace RealEstate_Dapper_UI.Controllers
             _httpClientFactory = httpClientFactory;
         }
         
-        public IActionResult Index()
+        public IActionResult Index(int page = 1)
         {
+            ViewBag.Page = page;
             return View();
         }
     }

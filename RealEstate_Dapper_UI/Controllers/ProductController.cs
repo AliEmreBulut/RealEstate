@@ -60,7 +60,7 @@ namespace RealEstate_Dapper_UI.Controllers
             {
                 return RedirectToAction("Index");
             }
-            return View();
+            return RedirectToAction("Index");
         }
         [HttpGet]
         public async Task<IActionResult> UpdateProduct(int id)

@@ -1,4 +1,4 @@
-namespace RealEstate_Dapper_UI.Dtos.ProductDtos
+﻿namespace RealEstate_Dapper_UI.Dtos.ProductDtos
 {
     public class CreateProductDtos
     {
@@ -10,8 +10,18 @@ namespace RealEstate_Dapper_UI.Dtos.ProductDtos
         public string Type { get; set; }
         public string City { get; set; }
         public string District { get; set; }
-        public int ProductCategory { get; set; }
-        public string Adress { get; set; }
-        //public bool DealOfTheDay { get; set; }
+        public int CategoryID { get; set; }
+        public string Address { get; set; }
+        
+        // ProductDetails fields
+        public byte RoomCount { get; set; }
+        public byte BathCount { get; set; }
+        public byte BedRoomCount { get; set; }
+        public int ProductSize { get; set; }
+        public string GarageSize { get; set; }
+        public int BuiltYear { get; set; }
+        public string Location { get; set; }
+        public string VideoUrl { get; set; }
     }
 }
+

@@ -9,11 +9,14 @@ namespace RealEstate_Dapper_UI.Dtos.ListingDtos
         public decimal Price { get; set; }
         public string City { get; set; }
         public string Title{ get; set; }
-        public string Adress { get; set; }
+        public string CategoryName { get; set; }
+        public string Address { get; set; }
         public string Gorev { get; set; }
         public int BedRoomCount { get; set; }
         public int BathCount { get; set; }
         public int ProductSize { get; set; }
         public string Name { get; set; }
+        
     }
 }
+

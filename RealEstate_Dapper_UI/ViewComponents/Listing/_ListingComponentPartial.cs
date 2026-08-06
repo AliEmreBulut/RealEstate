@@ -13,7 +13,7 @@ namespace RealEstate_Dapper_UI.ViewComponents.Listing
             _httpClientFactory = httpClientFactory;
         }
 
-        public async Task<IViewComponentResult> InvokeAsync()
+        public async Task<IViewComponentResult> InvokeAsync(int page = 1)
         {
             try
             {
@@ -23,7 +23,14 @@ namespace RealEstate_Dapper_UI.ViewComponents.Listing
                 {
                     var jsonData = await responseMessage.Content.ReadAsStringAsync();
                     var values = JsonConvert.DeserializeObject<List<ResultListingDto>>(jsonData);
-                    return View(values ?? new List<ResultListingDto>());
+                    
+                    int pageSize = 6;
+                    ViewBag.CurrentPage = page;
+                    ViewBag.TotalPages = (int)Math.Ceiling((values?.Count ?? 0) / (double)pageSize);
+                    
+                    var pagedValues = values?.Skip((page - 1) * pageSize).Take(pageSize).ToList() ?? new List<ResultListingDto>();
+                    
+                    return View(pagedValues);
                 }
             }
             catch (Exception)
