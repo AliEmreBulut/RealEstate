@@ -1,4 +1,4 @@
-namespace RealEstate_Dapper_Api.Dtos.ProductDtos
+﻿namespace RealEstate_Dapper_Api.Dtos.ProductDtos
 {
     public class UpdateProductDto
     {
@@ -11,8 +11,8 @@ namespace RealEstate_Dapper_Api.Dtos.ProductDtos
         public string CoverImage { get; set; }
         public string Description { get; set; }
         public string Type { get; set; }
-        public string Adress { get; set; }
-        public int ProductCategory { get; set; }
+        public string Address { get; set; }
+        public int CategoryID { get; set; }
 
         // ProductDetails fields
         public int RoomCount { get; set; }
@@ -20,8 +20,9 @@ namespace RealEstate_Dapper_Api.Dtos.ProductDtos
         public int BedRoomCount { get; set; }
         public int ProductSize { get; set; }
         public string? GarageSize { get; set; }
-        public string? BuiltYear { get; set; }
+        public int? BuiltYear { get; set; }
         public string? Location { get; set; }
         public string? VideoUrl { get; set; }
     }
 }
+

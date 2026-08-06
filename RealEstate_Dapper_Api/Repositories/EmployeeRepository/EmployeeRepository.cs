@@ -34,7 +34,7 @@ namespace RealEstate_Dapper_Api.Repositories.EmployeeRepository
 
         public async Task DeleteEmployee(int id)
         {
-            string query = "Delete From Employee Where EmployeeID=@employeeID";
+            string query = "Update Employee Set Status=0 Where EmployeeID=@employeeID";
             var parameters = new DynamicParameters();
             parameters.Add("@employeeID", id);
             using (var connection = _context.CreateConnection())

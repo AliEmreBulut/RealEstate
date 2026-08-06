@@ -1,4 +1,4 @@
-namespace RealEstate_Dapper_Api.Dtos.ListingDto
+﻿namespace RealEstate_Dapper_Api.Dtos.ListingDto
 {
     public class ResultListingDto
     {
@@ -10,7 +10,7 @@ namespace RealEstate_Dapper_Api.Dtos.ListingDto
         public string CoverImage { get; set; }
         public string Description { get; set; }
         public string Type { get; set; }
-        public string Adress { get; set; }
+        public string Address { get; set; }
         public int BedRoomCount { get; set; }
         public int BathCount { get; set; }
         public int ProductSize { get; set; }
@@ -18,3 +18,4 @@ namespace RealEstate_Dapper_Api.Dtos.ListingDto
         public string Gorev { get; set; }
     }
 }
+

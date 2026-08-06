@@ -1,4 +1,4 @@
-using Dapper;
+﻿using Dapper;
 using RealEstate_Dapper_Api.Dtos.CategoryDtos;
 using RealEstate_Dapper_Api.Models.DapperContext;
 
@@ -46,7 +46,7 @@ namespace RealEstate_Dapper_Api.Repositories.StatisticsRepository
 
         public async Task<decimal> AverageProductPriceByRent()
         {
-            string query = "Select ISNULL(Avg(Price), 0) From Product inner join Category on Product.ProductCategory=Category.CategoryID where CategoryName='Kiralık'";
+            string query = "Select ISNULL(Avg(Price), 0) From Product inner join Category on Product.CategoryID=Category.CategoryID where CategoryName='KiralÄ±k'";
             using (var connection = _context.CreateConnection())
             {
                 var values = await connection.QueryFirstOrDefaultAsync<decimal>(query);
@@ -56,7 +56,7 @@ namespace RealEstate_Dapper_Api.Repositories.StatisticsRepository
 
         public async Task<decimal> AverageProductPriceBySale()
         {
-            string query = "Select ISNULL(Avg(Price), 0) From Product inner join Category on Product.ProductCategory=Category.CategoryID where CategoryName='Satılık'";
+            string query = "Select ISNULL(Avg(Price), 0) From Product inner join Category on Product.CategoryID=Category.CategoryID where CategoryName='SatÄ±lÄ±k'";
             using (var connection = _context.CreateConnection())
             {
                 var values = await connection.QueryFirstOrDefaultAsync<decimal>(query);
@@ -86,7 +86,7 @@ namespace RealEstate_Dapper_Api.Repositories.StatisticsRepository
 
         public async Task<string> CategoryNameByMaxProductCount()
         {
-            string query = "Select top(1) CategoryName,Count(*) From Product inner join Category on Product.ProductCategory=Category.CategoryID Group By CategoryName order by Count(*) Desc ";
+            string query = "Select top(1) CategoryName,Count(*) From Product inner join Category on Product.CategoryID=Category.CategoryID Group By CategoryName order by Count(*) Desc ";
             using (var connection = _context.CreateConnection())
             {
                 var values = await connection.QueryFirstOrDefaultAsync<string>(query);
@@ -176,3 +176,4 @@ namespace RealEstate_Dapper_Api.Repositories.StatisticsRepository
     }
 
 }
+

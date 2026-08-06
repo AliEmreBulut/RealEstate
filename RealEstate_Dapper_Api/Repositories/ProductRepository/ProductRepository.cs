@@ -15,8 +15,15 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
 
         public async Task CreateProduct(CreateProductDto createProductDto)
         {
-            string query = "Insert into Product (Title,Price,City,District,CoverImage,Description,Type,ProductCategory,Adress) " +
-                "values (@title,@price,@city,@district,@coverImage,@description,@type,@productCategory,@adress)";
+            string query = @"
+                Insert into Product (Title,Price,City,District,CoverImage,Description,Type,CategoryID,Address,Location) 
+                values (@title,@price,@city,@district,@coverImage,@description,@type,@CategoryID,@Address,@Location);
+                
+                DECLARE @newProductId INT = SCOPE_IDENTITY();
+                
+                Insert Into ProductDetails (ProductID, RoomCount, BathCount, BedRoomCount, GarageSize, BuiltYear, VideoUrl, ProductSize)
+                Values (@newProductId, @roomCount, @bathCount, @bedRoomCount, @garageSize, @builtYear, @videoUrl, @productSize);
+            ";
 
 
             var parameters = new DynamicParameters();
@@ -27,10 +34,18 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
             parameters.Add("@coverImage", createProductDto.CoverImage);
             parameters.Add("@description", createProductDto.Description);
             parameters.Add("@type", createProductDto.Type);
-            parameters.Add("@productCategory", createProductDto.ProductCategory);
-            parameters.Add("@adress", createProductDto.Adress);
-
-
+            parameters.Add("@CategoryID", createProductDto.CategoryID);
+            parameters.Add("@Address", createProductDto.Address);
+            parameters.Add("@Location", createProductDto.Location);
+            
+            // ProductDetails parameters
+            parameters.Add("@roomCount", createProductDto.RoomCount);
+            parameters.Add("@bathCount", createProductDto.BathCount);
+            parameters.Add("@bedRoomCount", createProductDto.BedRoomCount);
+            parameters.Add("@productSize", createProductDto.ProductSize);
+            parameters.Add("@garageSize", createProductDto.GarageSize);
+            parameters.Add("@builtYear", createProductDto.BuiltYear);
+            parameters.Add("@videoUrl", createProductDto.VideoUrl);
 
 
             using (var connection = _context.CreateConnection())
@@ -41,7 +56,7 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
 
         public async Task DeleteProduct(int id)
         {
-            string query = "Delete From Product Where ProductID=@productID";
+            string query = "Delete From ProductDetails Where ProductID=@productID; Delete From Product Where ProductID=@productID";
             var parameters = new DynamicParameters();
             parameters.Add("@productID", id);
             using (var connection = _context.CreateConnection())
@@ -52,7 +67,7 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
 
         public async Task<List<ResultProductDtos>> GetAllProductAsync()
         {
-            string query = "Select a.*,b.CategoryName From Product as a LEFT JOIN Category as b ON b.CategoryID = a.ProductCategory";
+            string query = "Select a.*,b.CategoryName From Product as a LEFT JOIN Category as b ON b.CategoryID = a.CategoryID";
            // string query = "Select * From Product";
             using (var connection = _context.CreateConnection())
             {
@@ -63,8 +78,8 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
 
         public async Task<List<ResultProductWithCategoryDto>> GetAllProductWithCategoryAsync()
         {
-            string query = "Select ProductID,Title,Price,City,District,CategoryName,CoverImage,Description,Adress,DealOfTheDay " +
-                "from Product inner join Category on Product.ProductCategory=Category.CategoryID";
+            string query = "Select ProductID,Title,Price,City,District,CategoryName,CoverImage,Description,Address,DealOfTheDay " +
+                "from Product inner join Category on Product.CategoryID=Category.CategoryID";
             using (var connection = _context.CreateConnection())
             {
                 var values = await connection.QueryAsync<ResultProductWithCategoryDto>(query);
@@ -74,11 +89,11 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
 
         public async Task<GetByIdProductDto> GetIdProduct(int id)
         {
-            string query = @"Select p.*, pd.RoomCount, pd.BathCount, pd.BedRoomCount, pd.GarageSize, pd.BuiltYear, pd.Location, pd.VideoUrl, pd.ProductSize,
+            string query = @"Select p.*, pd.RoomCount, pd.BathCount, pd.BedRoomCount, pd.GarageSize, pd.BuiltYear, pd.VideoUrl, pd.ProductSize,
             c.CategoryName, e.Name as EmployeeName, e.Title as EmployeeTitle, e.Mail as EmployeeMail, e.PhoneNumber as EmployeePhoneNumber, e.ImageUrl as EmployeeImageUrl
             From Product p 
             left join ProductDetails pd on p.ProductID = pd.ProductID 
-            inner join Category c on p.ProductCategory = c.CategoryID
+            inner join Category c on p.CategoryID = c.CategoryID
             inner join Employee e on p.EmployeeID = e.EmployeeID
             Where p.ProductID=@productID";
             var parameters = new DynamicParameters();
@@ -103,8 +118,8 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
 
         public async Task<List<ResultProductAdvertListWithCategoryByEmployeeDto>> GetProductAdvertListByEmployeeAsync(int id)
         {
-            string query = "Select ProductID,Title,Price,City,District,CategoryName,CoverImage,Description,Adress,DealOfTheDay from Product " +
-                "inner join Category on Product.ProductCategory=Category.CategoryID where EmployeeId=@employeeId";
+            string query = "Select ProductID,Title,Price,City,District,CategoryName,CoverImage,Description,Address,DealOfTheDay from Product " +
+                "inner join Category on Product.CategoryID=Category.CategoryID where EmployeeId=@employeeId";
             var parameters = new DynamicParameters();
             parameters.Add("@employeeId", id);
             using (var connection = _context.CreateConnection())
@@ -140,19 +155,19 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
         {
             string query = @"
                 Update Product Set Title=@title,Price=@price, City=@city,District=@district,CoverImage=@coverImage,
-                Description=@description,Type=@type,Adress=@adress,ProductCategory=@productCategory 
+                Description=@description,Type=@type,Address=@Address,CategoryID=@CategoryID, Location=@Location 
                 Where ProductID=@productID;
 
                 IF EXISTS (SELECT 1 FROM ProductDetails WHERE ProductID=@productID)
                 BEGIN
                     Update ProductDetails Set RoomCount=@roomCount, BathCount=@bathCount, BedRoomCount=@bedRoomCount, 
-                    GarageSize=@garageSize, BuiltYear=@builtYear, Location=@location, VideoUrl=@videoUrl, Price=@price, ProductSize=@productSize
+                    GarageSize=@garageSize, BuiltYear=@builtYear, VideoUrl=@videoUrl, ProductSize=@productSize
                     Where ProductID=@productID;
                 END
                 ELSE
                 BEGIN
-                    Insert Into ProductDetails (ProductID, RoomCount, BathCount, BedRoomCount, GarageSize, BuiltYear, Location, VideoUrl, Price, ProductSize)
-                    Values (@productID, @roomCount, @bathCount, @bedRoomCount, @garageSize, @builtYear, @location, @videoUrl, @price, @productSize);
+                    Insert Into ProductDetails (ProductID, RoomCount, BathCount, BedRoomCount, GarageSize, BuiltYear, VideoUrl, ProductSize)
+                    Values (@productID, @roomCount, @bathCount, @bedRoomCount, @garageSize, @builtYear, @videoUrl, @productSize);
                 END";
 
             var parameters = new DynamicParameters();
@@ -163,8 +178,9 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
             parameters.Add("@coverImage", updateProductDto.CoverImage);
             parameters.Add("@description", updateProductDto.Description);
             parameters.Add("@type", updateProductDto.Type);
-            parameters.Add("@adress", updateProductDto.Adress);
-            parameters.Add("@productCategory", updateProductDto.ProductCategory);
+            parameters.Add("@Address", updateProductDto.Address);
+            parameters.Add("@CategoryID", updateProductDto.CategoryID);
+            parameters.Add("@Location", updateProductDto.Location);
             parameters.Add("@productID", updateProductDto.ProductID);
             
             // ProductDetails parameters
@@ -174,7 +190,6 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
             parameters.Add("@productSize", updateProductDto.ProductSize);
             parameters.Add("@garageSize", updateProductDto.GarageSize);
             parameters.Add("@builtYear", updateProductDto.BuiltYear);
-            parameters.Add("@location", updateProductDto.Location);
             parameters.Add("@videoUrl", updateProductDto.VideoUrl);
 
             using (var connection = _context.CreateConnection())
@@ -184,3 +199,4 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
         }
     }
 }
+

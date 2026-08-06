@@ -10,8 +10,9 @@
         public string  CategoryName { get; set; }
         public string CoverImage { get; set; }
         public string Description { get; set; }
-        public string Adress { get; set; }
+        public string Address { get; set; }
         public bool DealOfTheDay { get; set; }
 
     }
 }
+

@@ -1,4 +1,4 @@
-namespace RealEstate_Dapper_Api.Dtos.ProductDtos
+﻿namespace RealEstate_Dapper_Api.Dtos.ProductDtos
 {
     public class ResultProductDtos
     {
@@ -9,11 +9,12 @@ namespace RealEstate_Dapper_Api.Dtos.ProductDtos
         public string District { get; set; }
         public string CoverImage{ get; set; }
         public string Type { get; set; }
-        public string Adress { get; set; }
+        public string Address { get; set; }
         public string CategoryName { get; set; }
         public string Description { get; set; }
-        public int ProductCategory { get; set; }
+        public int CategoryID { get; set; }
         
 
     }
 }
+
