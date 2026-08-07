@@ -1,20 +1,9 @@
-﻿@{
+@{
     ViewData["Title"] = "Hakkımızda / İletişim";
     Layout = "~/Views/Shared/_DefaultLayout.cshtml";
 }
 
-<!-- page header -->
-<section class="page-header-section">
-    <div class="container">
-        <h2>Hakkımızda / İletişim</h2>
-        <ul class="breadcrumb-nav">
-            <li><a href="/Default/Index/">Anasayfa</a></li>
-            <li><span class="separator fa fa-angle-right"></span></li>
-            <li class="active">Hakkımızda</li>
-        </ul>
-    </div>
-</section>
-<!-- //page header -->
+@await Component.InvokeAsync("_DefaultPageHeaderComponentPartial", new { pageTitle = "Hakkımızda / İletişim", breadcrumbActive = "Hakkımızda" })
 <!-- contacts -->
 <section class="w3l-contact-7 pt-5" id="contact">
     <div class="contacts-9 pt-lg-5 pt-md-4">
@@ -22,7 +11,7 @@
             <div class="top-map">
                 <div class="row map-content-9">
                     <div class="col-lg-8">
-                        <div class="contact-form">
+                        <div class="contact-form h-100">
                             <h5 class="mb-2">İletişim</h5>
                             <p class="mb-4">E-posta hesabınız yayımlanmayacak. Gerekli alanlar işaretleyin.* </p>
                             <form action="https://sendmail.w3layouts.com/submitForm" method="post" class="">
@@ -45,7 +34,7 @@
                         </div>
                     </div>
                     <div class="col-lg-4 cont-details">
-                        <address>
+                        <address class="h-100">
                             <h5 class="">Adresimiz</h5>
                             <p>
                                 <span class="fa fa-map-marker"></span>RealEstate satış ofisi, 32, My Street, Bursa, Türkiye 12401.

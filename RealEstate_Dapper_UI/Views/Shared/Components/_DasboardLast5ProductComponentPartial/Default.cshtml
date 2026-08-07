@@ -1,4 +1,4 @@
-﻿@model List<ResultProductDtos>
+@model List<ResultProductDto>
 @{
     int count = 0;
 }
@@ -16,25 +16,25 @@
                         <th scope="col"></th>
                         <th scope="col">Tarih</th>
                         <th scope="col">Başlık</th>
-                        <th scope="col">Åehir - İlçe</th>
+                        <th scope="col">Şehir - İlçe</th>
                         <th scope="col">Kategori</th>
                         <th scope="col">Fiyat</th>
                         <th scope="col">İlanı Gör</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach(var item in Model ?? new List<ResultProductDtos>()) 
+                    @foreach(var item in Model ?? new List<ResultProductDto>()) 
                     {
                         count++;
                         <tr>
-                        <td>@count</td>
-                        <td>00.00.0000</td>
-                        <td>@item.Title</td>
-                        <td>@item.City - @item.District</td>
-                        <td>@item.CategoryID</td>
-                        <td>@item.Price</td>
-                        <td><a class="btn btn-sm btn-primary" href="">İlanı Gör</a></td>
-                    </tr>
+                            <td>@count</td>
+                            <td>@(item.CreatedDate == DateTime.MinValue ? "-" : item.CreatedDate.ToString("dd-MMM-yyyy"))</td>
+                            <td>@(item.Title ?? "Başlıksız")</td>
+                            <td>@(item.City ?? "Belirtilmemiş") - @(item.District ?? "Belirtilmemiş")</td>
+                            <td>@(item.CategoryName ?? "Kategorisiz")</td>
+                            <td>@item.Price.ToString("N0") ₺</td>
+                            <td><a class="btn btn-sm btn-primary" href="/Property/Index/@item.ProductID">İlanı Gör</a></td>
+                        </tr>
                     }
                 </tbody>
             </table>

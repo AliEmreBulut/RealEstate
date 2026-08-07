@@ -26,25 +26,31 @@ namespace RealEstate_Dapper_Api.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateCategory(CreateCategoryDto createCategoryDto)
         {
+            if (createCategoryDto == null) return BadRequest("Geçersiz veri gönderildi.");
             await _categoryRepository.CreateCategory(createCategoryDto);
-            return Ok("Basarili bir sekilde eklendi");
+            return Ok("Başarıyla eklendi.");
         }
+
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteCategory(int id)
         {
+            if (id <= 0) return BadRequest("Geçersiz ID değeri.");
             await _categoryRepository.DeleteCategory(id);
-            return Ok("Basarili bir sekilde silindi");
+            return Ok("Başarıyla silindi.");
         }
+
         [HttpPut]
         public async Task<IActionResult> UpdateCategory(UpdateCategoryDto updateCategoryDto)
         {
+            if (updateCategoryDto == null) return BadRequest("Geçersiz veri gönderildi.");
             await _categoryRepository.UpdateCategory(updateCategoryDto);
-                return Ok("Kategori Basariyla Guncellendi");
+            return Ok("Başarıyla güncellendi.");
         }
         [HttpGet("{id}")]
         public async Task<IActionResult> GetCategory(int id)
         {
             var value = await _categoryRepository.GetCategory(id);
+            if (value == null) return NotFound("İlgili kayıt bulunamadı.");
             return Ok(value);
         }
         

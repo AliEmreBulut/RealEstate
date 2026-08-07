@@ -41,7 +41,17 @@ namespace RealEstate_Dapper_Api.Repositories.PopularLocationRepository
 
         public async Task<List<ResultPopularLocationDto>> GetAllPopularLocationAsync()
         {
-            string query = "Select PopularLocationID as LocationID, CityName, ImageUrl, (Select Count(*) From Product where Product.City = PopularLocation.CityName) as ProductCount From PopularLocation Order By ProductCount Desc";
+            string query = @"
+                SELECT TOP 4 
+                    0 AS LocationID, 
+                    City AS CityName, 
+                    MAX(CoverImage) AS ImageUrl, 
+                    COUNT(*) AS ProductCount 
+                FROM Product 
+                WHERE IsApproved = 1 AND City IS NOT NULL AND City != ''
+                GROUP BY City 
+                ORDER BY ProductCount DESC";
+            
             using (var connection = _context.CreateConnection())
             {
                 var values = await connection.QueryAsync<ResultPopularLocationDto>(query);

@@ -1,26 +1,14 @@
-﻿@{
+@{
     ViewData["Title"] = "İlanlar";
     Layout = "~/Views/Shared/_DefaultLayout.cshtml";
 }
 
-<!-- page header -->
-<section class="page-header-section">
-    <div class="container">
-        <h2>İlanlar</h2>
-        <ul class="breadcrumb-nav">
-            <li><a href="/Default/Index/">Anasayfa</a></li>
-            <li><span class="separator fa fa-angle-right"></span></li>
-            <li class="active">İlanlar</li>
-        </ul>
-    </div>
-</section>
-<!-- //page header -->
+@await Component.InvokeAsync("_DefaultPageHeaderComponentPartial", new { pageTitle = "İlanlar", breadcrumbActive = "İlanlar" })
 
 <section class="locations-1" id="locations">
     <div class="locations py-5">
         <div class="container py-lg-5 py-md-4 py-2">
-            @await Component.InvokeAsync("_ListingComponentPartial", new { page = ViewBag.Page })
+            @await Component.InvokeAsync("_ListingComponentPartial", new { page = ViewBag.Page ?? 1 })
         </div>
     </div>
 </section>
-

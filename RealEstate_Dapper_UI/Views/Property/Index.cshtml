@@ -5,18 +5,7 @@
     Layout = "~/Views/Shared/_DefaultLayout.cshtml";
 }
 
-<!-- page header -->
-<section class="page-header-section">
-    <div class="container">
-        <h2>İlan Detayları</h2>
-        <ul class="breadcrumb-nav">
-            <li><a href="/Default/Index/">Anasayfa</a></li>
-            <li><span class="separator fa fa-angle-right"></span></li>
-            <li class="active">İlan Detayları</li>
-        </ul>
-    </div>
-</section>
-<!-- //page header -->
+@await Component.InvokeAsync("_DefaultPageHeaderComponentPartial", new { pageTitle = "İlan Detayları", breadcrumbActive = "İlan Detayları" })
 
 <section class="w3l-blog post-content py-5">
     <div class="container py-lg-4 py-md-3 py-2">
@@ -28,7 +17,7 @@
                     </div>
                 </li>
                 <li>
-                    <span class="fa fa-clock-o"></span> İlan Yılı: @Model.BuiltYear
+                    <span class="fa fa-clock-o"></span> İlan Tarihi: @Model.CreatedDate.ToString("dd.MM.yyyy")
                 </li>
                 <li>
                     <span class="fa fa-map-marker"></span> @Model.District, @Model.City
@@ -59,7 +48,7 @@
                     </ol>
                     <div class="carousel-inner" style="border-radius:10px; overflow:hidden;">
                         <div class="carousel-item active">
-                            <img class="d-block w-100" style="height:500px; object-fit:cover;" src="@Model.CoverImage" alt="Kapak Fotoğrafı">
+                            <img class="d-block w-100" style="height:483.2px; object-fit:cover;" src="@Model.CoverImage" alt="Kapak Fotoğrafı">
                         </div>
                         @if (images != null)
                         {
@@ -99,7 +88,7 @@
                             <ul class="list-unstyled">
                                 <li class="mb-3"><span class="fa fa-arrows-alt mr-2 text-primary"></span> <strong>Metrekare:</strong> @Model.ProductSize m²</li>
                                 <li class="mb-3"><span class="fa fa-car mr-2 text-primary"></span> <strong>Garaj:</strong> @Model.GarageSize</li>
-                                <li class="mb-3"><span class="fa fa-calendar mr-2 text-primary"></span> <strong>Yapım Yılı:</strong> @Model.BuiltYear</li>
+                                <li class="mb-3"><span class="fa fa-calendar mr-2 text-primary"></span> <strong>Yapım Yılı:</strong> @(Model.BuiltYear.HasValue ? Model.BuiltYear.Value.ToString() : "-")</li>
                             </ul>
                         </div>
                     </div>
@@ -108,6 +97,7 @@
                     {
                         <h3 class="post-content-title mb-4">Tanıtım Videosu</h3>
                         <div class="embed-responsive embed-responsive-16by9 mb-5">
+                            @* 
                             @if (Model.VideoUrl.EndsWith(".mp4"))
                             {
                                 <video class="embed-responsive-item" controls>
@@ -119,6 +109,11 @@
                             {
                                 <iframe class="embed-responsive-item" src="@Model.VideoUrl" allowfullscreen></iframe>
                             }
+                            *@
+                            <video class="embed-responsive-item" controls>
+                                <source src="~/videos/house-tour.mp4" type="video/mp4">
+                                Tarayıcınız video oynatmayı desteklemiyor.
+                            </video>
                         </div>
                     }
 

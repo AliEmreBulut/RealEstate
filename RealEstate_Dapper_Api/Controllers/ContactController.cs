@@ -34,21 +34,24 @@ namespace RealEstate_Dapper_Api.Controllers
         public async Task<IActionResult> GetContact(int id)
         {
             var value = await _contactRepository.GetContact(id);
+            if (value == null) return NotFound("İlgili kayıt bulunamadı.");
             return Ok(value);
         }
 
         [HttpPost]
         public async Task<IActionResult> CreateContact(CreateContactDto createContactDto)
         {
+            if (createContactDto == null) return BadRequest("Geçersiz veri gönderildi.");
             await _contactRepository.CreateContact(createContactDto);
-            return Ok("Mesaj basarili bir sekilde gonderildi");
+            return Ok("Başarıyla gönderildi.");
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteContact(int id)
         {
+            if (id <= 0) return BadRequest("Geçersiz ID değeri.");
             await _contactRepository.DeleteContact(id);
-            return Ok("Mesaj basarili bir sekilde silindi");
+            return Ok("Başarıyla silindi.");
         }
     }
 }

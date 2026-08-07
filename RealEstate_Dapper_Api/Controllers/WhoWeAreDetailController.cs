@@ -25,25 +25,31 @@ namespace RealEstate_Dapper_Api.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateWhoWeAreDetail(CreateWhoWeAreDetailDto createWhoWeAreDetailDto)
         {
+            if (createWhoWeAreDetailDto == null) return BadRequest("Geçersiz veri gönderildi.");
             await _whoWeAreDetailRepository.CreateWhoWeAreDetail(createWhoWeAreDetailDto);
-            return Ok("Hakkimizda Basarili bir sekilde eklendi");
+            return Ok("Başarıyla eklendi.");
         }
+
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteWhoWeAreDetail(int id)
         {
+            if (id <= 0) return BadRequest("Geçersiz ID değeri.");
             await _whoWeAreDetailRepository.DeleteWhoWeAreDetail(id);
-            return Ok("Hakkimizda Basarili bir sekilde silindi");
+            return Ok("Başarıyla silindi.");
         }
+
         [HttpPut]
         public async Task<IActionResult> UpdateWhoWeAreDetail(UpdateWhoWeAreDetailDto updateWhoWeAreDetailDto)
         {
+            if (updateWhoWeAreDetailDto == null) return BadRequest("Geçersiz veri gönderildi.");
             await _whoWeAreDetailRepository.UpdateWhoWeAreDetail(updateWhoWeAreDetailDto);
-            return Ok("Hakkimizda Basarili bir sekilde Guncellendi");
+            return Ok("Başarıyla güncellendi.");
         }
         [HttpGet("{id}")]
         public async Task<IActionResult> GetWhoWeAreDetail(int id)
         {
             var value = await _whoWeAreDetailRepository.GetWhoWeAreDetail(id);
+            if (value == null) return NotFound("İlgili kayıt bulunamadı.");
             return Ok(value);
         }
     }

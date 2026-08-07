@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
-using RealEstate_Dapper_UI.Dtos.ListingDtos;
+using RealEstate_Dapper_UI.Dtos.ProductDtos;
 
 namespace RealEstate_Dapper_UI.Controllers
 {
@@ -20,3 +20,4 @@ namespace RealEstate_Dapper_UI.Controllers
         }
     }
 }
+

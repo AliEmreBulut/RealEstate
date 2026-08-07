@@ -12,7 +12,9 @@
         public string Description { get; set; }
         public string Address { get; set; }
         public bool DealOfTheDay { get; set; }
+        public DateTime CreatedDate { get; set; }
+        public bool IsApproved { get; set; }
+        public int? AppUserId { get; set; }
 
     }
 }
-

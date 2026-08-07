@@ -25,25 +25,31 @@ namespace RealEstate_Dapper_Api.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateService(CreateServiceDto createServiceDto)
         {
+            if (createServiceDto == null) return BadRequest("Geçersiz veri gönderildi.");
             await _serviceRepository.CreateService(createServiceDto);
-            return Ok("Servis Basarili bir sekilde eklendi");
+            return Ok("Başarıyla eklendi.");
         }
+
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteService(int id)
         {
+            if (id <= 0) return BadRequest("Geçersiz ID değeri.");
             await _serviceRepository.DeleteService(id);
-            return Ok("Servis Basarili bir sekilde silindi");
+            return Ok("Başarıyla silindi.");
         }
+
         [HttpPut]
         public async Task<IActionResult> UpdateService(UpdateServiceDto updateServiceDto)
         {
+            if (updateServiceDto == null) return BadRequest("Geçersiz veri gönderildi.");
             await _serviceRepository.UpdateService(updateServiceDto);
-            return Ok("Servis Basarili bir sekilde Guncellendi");
+            return Ok("Başarıyla güncellendi.");
         }
         [HttpGet("{id}")]
         public async Task<IActionResult> GetService(int id)
         {
             var value = await _serviceRepository.GetService(id);
+            if (value == null) return NotFound("İlgili kayıt bulunamadı.");
             return Ok(value);
         }
 

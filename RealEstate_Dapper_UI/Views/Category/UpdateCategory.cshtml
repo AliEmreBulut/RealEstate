@@ -1,4 +1,4 @@
-﻿@model UpdateCategoryDto
+@model UpdateCategoryDto
 @{
     ViewData["Title"] = "UpdateCategory";
     Layout = "~/Views/Admin/Index.cshtml";
@@ -8,16 +8,23 @@
     <div class="row g-4">
         <div class="col-12">
             <div class="bg-light rounded h-100 p-4">
-                <h6 class="mb-4"> Kategori Güncelleme Sayfasi</h6>
+                <h6 class="mb-4"> Kategori Güncelleme Sayfası</h6>
                 <form method="post">
                     <input type="hidden" asp-for="CategoryID" />
-                    <label>Kategori Adı</label>
-                    <input type="text" asp-for="CategoryName" class="form-control" />
-                    <br />
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Kategori Adı</label>
+                        <input type="text" asp-for="CategoryName" class="form-control" required minlength="3" />
+                    </div>
+
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" role="switch" id="categoryStatus" asp-for="CategoryStatus">
+                        <label class="form-check-label" for="categoryStatus">Durum (Aktif/Pasif)</label>
+                    </div>
+
                     <button class="btn btn-primary"> Kategoriyi Kaydet</button>
                 </form>
             </div>
         </div>
     </div>
-</div>
 

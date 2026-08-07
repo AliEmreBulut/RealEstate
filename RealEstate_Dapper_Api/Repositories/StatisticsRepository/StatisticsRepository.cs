@@ -1,4 +1,4 @@
-﻿using Dapper;
+using Dapper;
 using RealEstate_Dapper_Api.Dtos.CategoryDtos;
 using RealEstate_Dapper_Api.Models.DapperContext;
 
@@ -46,7 +46,7 @@ namespace RealEstate_Dapper_Api.Repositories.StatisticsRepository
 
         public async Task<decimal> AverageProductPriceByRent()
         {
-            string query = "Select ISNULL(Avg(Price), 0) From Product inner join Category on Product.CategoryID=Category.CategoryID where CategoryName='KiralÄ±k'";
+            string query = "Select ISNULL(Avg(Price), 0) From Product inner join Category on Product.CategoryID=Category.CategoryID where Type='Kiralık'";
             using (var connection = _context.CreateConnection())
             {
                 var values = await connection.QueryFirstOrDefaultAsync<decimal>(query);
@@ -56,7 +56,7 @@ namespace RealEstate_Dapper_Api.Repositories.StatisticsRepository
 
         public async Task<decimal> AverageProductPriceBySale()
         {
-            string query = "Select ISNULL(Avg(Price), 0) From Product inner join Category on Product.CategoryID=Category.CategoryID where CategoryName='SatÄ±lÄ±k'";
+            string query = "Select ISNULL(Avg(Price), 0) From Product inner join Category on Product.CategoryID=Category.CategoryID where Type='Satılık'";
             using (var connection = _context.CreateConnection())
             {
                 var values = await connection.QueryFirstOrDefaultAsync<decimal>(query);
@@ -146,7 +146,7 @@ namespace RealEstate_Dapper_Api.Repositories.StatisticsRepository
 
         public async Task<string> OldestBuildingYear()
         {
-            string query = "Select Top(1) BuiltYear From ProductDetails Order By BuiltYear Asc ";
+            string query = "Select Top(1) BuiltYear From ProductDetails Where BuiltYear <> 0 Order By BuiltYear Asc ";
             using (var connection = _context.CreateConnection())
             {
                 var values = await connection.QueryFirstOrDefaultAsync<string>(query);

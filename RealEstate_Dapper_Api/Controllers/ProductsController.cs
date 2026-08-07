@@ -22,24 +22,21 @@ namespace RealEstate_Dapper_Api.Controllers
             return Ok(values);
         }
 
-        //[HttpGet("ProductListWithCategory")]
-        //public async Task<IActionResult> ProductListWithCategory()
-        //{
-        //    var values = await _productRepository.GetAllProductWithCategoryAsync();
-        //    return Ok(values);
-        //}
+
         [HttpPut("ProductDealOfTheDayStatusChangeToTrue/{id}")]
         public async Task<IActionResult> ProductDealOfTheDayStatusChangeToTrue(int id)
         {
+            if (id <= 0) return BadRequest("Geçersiz ID değeri.");
             await _productRepository.ProductDealOfTheDayStatusChangeToTrue(id);
-            return Ok("İlan günün firsatlarina eklendi");
+            return Ok("İlan günün fırsatlarına eklendi.");
         }
 
         [HttpPut("ProductDealOfTheDayStatusChangeToFalse/{id}")]
         public async Task<IActionResult> ProductDealOfTheDayStatusChangeToFalse(int id)
         {
+            if (id <= 0) return BadRequest("Geçersiz ID değeri.");
             await _productRepository.ProductDealOfTheDayStatusChangeToFalse(id);
-            return Ok("Ilan gunu firsatlarindan cikarildi");
+            return Ok("İlan günün fırsatlarından çıkarıldı.");
         }
 
         [HttpGet("Last5ProductList")]
@@ -49,7 +46,7 @@ namespace RealEstate_Dapper_Api.Controllers
             return Ok(values);
         }
 
-        [HttpGet("ProductAdvertsListByEmployee")]
+        [HttpGet("ProductAdvertsListByEmployee/{id}")]
         public async Task<IActionResult> ProductAdvertsListByEmployee(int id)
         {
             var values = await _productRepository.GetProductAdvertListByEmployeeAsync(id);
@@ -60,26 +57,39 @@ namespace RealEstate_Dapper_Api.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteProduct(int id)
         {
+            if (id <= 0) return BadRequest("Geçersiz ID değeri.");
             await _productRepository.DeleteProduct(id);
-            return Ok("İlan basarili bir sekilde silindi");
+            return Ok("Başarıyla silindi.");
         }
+
         [HttpPut]
         public async Task<IActionResult> UpdateProduct(UpdateProductDto updateProductDto)
         {
+            if (updateProductDto == null) return BadRequest("Geçersiz veri gönderildi.");
             await _productRepository.UpdateProduct(updateProductDto);
-            return Ok("İlan Basariyla Guncellendi");
+            return Ok("Başarıyla güncellendi.");
         }
+
         [HttpPost]
         public async Task<IActionResult> CreateProduct(CreateProductDto createProductDto)
         {
+            if (createProductDto == null) return BadRequest("Geçersiz veri gönderildi.");
             await _productRepository.CreateProduct(createProductDto);
-            return Ok("İlan basarili bir sekilde eklendi");
+            return Ok("Başarıyla eklendi.");
         }
         [HttpGet("{id}")]
-        public async Task<IActionResult> GetIdProduct(int id)
+        public async Task<IActionResult> GetProductById(int id)
         {
             var value = await _productRepository.GetIdProduct(id);
+            if (value == null) return NotFound("İlgili kayıt bulunamadı.");
             return Ok(value);
+        }
+
+        [HttpGet("ProductListWithFullDetails")]
+        public async Task<IActionResult> ProductListWithFullDetails()
+        {
+            var values = await _productRepository.GetAllProductsWithFullDetailsAsync();
+            return Ok(values);
         }
     }
 }

@@ -9,9 +9,12 @@
     <div class="row g-4">
         <div class="col-12">
             <div class="bg-light rounded h-100 p-4">
-                <h6 class="mb-4">Biz Kimiz Listesi</h6>
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h6 class="mb-0">Biz Kimiz Listesi</h6>
+                        <a href="/WhoWeAre/CreateWhoWeAreDetail/" class="btn btn-outline-info">Açıklama Girişi</a>
+                    </div>
                 <div class="table-responsive">
-                    <table class="table">
+                    <table class="table table-hover align-middle">
                         <thead>
                             <tr>
                                 <th scope="col">#</th>
@@ -19,8 +22,7 @@
                                 <th scope="col">Alt Başlık</th>
                                 <th scope="col">Açıklama1</th>
                                 <th scope="col">Açıklama2</th>
-                                <th scope="col">Sil</th>
-                                <th scope="col">Güncelle</th>
+                                <th scope="col" class="text-end">İşlemler</th>
 
 
                             </tr>
@@ -36,8 +38,18 @@
                                     <td>@item.Description1</td>
                                     <td>@item.Description2</td>
 
-                                    <td><a href="/WhoWeAre/DeleteWhoWeAreDetail/@item.WhoWeAreDetailID" class="btn btn-outline-danger">Sil</a> </td>
-                                    <td><a href="/WhoWeAre/UpdateWhoWeAreDetail/@item.WhoWeAreDetailID" class="btn btn-outline-success">Güncelle</a> </td>
+                                    <td class="text-end text-nowrap align-middle">
+                                            <div class="d-inline-flex gap-1">
+                                                <a href="/WhoWeAre/UpdateWhoWeAreDetail/@item.WhoWeAreDetailID" class="btn btn-sm btn-outline-success">
+                                                    <i class="fa fa-edit me-1"></i>Güncelle
+                                                </a>
+                                                <form action="/WhoWeAre/DeleteWhoWeAreDetail/@item.WhoWeAreDetailID" method="post" class="d-inline" onsubmit="return confirmDelete(event, this)">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger btn-delete">
+                                                        <i class="fa fa-trash me-1"></i>Sil
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
 
 
                                 </tr>
@@ -45,11 +57,14 @@
 
                         </tbody>
                     </table>
-                    <a href="/WhoWeAre/CreateWhoWeAreDetail/" class="btn btn-outline-info">Açıklama Girişi</a>
+                    
                 </div>
             </div>
         </div>
     </div>
 </div>
+
+
+
 
 

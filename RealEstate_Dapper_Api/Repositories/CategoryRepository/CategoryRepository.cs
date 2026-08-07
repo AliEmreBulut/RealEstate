@@ -28,7 +28,7 @@ namespace RealEstate_Dapper_Api.Repositories.CategoryRepository
 
         public async Task DeleteCategory(int id)
         {
-            string query = "Delete From Category Where CategoryID=@CategoryID";
+            string query = "Update Category Set CategoryStatus=0 Where CategoryID=@categoryID";
             var parameters = new DynamicParameters();
             parameters.Add("@categoryID", id);   
             using (var connection = _context.CreateConnection())

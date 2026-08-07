@@ -22,14 +22,14 @@ namespace RealEstate_Dapper_UI.ViewComponents.Dashboard
                 if (responseMessage.IsSuccessStatusCode)
                 {
                     var jsonData = await responseMessage.Content.ReadAsStringAsync();
-                    var values = JsonConvert.DeserializeObject<List<ResultProductDtos>>(jsonData);
-                    return View(values ?? new List<ResultProductDtos>());
+                    var values = JsonConvert.DeserializeObject<List<ResultProductDto>>(jsonData);
+                    return View(values ?? new List<ResultProductDto>());
                 }
             }
             catch (Exception)
             {
             }
-            return View(new List<ResultProductDtos>());
+            return View(new List<ResultProductDto>());
         }
     }
 }

@@ -1,4 +1,4 @@
-﻿namespace RealEstate_Dapper_UI.Dtos.ProductDtos
+namespace RealEstate_Dapper_UI.Dtos.ProductDtos
 {
     public class ResultProductSingleDto
     {
@@ -18,7 +18,7 @@
         public int BedRoomCount { get; set; }
         public int ProductSize { get; set; }
         public string GarageSize { get; set; }
-        public int BuiltYear { get; set; }
+        public int? BuiltYear { get; set; }
         public string Location { get; set; }
         public string VideoUrl { get; set; }
 
@@ -28,6 +28,9 @@
         public string EmployeeMail { get; set; }
         public string EmployeePhoneNumber { get; set; }
         public string EmployeeImageUrl { get; set; }
+        public DateTime CreatedDate { get; set; }
+        public bool IsApproved { get; set; }
+        public int? AppUserId { get; set; }
+
     }
 }
-

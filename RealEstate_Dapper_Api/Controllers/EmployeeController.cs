@@ -25,26 +25,31 @@ namespace RealEstate_Dapper_Api.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateEmployee(CreateEmployeDto createEmployeDto)
         {
+            if (createEmployeDto == null) return BadRequest("Geçersiz veri gönderildi.");
             await _employeeRepository.CreateEmployee(createEmployeDto);
-            return Ok("Calisan Basarili bir sekilde eklendi");
+            return Ok("Başarıyla eklendi.");
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteEmployee(int id)
         {
+            if (id <= 0) return BadRequest("Geçersiz ID değeri.");
             await _employeeRepository.DeleteEmployee(id);
-            return Ok("Calisan Basarili bir sekilde silindi");
+            return Ok("Başarıyla silindi.");
         }
+
         [HttpPut]
         public async Task<IActionResult> UpdateEmployee(UpdateEmployeDto updateEmployeDto)
         {
+            if (updateEmployeDto == null) return BadRequest("Geçersiz veri gönderildi.");
             await _employeeRepository.UpdateEmployee(updateEmployeDto);
-            return Ok("Çalışan Basariyla Guncellendi");
+            return Ok("Başarıyla güncellendi.");
         }
         [HttpGet("{id}")]
         public async Task<IActionResult> GetEmployee(int id)
         {
             var value = await _employeeRepository.GetEmployee(id);
+            if (value == null) return NotFound("İlgili kayıt bulunamadı.");
             return Ok(value);
         }
     }

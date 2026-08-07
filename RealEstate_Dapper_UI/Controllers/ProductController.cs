@@ -15,7 +15,7 @@ namespace RealEstate_Dapper_UI.Controllers
         }
 
         public async Task<IActionResult> Index()
-        {
+        {   
             try
             {
                 var client = _httpClientFactory.CreateClient("ApiClient");
@@ -23,15 +23,15 @@ namespace RealEstate_Dapper_UI.Controllers
                 if (responseMessage.IsSuccessStatusCode)
                 {
                     var jsonData = await responseMessage.Content.ReadAsStringAsync();
-                    var values = JsonConvert.DeserializeObject<List<ResultProductDtos>>(jsonData);
-                    return View(values ?? new List<ResultProductDtos>());
+                    var values = JsonConvert.DeserializeObject<List<ResultProductDto>>(jsonData);
+                    return View(values ?? new List<ResultProductDto>());
                 }
             }
             catch (Exception)
             {
                 // API'ye bağlanılamadığında sayfa yine de açılsın
             }
-            return View(new List<ResultProductDtos>());
+            return View(new List<ResultProductDto>());
         }
         [HttpGet]
         public IActionResult CreateProduct()
@@ -39,7 +39,7 @@ namespace RealEstate_Dapper_UI.Controllers
             return View();
         }
         [HttpPost]
-        public async Task<IActionResult> CreateProduct(CreateProductDtos createProductDtos)
+        public async Task<IActionResult> CreateProduct(CreateProductDto createProductDtos)
         {
             var client = _httpClientFactory.CreateClient("ApiClient");
             var jsonData = JsonConvert.SerializeObject(createProductDtos);
@@ -47,17 +47,20 @@ namespace RealEstate_Dapper_UI.Controllers
             var responseMessage = await client.PostAsync("Products", stringContent);
             if (responseMessage.IsSuccessStatusCode)
             {
+                TempData["success"] = "Kayıt başarıyla eklendi.";
                 return RedirectToAction("Index");
             }
 
             return View();
         }
+        [HttpPost]
         public async Task<IActionResult> DeleteProduct(int id)
         {
             var client = _httpClientFactory.CreateClient("ApiClient");
             var responseMessage = await client.DeleteAsync($"Products/{id}");
             if (responseMessage.IsSuccessStatusCode)
             {
+                TempData["success"] = "Kayıt başarıyla silindi.";
                 return RedirectToAction("Index");
             }
             return RedirectToAction("Index");
@@ -70,13 +73,13 @@ namespace RealEstate_Dapper_UI.Controllers
             if (responseMessage.IsSuccessStatusCode)
             {
                 var jsonData = await responseMessage.Content.ReadAsStringAsync();
-                var values = JsonConvert.DeserializeObject<UpdateProductDtos>(jsonData);
+                var values = JsonConvert.DeserializeObject<UpdateProductDto>(jsonData);
                 return View(values);
             }
             return View();
         }
         [HttpPost]
-        public async Task<IActionResult> UpdateProduct(UpdateProductDtos updateProductDtos)
+        public async Task<IActionResult> UpdateProduct(UpdateProductDto updateProductDtos)
         {
             var client = _httpClientFactory.CreateClient("ApiClient");
             var jsonData = JsonConvert.SerializeObject(updateProductDtos);
@@ -84,9 +87,11 @@ namespace RealEstate_Dapper_UI.Controllers
             var responseMessage = await client.PutAsync($"Products/", stringContent);
             if (responseMessage.IsSuccessStatusCode)
             {
+                TempData["success"] = "Kayıt başarıyla güncellendi.";
                 return RedirectToAction("Index");
             }
             return View(updateProductDtos);
         }
     }
 }
+

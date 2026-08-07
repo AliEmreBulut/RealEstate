@@ -1,4 +1,4 @@
-﻿using Dapper;
+using Dapper;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using RealEstate_Dapper_Api.Dtos.LoginDto;
@@ -21,8 +21,12 @@ namespace RealEstate_Dapper_Api.Controllers
         [HttpPost]
         public async Task<IActionResult> SignIn(CreateLoginDto loginDto)
         {
-            string query = "Select * From AppUser Where Username=@username and Password=@password";
-            string query2 = "Select UserId From AppUser Where Username=@username and Password=@password";
+            if (string.IsNullOrWhiteSpace(loginDto.Username) || string.IsNullOrWhiteSpace(loginDto.Password))
+            {
+                return BadRequest("Kullanıcı adı veya şifre boş olamaz.");
+            }
+
+            string query = "Select UserId AS Id, Username From AppUser Where Username=@username and Password=@password";
 
             var parameters = new DynamicParameters();
             parameters.Add("@username", loginDto.Username);
@@ -30,20 +34,16 @@ namespace RealEstate_Dapper_Api.Controllers
             using (var connection = _context.CreateConnection())
             {
                 
-                var values = await connection.QueryFirstOrDefaultAsync<CreateLoginDto>(query, parameters);
-                var values2 = await connection.QueryFirstOrDefaultAsync<GetAppUserIdDto>(query2, parameters);
+                var values = await connection.QueryFirstOrDefaultAsync<GetCheckAppUserViewModel>(query, parameters);
                 if(values != null)
                 {
-                    GetCheckAppUserViewModel model = new GetCheckAppUserViewModel();
-                    model.Username = values.Username;
-                    model.Id = values2.UserId;
-                    var token = JwtTokenGenerator.GenerateToken(model);
+                    var token = JwtTokenGenerator.GenerateToken(values);
 
                     return Ok(token);
                 }
                 else
                 {
-                    return Ok("Basarisiz");
+                    return Unauthorized();
                 }
 
             }

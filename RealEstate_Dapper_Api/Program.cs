@@ -1,17 +1,7 @@
 using RealEstate_Dapper_Api.Hubs;
-using RealEstate_Dapper_Api.Models.DapperContext;
-using RealEstate_Dapper_Api.Repositories.BottomGridRepositories;
-using RealEstate_Dapper_Api.Repositories.CategoryRepository;
-using RealEstate_Dapper_Api.Repositories.ContactRepository;
-using RealEstate_Dapper_Api.Repositories.EmployeeRepository;
-using RealEstate_Dapper_Api.Repositories.ListingRepository;
-using RealEstate_Dapper_Api.Repositories.PopularLocationRepository;
-using RealEstate_Dapper_Api.Repositories.ProductRepository;
-using RealEstate_Dapper_Api.Repositories.ServiceRepository;
-using RealEstate_Dapper_Api.Repositories.StatisticsRepository;
-using RealEstate_Dapper_Api.Repositories.TestimonialRepository;
-using RealEstate_Dapper_Api.Repositories.WhoWeAreRepository;
-using RealEstate_Dapper_Api.Repositories.ProductImageRepositories;
+using RealEstate_Dapper_Api.Extensions;
+using FluentValidation.AspNetCore;
+using FluentValidation;
 
 
 
@@ -21,20 +11,10 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllers();
-builder.Services.AddTransient<Context>();
+builder.Services.AddFluentValidationAutoValidation().AddFluentValidationClientsideAdapters();
+builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 
-builder.Services.AddTransient<ICategoryRepository, CategoryRepository>();
-builder.Services.AddTransient<IProductRepository, ProductRepository>();
-builder.Services.AddTransient<IWhoWeAreDetailRepository, WhoWeAreDetailRepository>();
-builder.Services.AddTransient<IServiceRepository, ServiceRepository>();
-builder.Services.AddTransient<IBottomGridRepository, BottomGridRepository>();
-builder.Services.AddTransient<IPopularLocationRepository, PopularLocationRepository>();
-builder.Services.AddTransient<ITestimonialRepository, TestimonialRepository>();
-builder.Services.AddTransient<IEmployeeRepository, EmployeeRepository>();
-builder.Services.AddTransient<IStatisticsRepository, StatisticsRepository>();
-builder.Services.AddTransient<IContactRepository, ContactRepository>();
-builder.Services.AddTransient<IProductImageRepository, ProductImageRepository>();
-builder.Services.AddTransient<IListingRepository, ListingRepository>();
+builder.Services.AddRepositoryServices();
 
 
 

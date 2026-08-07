@@ -23,6 +23,9 @@
         public int? BuiltYear { get; set; }
         public string? Location { get; set; }
         public string? VideoUrl { get; set; }
+        public DateTime CreatedDate { get; set; }
+        public bool IsApproved { get; set; }
+        public int? AppUserId { get; set; }
+
     }
 }
-

@@ -26,28 +26,32 @@ namespace RealEstate_Dapper_Api.Controllers
         [HttpPost]
         public async Task<IActionResult> CreatePopularLocation(CreatePopularLocationDto createPopularLocationDto)
         {
+            if (createPopularLocationDto == null) return BadRequest("Geçersiz veri gönderildi.");
             await _popularLocationRepository.CreatePopularLocation(createPopularLocationDto);
-            return Ok("Popüler Konum Basarili bir sekilde eklendi");
+            return Ok("Başarıyla eklendi.");
         }
-        
+
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeletePopularLocation(int id)
         {
+            if (id <= 0) return BadRequest("Geçersiz ID değeri.");
             await _popularLocationRepository.DeletePopularLocation(id);
-            return Ok("Popüler Konum Basarili bir sekilde silindi");
+            return Ok("Başarıyla silindi.");
         }
-        
+
         [HttpPut]
         public async Task<IActionResult> UpdatePopularLocation(UpdatePopularLocationDto updatePopularLocationDto)
         {
+            if (updatePopularLocationDto == null) return BadRequest("Geçersiz veri gönderildi.");
             await _popularLocationRepository.UpdatePopularLocation(updatePopularLocationDto);
-            return Ok("Popüler Konum Basarili bir sekilde Guncellendi");
+            return Ok("Başarıyla güncellendi.");
         }
         
         [HttpGet("{id}")]
         public async Task<IActionResult> GetPopularLocation(int id)
         {
             var value = await _popularLocationRepository.GetPopularLocation(id);
+            if (value == null) return NotFound("İlgili kayıt bulunamadı.");
             return Ok(value);
         }
     }

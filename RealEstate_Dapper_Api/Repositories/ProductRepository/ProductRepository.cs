@@ -16,8 +16,8 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
         public async Task CreateProduct(CreateProductDto createProductDto)
         {
             string query = @"
-                Insert into Product (Title,Price,City,District,CoverImage,Description,Type,CategoryID,Address,Location) 
-                values (@title,@price,@city,@district,@coverImage,@description,@type,@CategoryID,@Address,@Location);
+                Insert into Product (Title,Price,City,District,CoverImage,Description,Type,CategoryID,Address,Location,CreatedDate,IsApproved,AppUserId) 
+                values (@title,@price,@city,@district,@coverImage,@description,@type,@CategoryID,@Address,@Location,@createdDate,@isApproved,@appUserId);
                 
                 DECLARE @newProductId INT = SCOPE_IDENTITY();
                 
@@ -37,6 +37,9 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
             parameters.Add("@CategoryID", createProductDto.CategoryID);
             parameters.Add("@Address", createProductDto.Address);
             parameters.Add("@Location", createProductDto.Location);
+            parameters.Add("@createdDate", createProductDto.CreatedDate);
+            parameters.Add("@isApproved", createProductDto.IsApproved);
+            parameters.Add("@appUserId", createProductDto.AppUserId);
             
             // ProductDetails parameters
             parameters.Add("@roomCount", createProductDto.RoomCount);
@@ -65,21 +68,21 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
             }
         }
 
-        public async Task<List<ResultProductDtos>> GetAllProductAsync()
+        public async Task<List<ResultProductDto>> GetAllProductAsync()
         {
             string query = "Select a.*,b.CategoryName From Product as a LEFT JOIN Category as b ON b.CategoryID = a.CategoryID";
            // string query = "Select * From Product";
             using (var connection = _context.CreateConnection())
             {
-                var values = await connection.QueryAsync<ResultProductDtos>(query);
+                var values = await connection.QueryAsync<ResultProductDto>(query);
                 return values.ToList();
             }
         }
 
         public async Task<List<ResultProductWithCategoryDto>> GetAllProductWithCategoryAsync()
         {
-            string query = "Select ProductID,Title,Price,City,District,CategoryName,CoverImage,Description,Address,DealOfTheDay " +
-                "from Product inner join Category on Product.CategoryID=Category.CategoryID";
+            string query = "Select ProductID,Title,Price,City,District,CategoryName,CoverImage,Description,Address,DealOfTheDay,CreatedDate,IsApproved,AppUserId " +
+                "from Product inner join Category on Product.CategoryID=Category.CategoryID where IsApproved = 1";
             using (var connection = _context.CreateConnection())
             {
                 var values = await connection.QueryAsync<ResultProductWithCategoryDto>(query);
@@ -105,12 +108,12 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
             }
         }
 
-        public async Task<List<ResultProductDtos>> GetLast5ProductAsync()
+        public async Task<List<ResultProductDto>> GetLast5ProductAsync()
         {
             string query = "Select Top(5) * From Product Where Type='Satilik' Order By ProductID Desc";
             using (var connection = _context.CreateConnection())
             {
-                var values = await connection.QueryAsync<ResultProductDtos>(query);
+                var values = await connection.QueryAsync<ResultProductDto>(query);
                 return values.ToList();
             }
         }
@@ -155,7 +158,8 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
         {
             string query = @"
                 Update Product Set Title=@title,Price=@price, City=@city,District=@district,CoverImage=@coverImage,
-                Description=@description,Type=@type,Address=@Address,CategoryID=@CategoryID, Location=@Location 
+                Description=@description,Type=@type,Address=@Address,CategoryID=@CategoryID, Location=@Location,
+                CreatedDate=@createdDate, IsApproved=@isApproved, AppUserId=@appUserId
                 Where ProductID=@productID;
 
                 IF EXISTS (SELECT 1 FROM ProductDetails WHERE ProductID=@productID)
@@ -182,6 +186,9 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
             parameters.Add("@CategoryID", updateProductDto.CategoryID);
             parameters.Add("@Location", updateProductDto.Location);
             parameters.Add("@productID", updateProductDto.ProductID);
+            parameters.Add("@createdDate", updateProductDto.CreatedDate);
+            parameters.Add("@isApproved", updateProductDto.IsApproved);
+            parameters.Add("@appUserId", updateProductDto.AppUserId);
             
             // ProductDetails parameters
             parameters.Add("@roomCount", updateProductDto.RoomCount);
@@ -195,6 +202,20 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
             using (var connection = _context.CreateConnection())
             {
                 await connection.ExecuteAsync(query, parameters);
+            }
+        }
+
+        public async Task<List<ResultProductListWithCategoryDto>> GetAllProductsWithFullDetailsAsync()
+        {
+            string query = "Select Product.ProductID,Product.Price,City,District,Product.Title,CoverImage,Employee.Title as Gorev,Product.Description,Product.Type,Address,ProductDetails.ProductSize,BedRoomCount,ProductDetails.RoomCount,BathCount,Employee.Name,Category.CategoryName,Employee.ImageUrl as EmployeeImageUrl,Product.CreatedDate " +
+                           "from Product " +
+                           "inner join Category on Product.CategoryID=Category.CategoryID " +
+                           "inner join Employee on Product.EmployeeID=Employee.EmployeeID " +
+                           "inner join ProductDetails on Product.ProductID=ProductDetails.ProductID;";
+            using (var connection = _context.CreateConnection())
+            {
+                var values = await connection.QueryAsync<ResultProductListWithCategoryDto>(query);
+                return values.ToList();
             }
         }
     }

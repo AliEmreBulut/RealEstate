@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using RealEstate_Dapper_UI.Dtos.BottomGridDtos;
 using System.Text;
@@ -47,17 +47,20 @@ namespace RealEstate_Dapper_UI.Controllers
             var responseMessage = await client.PostAsync("BottomGrids", stringContent);
             if (responseMessage.IsSuccessStatusCode)
             {
+                TempData["success"] = "İşlem başarıyla gerçekleştirildi.";
                 return RedirectToAction("Index");
             }
 
             return View();
         }
+        [HttpPost]
         public async Task<IActionResult> DeleteBottomGrid(int id)
         {
             var client = _httpClientFactory.CreateClient("ApiClient");
             var responseMessage = await client.DeleteAsync($"BottomGrids/{id}");
             if (responseMessage.IsSuccessStatusCode)
             {
+                TempData["success"] = "İşlem başarıyla gerçekleştirildi.";
                 return RedirectToAction("Index");
             }
             return View();
@@ -84,9 +87,12 @@ namespace RealEstate_Dapper_UI.Controllers
             var responseMessage = await client.PutAsync($"BottomGrids/", stringContent);
             if (responseMessage.IsSuccessStatusCode)
             {
+                TempData["success"] = "İşlem başarıyla gerçekleştirildi.";
                 return RedirectToAction("Index");
             }
             return View();
         }
     }
 }
+
+

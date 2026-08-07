@@ -1,50 +1,77 @@
-﻿@model List<ResultCategoryDto>
+@model List<ResultCategoryDto>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Kategori Listesi";
     Layout = "~/Views/Admin/Index.cshtml";
 }
-    
-
 
 <div class="container-fluid pt-4 px-4">
     <div class="row g-4">
-<div class="col-12">
-    <div class="bg-light rounded h-100 p-4">
-        <h6 class="mb-4">Kategori Listesi</h6>
-        <div class="table-responsive">
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th scope="col">#</th>
-                        <th scope="col">Kategori Adi</th>
-                        <th scope="col">Durum</th>
-                        <th scope="col">Sil</th>
-                        <th scope="col">Güncelle</th>
-                       
-                        
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach(var item in Model ?? new List<ResultCategoryDto>()) {
-                    <tr>
-                        <th scope="row">@item.CategoryID</th>
-                        <td>@item.CategoryName</td>
-                        <td>@item.CategoryStatus</td>
-                                    <td><a href="/Category/DeleteCategory/@item.CategoryID" onclick="return confirm ('Silmek istediginize emin misiniz?')" class="btn btn-outline-danger">Sil</a> </td>
-                       <td><a href="/Category/UpdateCategory/@item.CategoryID" class="btn btn-outline-success">Güncelle</a> </td>
-                             
-
-                    </tr>
-                            }
-                 
-                </tbody>
-            </table>
+        <div class="col-12">
+            <div class="bg-light rounded h-100 p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h6 class="mb-0">Kategori Listesi</h6>
                     <a href="/Category/CreateCategory" class="btn btn-outline-info">Yeni Kategori Girişi</a>
+                </div>
+
+                @* API Bağlantı veya Sunucu Hatası (ViewBag) *@
+                @if (ViewBag.ErrorMessage != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        @ViewBag.ErrorMessage
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th scope="col">#</th>
+                                <th scope="col">Kategori Adı</th>
+                                <th scope="col">Durum</th>
+                                <th scope="col" class="text-end">İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model == null || !Model.Any())
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-4">
+                                        Listelenecek kategori bulunamadı.
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var item in Model ?? new List<ResultCategoryDto>())
+                                {
+                                    <tr>
+                                        <th scope="row">@item.CategoryID</th>
+                                        <td>@(item.CategoryName ?? "Kategorisiz")</td>
+                                        <td>
+                                            @if (item.CategoryStatus)
+                                            {
+                                                <span class="badge bg-success">Aktif</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary">Pasif</span>
+                                            }
+                                        </td>
+                                        <td class="text-end">
+                                            <form action="/Category/DeleteCategory/@item.CategoryID" method="post" class="d-inline" onsubmit="return confirmDelete(event, this)">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger me-1">Sil</button>
+                                            </form>
+                                            <a href="/Category/UpdateCategory/@item.CategoryID" class="btn btn-sm btn-outline-success">Güncelle</a>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
-     </div>
-   </div>
-  </div>
+    </div>
 </div>
-
-

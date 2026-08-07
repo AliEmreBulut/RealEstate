@@ -26,25 +26,31 @@ namespace RealEstate_Dapper_Api.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateBottomGrid(CreateBottomGridDto createBottomGridDto)
         {
+            if (createBottomGridDto == null) return BadRequest("Geçersiz veri gönderildi.");
             await _bottomGridRepository.CreateBottomGrid(createBottomGridDto);
-            return Ok("Basarili bir sekilde eklendi");
+            return Ok("Başarıyla eklendi.");
         }
+
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteBottomGrid(int id)
         {
+            if (id <= 0) return BadRequest("Geçersiz ID değeri.");
             await _bottomGridRepository.DeleteBottomGrid(id);
-            return Ok("Basarili bir sekilde silindi");
+            return Ok("Başarıyla silindi.");
         }
+
         [HttpPut]
         public async Task<IActionResult> UpdateBottomGrid(UpdateBottomGridDto updateBottomGridDto)
         {
+            if (updateBottomGridDto == null) return BadRequest("Geçersiz veri gönderildi.");
             await _bottomGridRepository.UpdateBottomGrid(updateBottomGridDto);
-            return Ok("Kategori Basariyla Guncellendi");
+            return Ok("Başarıyla güncellendi.");
         }
         [HttpGet("{id}")]
         public async Task<IActionResult> GetBottomGrid(int id)
         {
             var value = await _bottomGridRepository.GetBottomGrid(id);
+            if (value == null) return NotFound("İlgili kayıt bulunamadı.");
             return Ok(value);
         }
     }

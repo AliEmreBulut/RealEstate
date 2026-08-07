@@ -1,4 +1,4 @@
-﻿
+
 
 @{
     Layout = null;
@@ -38,7 +38,36 @@
     
     @await Component.InvokeAsync("_AdminLayoutScriptComponentPartial")
 
+    @if (TempData["success"] != null)
+    {
+        <script>
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'success',
+                title: '@TempData["success"]',
+                showConfirmButton: false,
+                timer: 2500,
+                timerProgressBar: true
+            })
+        </script>
+    }
+    @if (TempData["error"] != null)
+    {
+        <script>
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'error',
+                title: '@TempData["error"]',
+                showConfirmButton: false,
+                timer: 2500,
+                timerProgressBar: true
+            })
+        </script>
+    }
 </body>
 
 </html>
+
 

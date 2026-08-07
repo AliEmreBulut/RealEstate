@@ -1,4 +1,4 @@
-﻿@model UpdateEmployeeDto
+@model UpdateEmployeeDto
 @{
     ViewData["Title"] = "UpdateEmployee";
     Layout = "~/Views/Admin/Index.cshtml";
@@ -12,19 +12,19 @@
                 <form method="post">
                     <input type="hidden" asp-for="EmployeeID" />
                     <label>Personel Adı</label>
-                    <input type="text" asp-for="Name" class="form-control" />
+                    <input type="text" asp-for="Name" class="form-control" required minlength="2" />
                     <br />
                     <label>Ünvanı</label>
-                    <input type="text" asp-for="Title" class="form-control" />
+                    <input type="text" asp-for="Title" class="form-control" required />
                     <br />
                     <label>Email</label>
-                    <input type="text" asp-for="Mail" class="form-control" />
+                    <input type="email" asp-for="Mail" class="form-control" required />
                     <br />
                     <label>Telefon Numarasi</label>
-                    <input type="text" asp-for="PhoneNumber" class="form-control" />
+                    <input type="tel" asp-for="PhoneNumber" class="form-control" pattern="[0-9]{11}" maxlength="11" placeholder="05xxxxxxxxx" required />
                     <br />
                     <label>Personel Fotografi</label>
-                    <input type="text" asp-for="ImageUrl" class="form-control" />
+                    <input type="text" asp-for="ImageUrl" class="form-control" required />
                     <br />
                     <button class="btn btn-primary"> Personeli Kaydet</button>
                 </form>

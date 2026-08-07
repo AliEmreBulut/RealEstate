@@ -53,17 +53,20 @@ namespace RealEstate_Dapper_UI.Controllers
             var responseMessage = await client.PostAsync("Employee", stringContent);
             if (responseMessage.IsSuccessStatusCode)
             {
+                TempData["success"] = "Kayıt başarıyla eklendi.";
                 return RedirectToAction("Index");
             }
 
             return View();
         }
+        [HttpPost]
         public async Task<IActionResult> DeleteEmployee(int id)
         {
             var client = _httpClientFactory.CreateClient("ApiClient");
             var responseMessage = await client.DeleteAsync($"Employee/{id}");
             if (responseMessage.IsSuccessStatusCode)
             {
+                TempData["success"] = "Kayıt başarıyla silindi.";
                 return RedirectToAction("Index");
             }
             return View();
@@ -90,9 +93,12 @@ namespace RealEstate_Dapper_UI.Controllers
             var responseMessage = await client.PutAsync($"Employee/", stringContent);
             if (responseMessage.IsSuccessStatusCode)
             {
+                TempData["success"] = "Kayıt başarıyla güncellendi.";
                 return RedirectToAction("Index");
             }
             return View();
         }
     }
 }
+
+

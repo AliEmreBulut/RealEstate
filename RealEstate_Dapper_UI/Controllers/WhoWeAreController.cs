@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using RealEstate_Dapper_UI.Dtos.EmployeeDtos;
 using RealEstate_Dapper_UI.Dtos.WhoWeAreDto;
@@ -50,18 +50,21 @@ namespace RealEstate_Dapper_UI.Controllers
             var responseMessage = await client.PostAsync("WhoWeAreDetail", stringContent);
             if (responseMessage.IsSuccessStatusCode)
             {
+                TempData["success"] = "İşlem başarıyla gerçekleştirildi.";
                 return RedirectToAction("Index");
             }
 
             return View();
         }
         
+        [HttpPost]
         public async Task<IActionResult> DeleteWhoWeAreDetail(int id)
         {
             var client = _httpClientFactory.CreateClient("ApiClient");
             var responseMessage = await client.DeleteAsync($"WhoWeAreDetail/{id}");
             if (responseMessage.IsSuccessStatusCode)
             {
+                TempData["success"] = "İşlem başarıyla gerçekleştirildi.";
                 return RedirectToAction("Index");
             }
             return View();
@@ -88,9 +91,12 @@ namespace RealEstate_Dapper_UI.Controllers
             var responseMessage = await client.PutAsync("WhoWeAreDetail", stringContent);
             if (responseMessage.IsSuccessStatusCode)
             {
+                TempData["success"] = "İşlem başarıyla gerçekleştirildi.";
                 return RedirectToAction("Index");
             }
             return View();
         }
     }
 }
+
+
