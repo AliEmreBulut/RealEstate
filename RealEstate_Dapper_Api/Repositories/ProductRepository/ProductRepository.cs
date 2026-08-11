@@ -201,7 +201,7 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
                 LEFT JOIN ProductDetails as pd ON pd.ProductID = a.ProductID
                 {whereClause};
 
-                SELECT a.ProductID, a.Price, a.City, a.District, a.Title, a.CoverImage, e.Title as Gorev, a.Description, a.Type, a.Address, pd.ProductSize, pd.BedRoomCount, pd.RoomCount, pd.BathCount, a.LivingRoomCount, e.Name, b.CategoryName, e.ImageUrl as EmployeeImageUrl, a.CreatedDate, a.PortfolioNo 
+                SELECT a.ProductID, a.Price, a.City, a.District, a.Title, a.CoverImage, e.Title as Gorev, a.Description, a.Type, a.Address, pd.ProductSize, pd.LandArea, pd.BedRoomCount, pd.RoomCount, pd.BathCount, a.LivingRoomCount, e.Name, b.CategoryName, e.ImageUrl as EmployeeImageUrl, a.CreatedDate, a.PortfolioNo 
                 FROM Product as a 
                 LEFT JOIN Category as b ON b.CategoryID = a.CategoryID
                 LEFT JOIN ProductDetails as pd ON pd.ProductID = a.ProductID
@@ -248,7 +248,7 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
 
         public async Task<List<string>> GetAllCitiesAsync()
         {
-            string query = "Select Distinct City From Product Where IsApproved=1 AND City IS NOT NULL AND City != ' Order By City";
+            string query = "Select Distinct City From Product Where IsApproved=1 AND City IS NOT NULL AND City != '' Order By City";
             using (var connection = _context.CreateConnection())
             {
                 var values = await connection.QueryAsync<string>(query);
@@ -485,7 +485,7 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
 
         public async Task<List<ResultProductListWithCategoryDto>> GetAllProductsWithFullDetailsAsync()
         {
-            string query = "Select Product.ProductID,Product.Price,City,District,Product.Title,CoverImage,Employee.Title as Gorev,Product.Description,Product.Type,Address,ProductDetails.ProductSize,BedRoomCount,ProductDetails.RoomCount,BathCount,Product.LivingRoomCount,Employee.Name,Category.CategoryName,Employee.ImageUrl as EmployeeImageUrl,Product.CreatedDate,Product.PortfolioNo " +
+            string query = "Select Product.ProductID,Product.Price,City,District,Product.Title,CoverImage,Employee.Title as Gorev,Product.Description,Product.Type,Address,ProductDetails.ProductSize,ProductDetails.LandArea,BedRoomCount,ProductDetails.RoomCount,BathCount,Product.LivingRoomCount,Employee.Name,Category.CategoryName,Employee.ImageUrl as EmployeeImageUrl,Product.CreatedDate,Product.PortfolioNo " +
                            "from Product " +
                            "inner join Category on Product.CategoryID=Category.CategoryID " +
                            "inner join Employee on Product.EmployeeID=Employee.EmployeeID " +

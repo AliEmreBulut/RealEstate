@@ -8,12 +8,12 @@
     <div class="row g-4">
         <div class="col-12">
             <div class="bg-light rounded h-100 p-4">
-                <h6 class="mb-4">Yeni Ýlan Ekleme Sayfasý</h6>
+                <h6 class="mb-4">Yeni Ä°lan Ekleme SayfasÄ±</h6>
                 <form method="post">
                     <!-- Temel Alanlar -->
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label>Ýlan Baþlýðý</label>
+                            <label>Ä°lan BaÅŸlÄ±ÄŸÄ±</label>
                             <input type="text" asp-for="Title" class="form-control" required minlength="5" />
                         </div>
                         <div class="col-md-6 mb-3">
@@ -23,15 +23,15 @@
                         <div class="col-md-4 mb-3">
                             <label>Kategori</label>
                             <select asp-for="CategoryID" asp-items="ViewBag.v" class="form-select" id="CategoryID">
-                                <option value="">Lütfen Kategori Seçin</option>
+                                <option value="">LÃ¼tfen Kategori SeÃ§in</option>
                             </select>
                         </div>
                         <div class="col-md-4 mb-3">
-                            <label>Þehir</label>
+                            <label>Åžehir</label>
                             <input type="text" asp-for="City" class="form-control" required />
                         </div>
                         <div class="col-md-4 mb-3">
-                            <label>Ýlçe</label>
+                            <label>Ä°lÃ§e</label>
                             <input type="text" asp-for="District" class="form-control" required />
                         </div>
                         <div class="col-md-6 mb-3">
@@ -39,82 +39,82 @@
                             <input type="text" asp-for="Address" class="form-control" />
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label>Emlak Tipi (Satýlýk, Kiralýk vb.)</label>
+                            <label>Emlak Tipi (SatÄ±lÄ±k, KiralÄ±k vb.)</label>
                             <input type="text" asp-for="Type" class="form-control" />
                         </div>
                         <div class="col-md-12 mb-3">
-                            <label>Kapak Fotoðrafý URL</label>
+                            <label>Kapak FotoÄŸrafÄ± URL</label>
                             <input type="text" asp-for="CoverImage" class="form-control" />
                         </div>
                     </div>
                     
                     <hr />
-                    <h6 class="mb-3 mt-4 text-primary">Diðer Fotoðraflar (Ýsteðe Baðlý)</h6>
+                    <h6 class="mb-3 mt-4 text-primary">DiÄŸer FotoÄŸraflar (Ä°steÄŸe BaÄŸlÄ±)</h6>
                     <div id="image-container">
                         <div class="input-group mb-2 image-row">
-                            <input type="text" name="Images" class="form-control" placeholder="Fotoðraf URL'si" />
+                            <input type="text" name="Images" class="form-control" placeholder="FotoÄŸraf URL'si" />
                             <button type="button" class="btn btn-outline-danger btn-remove-image">Sil</button>
                         </div>
                     </div>
-                    <button type="button" class="btn btn-outline-success btn-sm mb-3" id="btn-add-image">+ Yeni Fotoðraf Ekle</button>
+                    <button type="button" class="btn btn-outline-success btn-sm mb-3" id="btn-add-image">+ Yeni FotoÄŸraf Ekle</button>
                     
                     <hr />
-                    <h6 class="mb-3 mt-4 text-primary">Ýlan Detaylarý</h6>
+                    <h6 class="mb-3 mt-4 text-primary">Ä°lan DetaylarÄ±</h6>
                     
                     <div class="row">
-                        <!-- Konut / Daire Alanlarý -->
+                        <!-- Konut / Daire AlanlarÄ± -->
                         <div class="col-md-3 mb-3 dynamic-field house-field villa-field">
-                            <label id="lblRoomCount">Oda Sayýsý</label>
+                            <label id="lblRoomCount">Oda SayÄ±sÄ±</label>
                             <input type="number" asp-for="RoomCount" class="form-control" />
                         </div>
                         <div class="col-md-3 mb-3 dynamic-field house-field">
-                            <label>Salon Sayýsý (Opsiyonel)</label>
+                            <label>Salon SayÄ±sÄ± (Opsiyonel)</label>
                             <input type="number" asp-for="LivingRoomCount" class="form-control" />
                         </div>
                         <div class="col-md-3 mb-3 dynamic-field house-field commercial-field">
-                            <label>Banyo Sayýsý</label>
+                            <label>Banyo SayÄ±sÄ±</label>
                             <input type="number" asp-for="BathCount" class="form-control" />
                         </div>
                         <div class="col-md-3 mb-3 dynamic-field house-field">
-                            <label>Yatak Odasý</label>
+                            <label>Yatak OdasÄ±</label>
                             <input type="number" asp-for="BedRoomCount" class="form-control" />
                         </div>
                         <div class="col-md-3 mb-3 dynamic-field house-field commercial-field">
-                            <label>Bulunduðu Kat</label>
+                            <label>BulunduÄŸu Kat</label>
                             <input type="text" asp-for="Floor" class="form-control" />
                         </div>
                         <div class="col-md-3 mb-3 dynamic-field house-field villa-field">
-                            <label>Kat Sayýsý</label>
+                            <label>Kat SayÄ±sÄ±</label>
                             <input type="number" asp-for="TotalFloors" class="form-control" />
                         </div>
                         <div class="col-md-3 mb-3 dynamic-field house-field villa-field commercial-field">
-                            <label>Isýtma</label>
+                            <label>IsÄ±tma</label>
                             <input type="text" asp-for="Heating" class="form-control" />
                         </div>
                         
                         <!-- Boolean House Fields -->
                         <div class="col-md-3 mb-3 dynamic-field house-field d-flex align-items-end">
                             <div class="form-check">
-                                <input class="form-check-input" type="checkbox" asp-for="Balcony" value="true">
+                                <input class="form-check-input" type="checkbox" name="Balcony" value="true" @(Model?.Balcony.GetValueOrDefault() == true ? "checked" : "")>
                                 <label class="form-check-label">Balkon Var</label>
                             </div>
                         </div>
                         <div class="col-md-3 mb-3 dynamic-field house-field d-flex align-items-end">
                             <div class="form-check">
-                                <input class="form-check-input" type="checkbox" asp-for="Elevator" value="true">
-                                <label class="form-check-label">Asansör Var</label>
+                                <input class="form-check-input" type="checkbox" name="Elevator" value="true" @(Model?.Elevator.GetValueOrDefault() == true ? "checked" : "")>
+                                <label class="form-check-label">AsansÃ¶r Var</label>
                             </div>
                         </div>
                         <div class="col-md-3 mb-3 dynamic-field house-field d-flex align-items-end">
                             <div class="form-check">
-                                <input class="form-check-input" type="checkbox" asp-for="InSite" value="true">
-                                <label class="form-check-label">Site Ýçerisinde</label>
+                                <input class="form-check-input" type="checkbox" name="InSite" value="true" @(Model?.InSite.GetValueOrDefault() == true ? "checked" : "")>
+                                <label class="form-check-label">Site Ä°Ã§erisinde</label>
                             </div>
                         </div>
                         
-                        <!-- Arsa Alanlarý -->
+                        <!-- Arsa AlanlarÄ± -->
                         <div class="col-md-3 mb-3 dynamic-field land-field villa-field">
-                            <label>Arsa (m²)</label>
+                            <label>Arsa (mÂ²)</label>
                             <input type="number" asp-for="LandArea" class="form-control" />
                         </div>
                         <div class="col-md-3 mb-3 dynamic-field land-field">
@@ -138,15 +138,15 @@
                             <input type="text" asp-for="DeedStatus" class="form-control" />
                         </div>
                         
-                        <!-- Ýþ Yeri Alanlarý -->
+                        <!-- Ä°ÅŸ Yeri AlanlarÄ± -->
                         <div class="col-md-6 mb-3 dynamic-field commercial-field">
-                            <label>Ýþ Yeri Tipi (Dükkan, Ofis vb.)</label>
+                            <label>Ä°ÅŸ Yeri Tipi (DÃ¼kkan, Ofis vb.)</label>
                             <input type="text" asp-for="CommercialType" class="form-control" />
                         </div>
 
-                        <!-- Ortak Kullaným Alanlarý -->
+                        <!-- Ortak KullanÄ±m AlanlarÄ± -->
                         <div class="col-md-3 mb-3 dynamic-field house-field villa-field commercial-field">
-                            <label>Metrekare (Net m²)</label>
+                            <label>Metrekare (Net mÂ²)</label>
                             <input type="number" asp-for="ProductSize" class="form-control" />
                         </div>
                         <div class="col-md-3 mb-3 dynamic-field villa-field">
@@ -154,31 +154,31 @@
                             <input type="text" asp-for="GarageSize" class="form-control" />
                         </div>
                         <div class="col-md-3 mb-3 dynamic-field house-field villa-field commercial-field">
-                            <label>Yapým Yýlý (Örn: 2022)</label>
+                            <label>YapÄ±m YÄ±lÄ± (Ã–rn: 2022)</label>
                             <input type="number" asp-for="BuiltYear" class="form-control" />
                         </div>
                         <div class="col-md-3 mb-3 dynamic-field house-field villa-field commercial-field">
-                            <label>Yapý Durumu (Sýfýr, 2.El vb.)</label>
+                            <label>YapÄ± Durumu (SÄ±fÄ±r, 2.El vb.)</label>
                             <input type="text" asp-for="StructureStatus" class="form-control" />
                         </div>
                         <div class="col-md-3 mb-3 dynamic-field house-field villa-field commercial-field d-flex align-items-end">
                             <div class="form-check">
-                                <input class="form-check-input" type="checkbox" asp-for="EligibleForCredit" value="true">
+                                <input class="form-check-input" type="checkbox" name="EligibleForCredit" value="true" @(Model?.EligibleForCredit.GetValueOrDefault() == true ? "checked" : "")>
                                 <label class="form-check-label">Krediye Uygun</label>
                             </div>
                         </div>
 
                         <div class="col-md-6 mb-3">
-                            <label>Konum Baðlantýsý (Maps vb.)</label>
+                            <label>Konum BaÄŸlantÄ±sÄ± (Maps vb.)</label>
                             <input type="text" asp-for="Location" class="form-control" />
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label>Tanýtým Videosu URL (Varsa)</label>
+                            <label>TanÄ±tÄ±m Videosu URL (Varsa)</label>
                             <input type="text" asp-for="VideoUrl" class="form-control" />
                         </div>
                     </div>
 
-                    <label>Ýlan Açýklamasý</label>
+                    <label>Ä°lan AÃ§Ä±klamasÄ±</label>
                     <textarea asp-for="Description" class="form-control" rows="5"></textarea>
                     <br />
                     <button class="btn btn-primary" type="submit">Bilgileri Kaydet</button>
@@ -192,30 +192,30 @@
     <script>
         $(document).ready(function () {
             
-            // Dinamik Alan Göster/Gizle Mantýðý
+            // Dinamik Alan GÃ¶ster/Gizle MantÄ±ÄŸÄ±
             function toggleFields() {
                 var categoryText = $("#CategoryID option:selected").text().trim().toLowerCase();
                 
-                // Tüm dinamik alanlarý gizle ve disable yap
+                // TÃ¼m dinamik alanlarÄ± gizle ve disable yap
                 $(".dynamic-field").hide().find("input, select").prop("disabled", true);
                 
                 if (categoryText.includes("daire") || categoryText.includes("konut")) {
                     $(".house-field").show().find("input, select").prop("disabled", false);
-                    $("#lblRoomCount").text("Oda Sayýsý");
+                    $("#lblRoomCount").text("Oda SayÄ±sÄ±");
                 } 
                 else if (categoryText.includes("arsa")) {
                     $(".land-field").show().find("input, select").prop("disabled", false);
                 } 
                 else if (categoryText.includes("villa")) {
                     $(".villa-field").show().find("input, select").prop("disabled", false);
-                    $("#lblRoomCount").text("Oda Sayýsý");
+                    $("#lblRoomCount").text("Oda SayÄ±sÄ±");
                 } 
-                else if (categoryText.includes("iþ yeri") || categoryText.includes("is yeri") || categoryText.includes("ticari")) {
+                else if (categoryText.includes("iÅŸ yeri") || categoryText.includes("is yeri") || categoryText.includes("ticari")) {
                     $(".commercial-field").show().find("input, select").prop("disabled", false);
-                    $("#lblRoomCount").text("Bölüm Sayýsý");
+                    $("#lblRoomCount").text("BÃ¶lÃ¼m SayÄ±sÄ±");
                 } 
                 else {
-                    // Kategori seçilmediðinde veya diðer kategorilerde genel alanlarý göster
+                    // Kategori seÃ§ilmediÄŸinde veya diÄŸer kategorilerde genel alanlarÄ± gÃ¶ster
                     $(".house-field").show().find("input, select").prop("disabled", false);
                 }
             }
@@ -223,10 +223,10 @@
             $("#CategoryID").change(toggleFields);
             toggleFields();
 
-            // Çoklu Fotoðraf Ekleme
+            // Ã‡oklu FotoÄŸraf Ekleme
             $("#btn-add-image").click(function () {
                 var newRow = '<div class="input-group mb-2 image-row">' +
-                             '<input type="text" name="Images" class="form-control" placeholder="Fotoðraf URL\'si" />' +
+                             '<input type="text" name="Images" class="form-control" placeholder="FotoÄŸraf URL\'si" />' +
                              '<button type="button" class="btn btn-outline-danger btn-remove-image">Sil</button>' +
                              '</div>';
                 $("#image-container").append(newRow);

@@ -5,7 +5,7 @@
 
 #owl-property .owl-nav {
     position: absolute;
-    top: 62%;
+    top: 50%;
     width: 100%;
     transform: translateY(-50%);
     display: flex;

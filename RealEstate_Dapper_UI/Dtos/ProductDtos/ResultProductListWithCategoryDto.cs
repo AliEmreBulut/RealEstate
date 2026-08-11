@@ -1,4 +1,4 @@
-﻿namespace RealEstate_Dapper_UI.Dtos.ProductDtos
+namespace RealEstate_Dapper_UI.Dtos.ProductDtos
 {
     public class ResultProductListWithCategoryDto
     {
@@ -21,6 +21,7 @@
         public int? BedRoomCount { get; set; }
         public int? BathCount { get; set; }
         public int? ProductSize { get; set; }
+        public int? LandArea { get; set; }
         public string Name { get; set; }
         public string EmployeeImageUrl { get; set; }
         public int? RoomCount { get; set; }
