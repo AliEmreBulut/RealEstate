@@ -25,6 +25,7 @@ namespace RealEstate_Dapper_Api.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateWhoWeAreDetail(CreateWhoWeAreDetailDto createWhoWeAreDetailDto)
         {
+            if (!ModelState.IsValid) return BadRequest(ModelState);
             if (createWhoWeAreDetailDto == null) return BadRequest("Geçersiz veri gönderildi.");
             await _whoWeAreDetailRepository.CreateWhoWeAreDetail(createWhoWeAreDetailDto);
             return Ok("Başarıyla eklendi.");
@@ -41,6 +42,7 @@ namespace RealEstate_Dapper_Api.Controllers
         [HttpPut]
         public async Task<IActionResult> UpdateWhoWeAreDetail(UpdateWhoWeAreDetailDto updateWhoWeAreDetailDto)
         {
+            if (!ModelState.IsValid) return BadRequest(ModelState);
             if (updateWhoWeAreDetailDto == null) return BadRequest("Geçersiz veri gönderildi.");
             await _whoWeAreDetailRepository.UpdateWhoWeAreDetail(updateWhoWeAreDetailDto);
             return Ok("Başarıyla güncellendi.");
@@ -54,3 +56,4 @@ namespace RealEstate_Dapper_Api.Controllers
         }
     }
 }
+

@@ -26,6 +26,7 @@ namespace RealEstate_Dapper_Api.Controllers
         [HttpPost]
         public async Task<IActionResult> CreatePopularLocation(CreatePopularLocationDto createPopularLocationDto)
         {
+            if (!ModelState.IsValid) return BadRequest(ModelState);
             if (createPopularLocationDto == null) return BadRequest("Geçersiz veri gönderildi.");
             await _popularLocationRepository.CreatePopularLocation(createPopularLocationDto);
             return Ok("Başarıyla eklendi.");
@@ -42,6 +43,7 @@ namespace RealEstate_Dapper_Api.Controllers
         [HttpPut]
         public async Task<IActionResult> UpdatePopularLocation(UpdatePopularLocationDto updatePopularLocationDto)
         {
+            if (!ModelState.IsValid) return BadRequest(ModelState);
             if (updatePopularLocationDto == null) return BadRequest("Geçersiz veri gönderildi.");
             await _popularLocationRepository.UpdatePopularLocation(updatePopularLocationDto);
             return Ok("Başarıyla güncellendi.");
@@ -56,3 +58,4 @@ namespace RealEstate_Dapper_Api.Controllers
         }
     }
 }
+

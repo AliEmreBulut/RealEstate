@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using RealEstate_Dapper_Api.Tools;
 
@@ -17,3 +17,4 @@ namespace RealEstate_Dapper_Api.Controllers
 
     }
 }
+

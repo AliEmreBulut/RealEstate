@@ -25,6 +25,7 @@ namespace RealEstate_Dapper_Api.Controllers
         [HttpPost]
         public async Task<IActionResult> CreatePropertyRequest(CreatePropertyRequestDto createPropertyRequestDto)
         {
+            if (!ModelState.IsValid) return BadRequest(ModelState);
             if (createPropertyRequestDto == null) return BadRequest("Geçersiz veri gönderildi.");
             await _propertyRequestRepository.CreatePropertyRequestAsync(createPropertyRequestDto);
             return Ok("Başarıyla oluşturuldu.");
@@ -47,3 +48,4 @@ namespace RealEstate_Dapper_Api.Controllers
         }
     }
 }
+

@@ -16,7 +16,7 @@ namespace RealEstate_Dapper_Api.Repositories.TestimonialRepository
         
             public async Task<List<ResultTestimonialDto>> GetAllTestimonialAsync()
             {
-                string query = "Select * From Testimonial";
+                string query = "Select TestimonialID, NameSurname, Title, Comment, Status From Testimonial";
                 using (var connection = _context.CreateConnection())
                 {
                     var values = await connection.QueryAsync<ResultTestimonialDto>(query);
@@ -51,7 +51,7 @@ namespace RealEstate_Dapper_Api.Repositories.TestimonialRepository
 
             public async Task<GetByIdTestimonialDto> GetTestimonialById(int id)
             {
-                string query = "Select * From Testimonial Where TestimonialID=@testimonialID";
+                string query = "Select TestimonialID, NameSurname, Title, Comment, Status From Testimonial Where TestimonialID=@testimonialID";
                 var parameters = new DynamicParameters();
                 parameters.Add("@testimonialID", id);
                 using (var connection = _context.CreateConnection())
@@ -77,4 +77,5 @@ namespace RealEstate_Dapper_Api.Repositories.TestimonialRepository
             }
     }
 }
+
 

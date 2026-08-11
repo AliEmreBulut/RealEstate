@@ -16,9 +16,29 @@ namespace RealEstate_Dapper_Api.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> ProductList()
+        public async Task<IActionResult> ProductList([FromQuery] int page = 1, [FromQuery] int pageSize = 10)
         {
-            var values = await _productRepository.GetAllProductAsync();
+            if (page < 1) page = 1;
+            if (pageSize < 1) pageSize = 10;
+            
+            var values = await _productRepository.GetAllProductAsync(page, pageSize);
+            return Ok(values);
+        }
+
+        [HttpGet("ResultProductWithSearchList")]
+        public async Task<IActionResult> ResultProductWithSearchList([FromQuery] string searchKeyValue = "", [FromQuery] int propertyCategoryId = 0, [FromQuery] string city = "", [FromQuery] int page = 1, [FromQuery] int pageSize = 10)
+        {
+            if (page < 1) page = 1;
+            if (pageSize < 1) pageSize = 10;
+            
+            var values = await _productRepository.ResultProductWithSearchList(searchKeyValue, propertyCategoryId, city, page, pageSize);
+            return Ok(values);
+        }
+
+        [HttpGet("GetAllCities")]
+        public async Task<IActionResult> GetAllCities()
+        {
+            var values = await _productRepository.GetAllCitiesAsync();
             return Ok(values);
         }
 
@@ -65,6 +85,7 @@ namespace RealEstate_Dapper_Api.Controllers
         [HttpPut]
         public async Task<IActionResult> UpdateProduct(UpdateProductDto updateProductDto)
         {
+            if (!ModelState.IsValid) return BadRequest(ModelState);
             if (updateProductDto == null) return BadRequest("Geçersiz veri gönderildi.");
             await _productRepository.UpdateProduct(updateProductDto);
             return Ok("Başarıyla güncellendi.");
@@ -73,6 +94,7 @@ namespace RealEstate_Dapper_Api.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateProduct(CreateProductDto createProductDto)
         {
+            if (!ModelState.IsValid) return BadRequest(ModelState);
             if (createProductDto == null) return BadRequest("Geçersiz veri gönderildi.");
             await _productRepository.CreateProduct(createProductDto);
             return Ok("Başarıyla eklendi.");
@@ -93,4 +115,5 @@ namespace RealEstate_Dapper_Api.Controllers
         }
     }
 }
+
 

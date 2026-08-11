@@ -1,8 +1,8 @@
-@model List<ResultProductDto>
+@model RealEstate_Dapper_UI.Dtos.PagedResult<ResultProductDto>
 @{
     ViewData["Title"] = "Index";
     Layout = "~/Views/Admin/Index.cshtml";
-    int count = 0;
+    int count = Model != null ? (Model.PageNumber - 1) * Model.PageSize : 0;
 }
 
 
@@ -32,7 +32,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach (var item in Model ?? new List<ResultProductDto>())
+                            @foreach (var item in Model?.Items ?? new List<ResultProductDto>())
                             {
                                 count++;
                                 <tr>
@@ -63,6 +63,27 @@
                         </tbody>
                     </table>
                     
+                    @if (Model != null && Model.TotalPages > 1)
+                    {
+                        <nav aria-label="Page navigation" class="mt-4">
+                            <ul class="pagination justify-content-center">
+                                <li class="page-item @(Model.PageNumber <= 1 ? "disabled" : "")">
+                                    <a class="page-link" href="?page=@(Model.PageNumber - 1)" tabindex="-1" aria-disabled="true">Önceki</a>
+                                </li>
+                                
+                                @for (int i = 1; i <= Model.TotalPages; i++)
+                                {
+                                    <li class="page-item @(i == Model.PageNumber ? "active" : "")">
+                                        <a class="page-link" href="?page=@i">@i</a>
+                                    </li>
+                                }
+                                
+                                <li class="page-item @(Model.PageNumber >= Model.TotalPages ? "disabled" : "")">
+                                    <a class="page-link" href="?page=@(Model.PageNumber + 1)">Sonraki</a>
+                                </li>
+                            </ul>
+                        </nav>
+                    }
                 </div>
             </div>
         </div>

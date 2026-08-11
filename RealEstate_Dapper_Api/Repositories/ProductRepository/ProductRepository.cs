@@ -1,7 +1,8 @@
 using Dapper;
 using RealEstate_Dapper_Api.Dtos.ProductDtos;
 using RealEstate_Dapper_Api.Models.DapperContext;
-
+using RealEstate_Dapper_Api.Dtos;
+using System.Data;
 namespace RealEstate_Dapper_Api.Repositories.ProductRepository
 {
     public class ProductRepository : IProductRepository
@@ -15,73 +16,249 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
 
         public async Task CreateProduct(CreateProductDto createProductDto)
         {
-            string query = @"
-                Insert into Product (Title,Price,City,District,CoverImage,Description,Type,CategoryID,Address,Location,CreatedDate,IsApproved,AppUserId) 
-                values (@title,@price,@city,@district,@coverImage,@description,@type,@CategoryID,@Address,@Location,@createdDate,@isApproved,@appUserId);
-                
-                DECLARE @newProductId INT = SCOPE_IDENTITY();
-                
-                Insert Into ProductDetails (ProductID, RoomCount, BathCount, BedRoomCount, GarageSize, BuiltYear, VideoUrl, ProductSize)
-                Values (@newProductId, @roomCount, @bathCount, @bedRoomCount, @garageSize, @builtYear, @videoUrl, @productSize);
+            string portfolioNo = "P" + new Random().Next(10000000, 99999999).ToString();
+            if (createProductDto.CreatedDate == default(DateTime))
+                createProductDto.CreatedDate = DateTime.Now;
+
+            string queryProduct = @"
+                Insert into Product (Title,Price,City,District,CoverImage,Description,Type,CategoryID,Address,Location,CreatedDate,IsApproved,AppUserId,LivingRoomCount,PortfolioNo) 
+                values (@title,@price,@city,@district,@coverImage,@description,@type,@CategoryID,@Address,@Location,@createdDate,@isApproved,@appUserId,@livingRoomCount,@portfolioNo);
+                SELECT CAST(SCOPE_IDENTITY() as int);
             ";
 
+            string queryDetails = @"
+                Insert Into ProductDetails (ProductID, RoomCount, BathCount, BedRoomCount, GarageSize, BuiltYear, VideoUrl, ProductSize,
+                Heating, Floor, TotalFloors, Balcony, Elevator, InSite, EligibleForCredit, DeedStatus, StructureStatus, LandArea, Ada, Parsel, Emsal, Gabari, CommercialType, StructureType)
+                Values (@productID, @roomCount, @bathCount, @bedRoomCount, @garageSize, @builtYear, @videoUrl, @productSize,
+                @heating, @floor, @totalFloors, @balcony, @elevator, @inSite, @eligibleForCredit, @deedStatus, @structureStatus, @landArea, @ada, @parsel, @emsal, @gabari, @commercialType, @structureType);
+            ";
 
-            var parameters = new DynamicParameters();
-            parameters.Add("@title", createProductDto.Title);
-            parameters.Add("@price", createProductDto.Price);
-            parameters.Add("@city", createProductDto.City);
-            parameters.Add("@district", createProductDto.District);
-            parameters.Add("@coverImage", createProductDto.CoverImage);
-            parameters.Add("@description", createProductDto.Description);
-            parameters.Add("@type", createProductDto.Type);
-            parameters.Add("@CategoryID", createProductDto.CategoryID);
-            parameters.Add("@Address", createProductDto.Address);
-            parameters.Add("@Location", createProductDto.Location);
-            parameters.Add("@createdDate", createProductDto.CreatedDate);
-            parameters.Add("@isApproved", createProductDto.IsApproved);
-            parameters.Add("@appUserId", createProductDto.AppUserId);
-            
-            // ProductDetails parameters
-            parameters.Add("@roomCount", createProductDto.RoomCount);
-            parameters.Add("@bathCount", createProductDto.BathCount);
-            parameters.Add("@bedRoomCount", createProductDto.BedRoomCount);
-            parameters.Add("@productSize", createProductDto.ProductSize);
-            parameters.Add("@garageSize", createProductDto.GarageSize);
-            parameters.Add("@builtYear", createProductDto.BuiltYear);
-            parameters.Add("@videoUrl", createProductDto.VideoUrl);
-
+            string queryImage = "Insert Into ProductImage (ImageUrl, ProductID) Values (@imageUrl, @productID);";
 
             using (var connection = _context.CreateConnection())
             {
-                await connection.ExecuteAsync(query, parameters);
+                connection.Open();
+                using (var transaction = connection.BeginTransaction())
+                {
+                    try
+                    {
+                        var parameters = new DynamicParameters();
+                        parameters.Add("@title", createProductDto.Title);
+                        parameters.Add("@price", createProductDto.Price);
+                        parameters.Add("@city", createProductDto.City);
+                        parameters.Add("@district", createProductDto.District);
+                        parameters.Add("@coverImage", createProductDto.CoverImage);
+                        parameters.Add("@description", createProductDto.Description);
+                        parameters.Add("@type", createProductDto.Type);
+                        parameters.Add("@CategoryID", createProductDto.CategoryID);
+                        parameters.Add("@Address", createProductDto.Address);
+                        parameters.Add("@Location", createProductDto.Location);
+                        parameters.Add("@createdDate", createProductDto.CreatedDate);
+                        parameters.Add("@isApproved", createProductDto.IsApproved);
+                        parameters.Add("@appUserId", createProductDto.AppUserId);
+                        parameters.Add("@livingRoomCount", createProductDto.LivingRoomCount);
+                        parameters.Add("@portfolioNo", portfolioNo);
+
+                        int newProductId = await connection.QuerySingleAsync<int>(queryProduct, parameters, transaction);
+
+                        var detailParams = new DynamicParameters();
+                        detailParams.Add("@productID", newProductId);
+                        detailParams.Add("@roomCount", createProductDto.RoomCount);
+                        detailParams.Add("@bathCount", createProductDto.BathCount);
+                        detailParams.Add("@bedRoomCount", createProductDto.BedRoomCount);
+                        detailParams.Add("@productSize", createProductDto.ProductSize);
+                        detailParams.Add("@garageSize", createProductDto.GarageSize);
+                        detailParams.Add("@builtYear", createProductDto.BuiltYear);
+                        detailParams.Add("@videoUrl", createProductDto.VideoUrl);
+                        
+                        detailParams.Add("@heating", createProductDto.Heating);
+                        detailParams.Add("@floor", createProductDto.Floor);
+                        detailParams.Add("@totalFloors", createProductDto.TotalFloors);
+                        detailParams.Add("@balcony", createProductDto.Balcony);
+                        detailParams.Add("@elevator", createProductDto.Elevator);
+                        detailParams.Add("@inSite", createProductDto.InSite);
+                        detailParams.Add("@eligibleForCredit", createProductDto.EligibleForCredit);
+                        detailParams.Add("@deedStatus", createProductDto.DeedStatus);
+                        detailParams.Add("@structureStatus", createProductDto.StructureStatus);
+                        detailParams.Add("@landArea", createProductDto.LandArea);
+                        detailParams.Add("@ada", createProductDto.Ada);
+                        detailParams.Add("@parsel", createProductDto.Parsel);
+                        detailParams.Add("@emsal", createProductDto.Emsal);
+                        detailParams.Add("@gabari", createProductDto.Gabari);
+                        detailParams.Add("@commercialType", createProductDto.CommercialType);
+                        detailParams.Add("@structureType", createProductDto.StructureType);
+
+                        await connection.ExecuteAsync(queryDetails, detailParams, transaction);
+
+                        if (createProductDto.Images != null && createProductDto.Images.Any())
+                        {
+                            foreach (var imageUrl in createProductDto.Images)
+                            {
+                                if(!string.IsNullOrWhiteSpace(imageUrl))
+                                {
+                                    var imgParams = new DynamicParameters();
+                                    imgParams.Add("@imageUrl", imageUrl);
+                                    imgParams.Add("@productID", newProductId);
+                                    await connection.ExecuteAsync(queryImage, imgParams, transaction);
+                                }
+                            }
+                        }
+
+                        transaction.Commit();
+                    }
+                    catch (Exception)
+                    {
+                        transaction.Rollback();
+                        throw;
+                    }
+                }
             }
         }
 
         public async Task DeleteProduct(int id)
         {
-            string query = "Delete From ProductDetails Where ProductID=@productID; Delete From Product Where ProductID=@productID";
-            var parameters = new DynamicParameters();
-            parameters.Add("@productID", id);
             using (var connection = _context.CreateConnection())
             {
-                await connection.ExecuteAsync(query, parameters);
+                connection.Open();
+                using(var transaction = connection.BeginTransaction())
+                {
+                    try
+                    {
+                        var parameters = new DynamicParameters();
+                        parameters.Add("@productID", id);
+                        await connection.ExecuteAsync("Delete From ProductImage Where ProductID=@productID", parameters, transaction);
+                        await connection.ExecuteAsync("Delete From ProductDetails Where ProductID=@productID", parameters, transaction);
+                        await connection.ExecuteAsync("Delete From Product Where ProductID=@productID", parameters, transaction);
+                        transaction.Commit();
+                    }
+                    catch(Exception)
+                    {
+                        transaction.Rollback();
+                        throw;
+                    }
+                }
             }
         }
 
-        public async Task<List<ResultProductDto>> GetAllProductAsync()
+        public async Task<PagedResult<ResultProductDto>> GetAllProductAsync(int pageNumber = 1, int pageSize = 10)
         {
-            string query = "Select a.*,b.CategoryName From Product as a LEFT JOIN Category as b ON b.CategoryID = a.CategoryID";
-           // string query = "Select * From Product";
+            string query = @"
+                SELECT COUNT(*) FROM Product;
+                SELECT a.ProductID, a.Title, a.Price, a.City, a.District, a.CoverImage, a.Type, a.Address, a.Description, a.CategoryID, a.CreatedDate, a.IsApproved, a.AppUserId, a.PortfolioNo, b.CategoryName 
+                FROM Product as a 
+                LEFT JOIN Category as b ON b.CategoryID = a.CategoryID
+                ORDER BY a.ProductID DESC
+                OFFSET (@pageNumber - 1) * @pageSize ROWS FETCH NEXT @pageSize ROWS ONLY;
+            ";
+
+            var parameters = new DynamicParameters();
+            parameters.Add("@pageNumber", pageNumber);
+            parameters.Add("@pageSize", pageSize);
+
             using (var connection = _context.CreateConnection())
             {
-                var values = await connection.QueryAsync<ResultProductDto>(query);
+                using (var multi = await connection.QueryMultipleAsync(query, parameters))
+                {
+                    var totalCount = await multi.ReadFirstAsync<int>();
+                    var items = (await multi.ReadAsync<ResultProductDto>()).ToList();
+
+                    return new PagedResult<ResultProductDto>
+                    {
+                        Items = items,
+                        TotalCount = totalCount,
+                        PageNumber = pageNumber,
+                        PageSize = pageSize
+                    };
+                }
+            }
+        }
+
+        public async Task<PagedResult<ResultProductListWithCategoryDto>> ResultProductWithSearchList(string searchKeyValue, int propertyCategoryId, string city, int pageNumber = 1, int pageSize = 10)
+        {
+            var parameters = new DynamicParameters();
+            
+            string whereClause = "WHERE a.IsApproved = 1 ";
+            
+            if (!string.IsNullOrEmpty(searchKeyValue))
+            {
+                whereClause += "AND (a.Title LIKE @search OR a.Description LIKE @search OR pd.RoomCount LIKE @search) ";
+                parameters.Add("@search", "%" + searchKeyValue + "%");
+            }
+            if (propertyCategoryId > 0)
+            {
+                whereClause += "AND a.CategoryID = @categoryId ";
+                parameters.Add("@categoryId", propertyCategoryId);
+            }
+            if (!string.IsNullOrEmpty(city))
+            {
+                whereClause += "AND a.City = @city ";
+                parameters.Add("@city", city);
+            }
+
+            string query = $@"
+                SELECT COUNT(*) 
+                FROM Product as a 
+                LEFT JOIN ProductDetails as pd ON pd.ProductID = a.ProductID
+                {whereClause};
+
+                SELECT a.ProductID, a.Price, a.City, a.District, a.Title, a.CoverImage, e.Title as Gorev, a.Description, a.Type, a.Address, pd.ProductSize, pd.BedRoomCount, pd.RoomCount, pd.BathCount, a.LivingRoomCount, e.Name, b.CategoryName, e.ImageUrl as EmployeeImageUrl, a.CreatedDate, a.PortfolioNo 
+                FROM Product as a 
+                LEFT JOIN Category as b ON b.CategoryID = a.CategoryID
+                LEFT JOIN ProductDetails as pd ON pd.ProductID = a.ProductID
+                LEFT JOIN Employee as e ON a.EmployeeID = e.EmployeeID
+                {whereClause}
+                ORDER BY a.ProductID DESC
+                OFFSET (@pageNumber - 1) * @pageSize ROWS FETCH NEXT @pageSize ROWS ONLY;
+            ";
+
+            parameters.Add("@pageNumber", pageNumber);
+            parameters.Add("@pageSize", pageSize);
+
+            using (var connection = _context.CreateConnection())
+            {
+                using (var multi = await connection.QueryMultipleAsync(query, parameters))
+                {
+                    var totalCount = await multi.ReadFirstAsync<int>();
+                    var items = (await multi.ReadAsync<ResultProductListWithCategoryDto>()).ToList();
+                    
+                    foreach(var item in items)
+                    {
+                        item.Features = new List<PropertyFeature>();
+                        
+                        if (item.ProductSize.HasValue) item.Features.Add(new PropertyFeature { Title = "Metrekare", Value = item.ProductSize + " m²", Icon = "fa-expand" });
+                        
+                        if (item.RoomCount.HasValue) {
+                            string rVal = item.LivingRoomCount.HasValue ? item.RoomCount.ToString() + "+" + item.LivingRoomCount.ToString() : item.RoomCount.ToString();
+                            item.Features.Add(new PropertyFeature { Title = "Oda Sayısı", Value = rVal, Icon = "fa-bed" });
+                        }
+                        
+                        if (item.BathCount.HasValue && item.BathCount > 0) item.Features.Add(new PropertyFeature { Title = "Banyo", Value = item.BathCount.ToString(), Icon = "fa-bath" });
+                    }
+
+                    return new PagedResult<ResultProductListWithCategoryDto>
+                    {
+                        Items = items,
+                        TotalCount = totalCount,
+                        PageNumber = pageNumber,
+                        PageSize = pageSize
+                    };
+                }
+            }
+        }
+
+        public async Task<List<string>> GetAllCitiesAsync()
+        {
+            string query = "Select Distinct City From Product Where IsApproved=1 AND City IS NOT NULL AND City != ' Order By City";
+            using (var connection = _context.CreateConnection())
+            {
+                var values = await connection.QueryAsync<string>(query);
                 return values.ToList();
             }
         }
 
         public async Task<List<ResultProductWithCategoryDto>> GetAllProductWithCategoryAsync()
         {
-            string query = "Select ProductID,Title,Price,City,District,CategoryName,CoverImage,Description,Address,DealOfTheDay,CreatedDate,IsApproved,AppUserId " +
+            string query = "Select ProductID,Title,Price,City,District,CategoryName,CoverImage,Description,Address,DealOfTheDay,CreatedDate,IsApproved,AppUserId,PortfolioNo " +
                 "from Product inner join Category on Product.CategoryID=Category.CategoryID where IsApproved = 1";
             using (var connection = _context.CreateConnection())
             {
@@ -92,18 +269,60 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
 
         public async Task<GetByIdProductDto> GetIdProduct(int id)
         {
-            string query = @"Select p.*, pd.RoomCount, pd.BathCount, pd.BedRoomCount, pd.GarageSize, pd.BuiltYear, pd.VideoUrl, pd.ProductSize,
+            string query = @"Select p.*, p.LivingRoomCount, pd.RoomCount, pd.BathCount, pd.BedRoomCount, pd.GarageSize, pd.BuiltYear, pd.VideoUrl, pd.ProductSize,
+            pd.Heating, pd.Floor, pd.TotalFloors, pd.Balcony, pd.Elevator, pd.InSite, pd.EligibleForCredit, pd.DeedStatus, pd.StructureStatus, 
+            pd.LandArea, pd.Ada, pd.Parsel, pd.Emsal, pd.Gabari, pd.CommercialType, pd.StructureType,
             c.CategoryName, e.Name as EmployeeName, e.Title as EmployeeTitle, e.Mail as EmployeeMail, e.PhoneNumber as EmployeePhoneNumber, e.ImageUrl as EmployeeImageUrl
             From Product p 
             left join ProductDetails pd on p.ProductID = pd.ProductID 
             inner join Category c on p.CategoryID = c.CategoryID
-            inner join Employee e on p.EmployeeID = e.EmployeeID
+            left join Employee e on p.EmployeeID = e.EmployeeID
             Where p.ProductID=@productID";
             var parameters = new DynamicParameters();
             parameters.Add("productID", id);
             using (var connection = _context.CreateConnection())
             {
                 var values = await connection.QueryFirstOrDefaultAsync<GetByIdProductDto>(query, parameters);
+                
+                if (values != null)
+                {
+                    var images = await connection.QueryAsync<string>("Select ImageUrl From ProductImage Where ProductID=@productID", parameters);
+                    values.Images = images.ToList();
+
+                                        values.Features = new List<PropertyFeature>();
+                    
+                    if (values.ProductSize.HasValue) values.Features.Add(new PropertyFeature { Title = "Net Metrekare", Value = values.ProductSize + " m²", Icon = "fa-expand" });
+                    if (values.LandArea.HasValue) values.Features.Add(new PropertyFeature { Title = "Arsa Alanı", Value = values.LandArea + " m²", Icon = "fa-tree" });
+                    
+                    if (values.RoomCount.HasValue) {
+                        string rVal = values.LivingRoomCount.HasValue ? values.RoomCount.ToString() + "+" + values.LivingRoomCount.ToString() : values.RoomCount.ToString();
+                        values.Features.Add(new PropertyFeature { Title = "Oda Sayısı", Value = rVal, Icon = "fa-bed" });
+                    }
+                    
+                    if (values.BathCount.HasValue && values.BathCount > 0) values.Features.Add(new PropertyFeature { Title = "Banyo Sayısı", Value = values.BathCount.ToString(), Icon = "fa-bath" });
+                    
+                    if (!string.IsNullOrEmpty(values.Floor)) values.Features.Add(new PropertyFeature { Title = "Bulunduğu Kat", Value = values.Floor, Icon = "fa-building" });
+                    if (values.TotalFloors.HasValue) values.Features.Add(new PropertyFeature { Title = "Kat Sayısı", Value = values.TotalFloors.ToString(), Icon = "fa-building-o" });
+                    if (!string.IsNullOrEmpty(values.Heating)) values.Features.Add(new PropertyFeature { Title = "Isıtma", Value = values.Heating, Icon = "fa-fire" });
+                    
+                    if (values.Balcony == true) values.Features.Add(new PropertyFeature { Title = "Balkon", Value = "Var", Icon = "fa-columns" });
+                    if (values.Elevator == true) values.Features.Add(new PropertyFeature { Title = "Asansör", Value = "Var", Icon = "fa-chevron-circle-up" });
+                    if (values.InSite == true) values.Features.Add(new PropertyFeature { Title = "Site İçerisinde", Value = "Evet", Icon = "fa-sitemap" });
+                    
+                    if (!string.IsNullOrEmpty(values.GarageSize)) values.Features.Add(new PropertyFeature { Title = "Garaj", Value = values.GarageSize, Icon = "fa-car" });
+                    if (values.BuiltYear.HasValue) values.Features.Add(new PropertyFeature { Title = "Yapım Yılı", Value = values.BuiltYear.ToString(), Icon = "fa-calendar" });
+                    if (!string.IsNullOrEmpty(values.StructureStatus)) values.Features.Add(new PropertyFeature { Title = "Yapı Durumu", Value = values.StructureStatus, Icon = "fa-check-circle" });
+                    if (values.EligibleForCredit == true) values.Features.Add(new PropertyFeature { Title = "Krediye Uygun", Value = "Evet", Icon = "fa-credit-card" });
+                    
+                    if (!string.IsNullOrEmpty(values.DeedStatus)) values.Features.Add(new PropertyFeature { Title = "Tapu Durumu", Value = values.DeedStatus, Icon = "fa-file-text-o" });
+                    if (!string.IsNullOrEmpty(values.Ada)) values.Features.Add(new PropertyFeature { Title = "Ada No", Value = values.Ada, Icon = "fa-map-o" });
+                    if (!string.IsNullOrEmpty(values.Parsel)) values.Features.Add(new PropertyFeature { Title = "Parsel No", Value = values.Parsel, Icon = "fa-map-o" });
+                    if (!string.IsNullOrEmpty(values.Emsal)) values.Features.Add(new PropertyFeature { Title = "Emsal (Kaks)", Value = values.Emsal, Icon = "fa-pie-chart" });
+                    if (!string.IsNullOrEmpty(values.Gabari)) values.Features.Add(new PropertyFeature { Title = "Gabari", Value = values.Gabari, Icon = "fa-bar-chart" });
+                    
+                    if (!string.IsNullOrEmpty(values.CommercialType)) values.Features.Add(new PropertyFeature { Title = "İş Yeri Tipi", Value = values.CommercialType, Icon = "fa-briefcase" });
+                }
+                
                 return values;
             }
         }
@@ -156,68 +375,141 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
 
         public async Task UpdateProduct(UpdateProductDto updateProductDto)
         {
-            string query = @"
+            string queryProduct = @"
                 Update Product Set Title=@title,Price=@price, City=@city,District=@district,CoverImage=@coverImage,
                 Description=@description,Type=@type,Address=@Address,CategoryID=@CategoryID, Location=@Location,
-                CreatedDate=@createdDate, IsApproved=@isApproved, AppUserId=@appUserId
+                CreatedDate=@createdDate, IsApproved=@isApproved, AppUserId=@appUserId, LivingRoomCount=@livingRoomCount
                 Where ProductID=@productID;
+            ";
 
+            string queryDetails = @"
                 IF EXISTS (SELECT 1 FROM ProductDetails WHERE ProductID=@productID)
                 BEGIN
                     Update ProductDetails Set RoomCount=@roomCount, BathCount=@bathCount, BedRoomCount=@bedRoomCount, 
-                    GarageSize=@garageSize, BuiltYear=@builtYear, VideoUrl=@videoUrl, ProductSize=@productSize
+                    GarageSize=@garageSize, BuiltYear=@builtYear, VideoUrl=@videoUrl, ProductSize=@productSize,
+                    Heating=@heating, Floor=@floor, TotalFloors=@totalFloors, Balcony=@balcony, Elevator=@elevator, InSite=@inSite, 
+                    EligibleForCredit=@eligibleForCredit, DeedStatus=@deedStatus, StructureStatus=@structureStatus, LandArea=@landArea, 
+                    Ada=@ada, Parsel=@parsel, Emsal=@emsal, Gabari=@gabari, CommercialType=@commercialType, StructureType=@structureType
                     Where ProductID=@productID;
                 END
                 ELSE
                 BEGIN
-                    Insert Into ProductDetails (ProductID, RoomCount, BathCount, BedRoomCount, GarageSize, BuiltYear, VideoUrl, ProductSize)
-                    Values (@productID, @roomCount, @bathCount, @bedRoomCount, @garageSize, @builtYear, @videoUrl, @productSize);
+                    Insert Into ProductDetails (ProductID, RoomCount, BathCount, BedRoomCount, GarageSize, BuiltYear, VideoUrl, ProductSize,
+                    Heating, Floor, TotalFloors, Balcony, Elevator, InSite, EligibleForCredit, DeedStatus, StructureStatus, LandArea, Ada, Parsel, Emsal, Gabari, CommercialType, StructureType)
+                    Values (@productID, @roomCount, @bathCount, @bedRoomCount, @garageSize, @builtYear, @videoUrl, @productSize,
+                    @heating, @floor, @totalFloors, @balcony, @elevator, @inSite, @eligibleForCredit, @deedStatus, @structureStatus, @landArea, @ada, @parsel, @emsal, @gabari, @commercialType, @structureType);
                 END";
 
-            var parameters = new DynamicParameters();
-            parameters.Add("@title", updateProductDto.Title);
-            parameters.Add("@price", updateProductDto.Price);
-            parameters.Add("@city", updateProductDto.City);
-            parameters.Add("@district", updateProductDto.District);
-            parameters.Add("@coverImage", updateProductDto.CoverImage);
-            parameters.Add("@description", updateProductDto.Description);
-            parameters.Add("@type", updateProductDto.Type);
-            parameters.Add("@Address", updateProductDto.Address);
-            parameters.Add("@CategoryID", updateProductDto.CategoryID);
-            parameters.Add("@Location", updateProductDto.Location);
-            parameters.Add("@productID", updateProductDto.ProductID);
-            parameters.Add("@createdDate", updateProductDto.CreatedDate);
-            parameters.Add("@isApproved", updateProductDto.IsApproved);
-            parameters.Add("@appUserId", updateProductDto.AppUserId);
-            
-            // ProductDetails parameters
-            parameters.Add("@roomCount", updateProductDto.RoomCount);
-            parameters.Add("@bathCount", updateProductDto.BathCount);
-            parameters.Add("@bedRoomCount", updateProductDto.BedRoomCount);
-            parameters.Add("@productSize", updateProductDto.ProductSize);
-            parameters.Add("@garageSize", updateProductDto.GarageSize);
-            parameters.Add("@builtYear", updateProductDto.BuiltYear);
-            parameters.Add("@videoUrl", updateProductDto.VideoUrl);
+            string queryDeleteImages = "Delete From ProductImage Where ProductID=@productID";
+            string queryInsertImage = "Insert Into ProductImage (ImageUrl, ProductID) Values (@imageUrl, @productID)";
 
             using (var connection = _context.CreateConnection())
             {
-                await connection.ExecuteAsync(query, parameters);
+                connection.Open();
+                using (var transaction = connection.BeginTransaction())
+                {
+                    try
+                    {
+                        var parameters = new DynamicParameters();
+                        parameters.Add("@title", updateProductDto.Title);
+                        parameters.Add("@price", updateProductDto.Price);
+                        parameters.Add("@city", updateProductDto.City);
+                        parameters.Add("@district", updateProductDto.District);
+                        parameters.Add("@coverImage", updateProductDto.CoverImage);
+                        parameters.Add("@description", updateProductDto.Description);
+                        parameters.Add("@type", updateProductDto.Type);
+                        parameters.Add("@Address", updateProductDto.Address);
+                        parameters.Add("@CategoryID", updateProductDto.CategoryID);
+                        parameters.Add("@Location", updateProductDto.Location);
+                        parameters.Add("@productID", updateProductDto.ProductID);
+                        parameters.Add("@createdDate", updateProductDto.CreatedDate);
+                        parameters.Add("@isApproved", updateProductDto.IsApproved);
+                        parameters.Add("@appUserId", updateProductDto.AppUserId);
+                        parameters.Add("@livingRoomCount", updateProductDto.LivingRoomCount);
+                        
+                        await connection.ExecuteAsync(queryProduct, parameters, transaction);
+
+                        var detailParams = new DynamicParameters();
+                        detailParams.Add("@productID", updateProductDto.ProductID);
+                        detailParams.Add("@roomCount", updateProductDto.RoomCount);
+                        detailParams.Add("@bathCount", updateProductDto.BathCount);
+                        detailParams.Add("@bedRoomCount", updateProductDto.BedRoomCount);
+                        detailParams.Add("@productSize", updateProductDto.ProductSize);
+                        detailParams.Add("@garageSize", updateProductDto.GarageSize);
+                        detailParams.Add("@builtYear", updateProductDto.BuiltYear);
+                        detailParams.Add("@videoUrl", updateProductDto.VideoUrl);
+                        detailParams.Add("@heating", updateProductDto.Heating);
+                        detailParams.Add("@floor", updateProductDto.Floor);
+                        detailParams.Add("@totalFloors", updateProductDto.TotalFloors);
+                        detailParams.Add("@balcony", updateProductDto.Balcony);
+                        detailParams.Add("@elevator", updateProductDto.Elevator);
+                        detailParams.Add("@inSite", updateProductDto.InSite);
+                        detailParams.Add("@eligibleForCredit", updateProductDto.EligibleForCredit);
+                        detailParams.Add("@deedStatus", updateProductDto.DeedStatus);
+                        detailParams.Add("@structureStatus", updateProductDto.StructureStatus);
+                        detailParams.Add("@landArea", updateProductDto.LandArea);
+                        detailParams.Add("@ada", updateProductDto.Ada);
+                        detailParams.Add("@parsel", updateProductDto.Parsel);
+                        detailParams.Add("@emsal", updateProductDto.Emsal);
+                        detailParams.Add("@gabari", updateProductDto.Gabari);
+                        detailParams.Add("@commercialType", updateProductDto.CommercialType);
+                        detailParams.Add("@structureType", updateProductDto.StructureType);
+
+                        await connection.ExecuteAsync(queryDetails, detailParams, transaction);
+
+                        if (updateProductDto.Images != null && updateProductDto.Images.Any())
+                        {
+                            await connection.ExecuteAsync(queryDeleteImages, new { productID = updateProductDto.ProductID }, transaction);
+                            foreach (var imageUrl in updateProductDto.Images)
+                            {
+                                if(!string.IsNullOrWhiteSpace(imageUrl))
+                                {
+                                    var imgParams = new DynamicParameters();
+                                    imgParams.Add("@imageUrl", imageUrl);
+                                    imgParams.Add("@productID", updateProductDto.ProductID);
+                                    await connection.ExecuteAsync(queryInsertImage, imgParams, transaction);
+                                }
+                            }
+                        }
+
+                        transaction.Commit();
+                    }
+                    catch (Exception)
+                    {
+                        transaction.Rollback();
+                        throw;
+                    }
+                }
             }
         }
 
         public async Task<List<ResultProductListWithCategoryDto>> GetAllProductsWithFullDetailsAsync()
         {
-            string query = "Select Product.ProductID,Product.Price,City,District,Product.Title,CoverImage,Employee.Title as Gorev,Product.Description,Product.Type,Address,ProductDetails.ProductSize,BedRoomCount,ProductDetails.RoomCount,BathCount,Employee.Name,Category.CategoryName,Employee.ImageUrl as EmployeeImageUrl,Product.CreatedDate " +
+            string query = "Select Product.ProductID,Product.Price,City,District,Product.Title,CoverImage,Employee.Title as Gorev,Product.Description,Product.Type,Address,ProductDetails.ProductSize,BedRoomCount,ProductDetails.RoomCount,BathCount,Product.LivingRoomCount,Employee.Name,Category.CategoryName,Employee.ImageUrl as EmployeeImageUrl,Product.CreatedDate,Product.PortfolioNo " +
                            "from Product " +
                            "inner join Category on Product.CategoryID=Category.CategoryID " +
                            "inner join Employee on Product.EmployeeID=Employee.EmployeeID " +
                            "inner join ProductDetails on Product.ProductID=ProductDetails.ProductID;";
             using (var connection = _context.CreateConnection())
             {
-                var values = await connection.QueryAsync<ResultProductListWithCategoryDto>(query);
-                return values.ToList();
+                var values = (await connection.QueryAsync<ResultProductListWithCategoryDto>(query)).ToList();
+                
+                foreach(var item in values)
+                {
+                        item.Features = new List<PropertyFeature>();
+                        
+                        if (item.ProductSize.HasValue) item.Features.Add(new PropertyFeature { Title = "Metrekare", Value = item.ProductSize + " m²", Icon = "fa-expand" });
+                        
+                        if (item.RoomCount.HasValue) {
+                            string rVal = item.LivingRoomCount.HasValue ? item.RoomCount.ToString() + "+" + item.LivingRoomCount.ToString() : item.RoomCount.ToString();
+                            item.Features.Add(new PropertyFeature { Title = "Oda Sayısı", Value = rVal, Icon = "fa-bed" });
+                        }
+                        
+                        if (item.BathCount.HasValue && item.BathCount > 0) item.Features.Add(new PropertyFeature { Title = "Banyo", Value = item.BathCount.ToString(), Icon = "fa-bath" });
+                    }
+                
+                return values;
             }
         }
     }
 }
-

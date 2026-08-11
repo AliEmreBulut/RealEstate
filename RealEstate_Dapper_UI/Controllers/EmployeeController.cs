@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using RealEstate_Dapper_UI.Services;
 using Newtonsoft.Json;
 using RealEstate_Dapper_UI.Dtos.EmployeeDtos;
 using System.Text;
@@ -9,29 +10,19 @@ namespace RealEstate_Dapper_UI.Controllers
     [Authorize]
     public class EmployeeController : Controller
     { 
-        private readonly IHttpClientFactory _httpClientFactory;
+        private readonly IApiService _apiService;
 
-        public EmployeeController(IHttpClientFactory httpClientFactory)
+        public EmployeeController(IApiService apiService)
         {
-            _httpClientFactory = httpClientFactory;
+            _apiService = apiService;
         }
 
         public async Task<IActionResult> Index()
         {
             try
             {
-                var token = User.Claims.FirstOrDefault(x => x.Type == "realestatetoken")?.Value;
-                if (token != null)
-                {
-                    var client = _httpClientFactory.CreateClient("ApiClient");
-                    var responseMessage = await client.GetAsync("Employee");
-                    if (responseMessage.IsSuccessStatusCode)
-                    {
-                        var jsonData = await responseMessage.Content.ReadAsStringAsync();
-                        var values = JsonConvert.DeserializeObject<List<ResultEmployeeDto>>(jsonData);
-                        return View(values ?? new List<ResultEmployeeDto>());
-                    }
-                }
+                var values = await _apiService.GetAsync<List<ResultEmployeeDto>>("Employee");
+                return View(values ?? new List<ResultEmployeeDto>());
             }
             catch (Exception)
             {
@@ -47,24 +38,21 @@ namespace RealEstate_Dapper_UI.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateEmployee(CreateEmployeeDto createEmployeeDto)
         {
-            var client = _httpClientFactory.CreateClient("ApiClient");
-            var jsonData = JsonConvert.SerializeObject(createEmployeeDto);
-            StringContent stringContent = new StringContent(jsonData, Encoding.UTF8, "application/json");
-            var responseMessage = await client.PostAsync("Employee", stringContent);
-            if (responseMessage.IsSuccessStatusCode)
+            if (!ModelState.IsValid) return View(createEmployeeDto);
+            var isSuccess = await _apiService.PostAsync("Employee", createEmployeeDto);
+            if (isSuccess)
             {
                 TempData["success"] = "Kayıt başarıyla eklendi.";
                 return RedirectToAction("Index");
             }
-
             return View();
         }
         [HttpPost]
         public async Task<IActionResult> DeleteEmployee(int id)
         {
-            var client = _httpClientFactory.CreateClient("ApiClient");
-            var responseMessage = await client.DeleteAsync($"Employee/{id}");
-            if (responseMessage.IsSuccessStatusCode)
+            if (!ModelState.IsValid) return View(id);
+            var isSuccess = await _apiService.DeleteAsync($"Employee/{id}");
+            if (isSuccess)
             {
                 TempData["success"] = "Kayıt başarıyla silindi.";
                 return RedirectToAction("Index");
@@ -74,12 +62,9 @@ namespace RealEstate_Dapper_UI.Controllers
         [HttpGet]
         public async Task<IActionResult> UpdateEmployee(int id)
         {
-            var client = _httpClientFactory.CreateClient("ApiClient");
-            var responseMessage = await client.GetAsync($"Employee/{id}");
-            if (responseMessage.IsSuccessStatusCode)
+            var values = await _apiService.GetAsync<UpdateEmployeeDto>($"Employee/{id}");
+            if (values != null)
             {
-                var jsonData = await responseMessage.Content.ReadAsStringAsync();
-                var values = JsonConvert.DeserializeObject<UpdateEmployeeDto>(jsonData);
                 return View(values);
             }
             return View();
@@ -87,11 +72,9 @@ namespace RealEstate_Dapper_UI.Controllers
         [HttpPost]
         public async Task<IActionResult> UpdateEmployee(UpdateEmployeeDto updateEmployeeDto)
         {
-            var client = _httpClientFactory.CreateClient("ApiClient");
-            var jsonData = JsonConvert.SerializeObject(updateEmployeeDto);
-            StringContent stringContent = new StringContent(jsonData, Encoding.UTF8, "application/json");
-            var responseMessage = await client.PutAsync($"Employee/", stringContent);
-            if (responseMessage.IsSuccessStatusCode)
+            if (!ModelState.IsValid) return View(updateEmployeeDto);
+            var isSuccess = await _apiService.PutAsync("Employee", updateEmployeeDto);
+            if (isSuccess)
             {
                 TempData["success"] = "Kayıt başarıyla güncellendi.";
                 return RedirectToAction("Index");
@@ -100,5 +83,9 @@ namespace RealEstate_Dapper_UI.Controllers
         }
     }
 }
+
+
+
+
 
 

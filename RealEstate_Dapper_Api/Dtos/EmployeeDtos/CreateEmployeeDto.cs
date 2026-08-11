@@ -1,6 +1,6 @@
-﻿namespace RealEstate_Dapper_Api.Dtos.EmployeeDtos
+namespace RealEstate_Dapper_Api.Dtos.EmployeeDtos
 {
-    public class CreateEmployeDto
+    public class CreateEmployeeDto
     {
         public string Name { get; set; }
         public string Title { get; set; }

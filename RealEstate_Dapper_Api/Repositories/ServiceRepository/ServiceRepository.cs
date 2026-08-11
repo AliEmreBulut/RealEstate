@@ -1,4 +1,4 @@
-﻿using Dapper;
+using Dapper;
 using RealEstate_Dapper_Api.Dtos.CategoryDtos;
 using RealEstate_Dapper_Api.Dtos.ServiceDtos;
 using RealEstate_Dapper_Api.Dtos.WhoWeAreDtos;
@@ -44,7 +44,7 @@ namespace RealEstate_Dapper_Api.Repositories.ServiceRepository
 
         public async Task<List<ResultServiceDto>> GetAllServiceList()
         {
-            string query = "Select * From Service";
+            string query = "Select ServiceID, ServiceName, ServiceStatus From Service";
             using (var connection = _context.CreateConnection())
             {
                 var values = await connection.QueryAsync<ResultServiceDto>(query);
@@ -54,7 +54,7 @@ namespace RealEstate_Dapper_Api.Repositories.ServiceRepository
 
         public async Task<GetByIdServiceDto> GetService(int id)
         {
-            string query = "Select * From Service Where ServiceID=@serviceID";
+            string query = "Select ServiceID, ServiceName, ServiceStatus From Service Where ServiceID=@serviceID";
             var parameters = new DynamicParameters();
             parameters.Add("@serviceID", id);
             using (var connection = _context.CreateConnection())
@@ -81,3 +81,4 @@ namespace RealEstate_Dapper_Api.Repositories.ServiceRepository
         }
     }
 }
+

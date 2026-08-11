@@ -1,7 +1,7 @@
 using Dapper;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using RealEstate_Dapper_Api.Dtos.LoginDto;
+using RealEstate_Dapper_Api.Dtos.LoginDtos;
 using RealEstate_Dapper_Api.Models.DapperContext;
 using RealEstate_Dapper_Api.Tools;
 
@@ -21,6 +21,7 @@ namespace RealEstate_Dapper_Api.Controllers
         [HttpPost]
         public async Task<IActionResult> SignIn(CreateLoginDto loginDto)
         {
+            if (!ModelState.IsValid) return BadRequest(ModelState);
             if (string.IsNullOrWhiteSpace(loginDto.Username) || string.IsNullOrWhiteSpace(loginDto.Password))
             {
                 return BadRequest("Kullanıcı adı veya şifre boş olamaz.");
@@ -52,3 +53,4 @@ namespace RealEstate_Dapper_Api.Controllers
 
     }
 }
+

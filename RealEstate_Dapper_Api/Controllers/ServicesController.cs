@@ -25,6 +25,7 @@ namespace RealEstate_Dapper_Api.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateService(CreateServiceDto createServiceDto)
         {
+            if (!ModelState.IsValid) return BadRequest(ModelState);
             if (createServiceDto == null) return BadRequest("Geçersiz veri gönderildi.");
             await _serviceRepository.CreateService(createServiceDto);
             return Ok("Başarıyla eklendi.");
@@ -41,6 +42,7 @@ namespace RealEstate_Dapper_Api.Controllers
         [HttpPut]
         public async Task<IActionResult> UpdateService(UpdateServiceDto updateServiceDto)
         {
+            if (!ModelState.IsValid) return BadRequest(ModelState);
             if (updateServiceDto == null) return BadRequest("Geçersiz veri gönderildi.");
             await _serviceRepository.UpdateService(updateServiceDto);
             return Ok("Başarıyla güncellendi.");
@@ -56,3 +58,4 @@ namespace RealEstate_Dapper_Api.Controllers
 
     }
 }
+

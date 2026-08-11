@@ -1,34 +1,30 @@
-@model List<RealEstate_Dapper_UI.Dtos.ProductDtos.ResultProductDto>
-
+@model List<RealEstate_Dapper_UI.Dtos.ProductDtos.ResultProductListWithCategoryDto>
 
 <section class="locations-1 py-5" id="favorite-listings">
     <div class="locations py-5">
         <div class="container py-lg-5 py-md-4 py-2">
-            <div class="heading text-center mx-auto">
-                <h6 class="title-small">Sizin İçin Seçtiklerimiz</h6>
-                <h3 class="title-big">Günün Favori İlanları</h3>
+            <div class="d-flex justify-content-between align-items-end mb-4">
+                <div class="heading text-left">
+                    <h6 class="title-small">Sizin İçin Seçtiklerimiz</h6>
+                    <h3 class="title-big">Günün Favori İlanları</h3>
+                </div>
+                <div class="text-right">
+                    <a href="/Listing/Index" class="btn btn-outline-primary shadow-sm" style="border-radius: 20px; font-weight: 600; padding: 8px 20px;">
+                        Tümünü Gör <i class="fa fa-arrow-right ml-2"></i>
+                    </a>
+                </div>
             </div>
-            <div class="row pt-md-5 pt-4">
-                @foreach(var item in (Model ?? new List<RealEstate_Dapper_UI.Dtos.ProductDtos.ResultProductDto>()).Take(4)) 
+            <div id="owl-property" class="owl-carousel owl-theme pt-md-2 pt-4">
+                @foreach(var item in (Model ?? new List<RealEstate_Dapper_UI.Dtos.ProductDtos.ResultProductListWithCategoryDto>())) 
                 {
-                    <div class="col-lg-3 col-md-6 mb-4">
-                        <a href="/Property/Index/@item.ProductID">
-                            <div class="box16">
-                                <div class="rentext-listing-category">
-                                    <span>@(item.Type ?? "Belirtilmemiş")</span>
-                                    <span>@(item.CategoryName ?? "Kategori Yok")</span>
-                                </div>
-                                <img class="img-fluid" style="height:250px; width:100%; object-fit:cover;" src="@(!string.IsNullOrEmpty(item.Coverimage) ? item.Coverimage : "/starter/assets/images/p1.jpg")" alt="">
-                                <div class="box-content">
-                                    <h3 class="title">@item.Price.ToString("N0") ₺</h3>
-                                    <span class="post" style="display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden;">@(item.District ?? "") @(item.City ?? "")</span>
-                                </div>
-                            </div>
-                        </a>
+                    <div class="item mb-4">
+                        @await Html.PartialAsync("~/Views/Shared/_SinglePropertyCardPartial.cshtml", item)
                     </div>
                 }
             </div>
         </div>
     </div>
 </section>
+
+
 

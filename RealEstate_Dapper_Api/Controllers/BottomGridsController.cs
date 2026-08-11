@@ -26,6 +26,7 @@ namespace RealEstate_Dapper_Api.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateBottomGrid(CreateBottomGridDto createBottomGridDto)
         {
+            if (!ModelState.IsValid) return BadRequest(ModelState);
             if (createBottomGridDto == null) return BadRequest("Geçersiz veri gönderildi.");
             await _bottomGridRepository.CreateBottomGrid(createBottomGridDto);
             return Ok("Başarıyla eklendi.");
@@ -42,6 +43,7 @@ namespace RealEstate_Dapper_Api.Controllers
         [HttpPut]
         public async Task<IActionResult> UpdateBottomGrid(UpdateBottomGridDto updateBottomGridDto)
         {
+            if (!ModelState.IsValid) return BadRequest(ModelState);
             if (updateBottomGridDto == null) return BadRequest("Geçersiz veri gönderildi.");
             await _bottomGridRepository.UpdateBottomGrid(updateBottomGridDto);
             return Ok("Başarıyla güncellendi.");
@@ -55,3 +57,4 @@ namespace RealEstate_Dapper_Api.Controllers
         }
     }
 }
+

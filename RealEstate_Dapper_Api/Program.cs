@@ -2,6 +2,7 @@ using RealEstate_Dapper_Api.Hubs;
 using RealEstate_Dapper_Api.Extensions;
 using FluentValidation.AspNetCore;
 using FluentValidation;
+using RealEstate_Dapper_Api.Middlewares;
 
 
 
@@ -48,10 +49,13 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseMiddleware<GlobalExceptionMiddleware>();
+
 app.UseCors("CorsPolicy");
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

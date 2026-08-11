@@ -56,7 +56,7 @@ namespace RealEstate_Dapper_Api.Repositories.PropertyRequestRepository
 
         public async Task<GetPropertyRequestByIdDto> GetPropertyRequestByIdAsync(int id)
         {
-            string query = "SELECT * FROM PropertyRequest WHERE PropertyRequestId = @id";
+            string query = "SELECT PropertyRequestId, AppUserId, ProductId FROM PropertyRequest WHERE PropertyRequestId = @id";
             var parameters = new DynamicParameters();
             parameters.Add("@id", id);
             using (var connection = _context.CreateConnection())
@@ -67,3 +67,4 @@ namespace RealEstate_Dapper_Api.Repositories.PropertyRequestRepository
         }
     }
 }
+

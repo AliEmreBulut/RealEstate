@@ -26,6 +26,7 @@ namespace RealEstate_Dapper_Api.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateCategory(CreateCategoryDto createCategoryDto)
         {
+            if (!ModelState.IsValid) return BadRequest(ModelState);
             if (createCategoryDto == null) return BadRequest("Geçersiz veri gönderildi.");
             await _categoryRepository.CreateCategory(createCategoryDto);
             return Ok("Başarıyla eklendi.");
@@ -42,6 +43,7 @@ namespace RealEstate_Dapper_Api.Controllers
         [HttpPut]
         public async Task<IActionResult> UpdateCategory(UpdateCategoryDto updateCategoryDto)
         {
+            if (!ModelState.IsValid) return BadRequest(ModelState);
             if (updateCategoryDto == null) return BadRequest("Geçersiz veri gönderildi.");
             await _categoryRepository.UpdateCategory(updateCategoryDto);
             return Ok("Başarıyla güncellendi.");
@@ -57,3 +59,4 @@ namespace RealEstate_Dapper_Api.Controllers
 
     }
 }
+

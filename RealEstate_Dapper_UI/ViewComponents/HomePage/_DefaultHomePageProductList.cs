@@ -1,35 +1,34 @@
 using Microsoft.AspNetCore.Mvc;
-using Newtonsoft.Json;
+using RealEstate_Dapper_UI.Dtos;
 using RealEstate_Dapper_UI.Dtos.ProductDtos;
+using RealEstate_Dapper_UI.Services;
 
 namespace RealEstate_Dapper_UI.ViewComponents.HomePage
 {
     public class _DefaultHomePageProductList:ViewComponent
     {
-        private readonly IHttpClientFactory _httpClientFactory;
+        private readonly IApiService _apiService;
 
-        public _DefaultHomePageProductList(IHttpClientFactory httpClientFactory)
+        public _DefaultHomePageProductList(IApiService apiService)
         {
-            _httpClientFactory = httpClientFactory;
+            _apiService = apiService;
         }
 
-        public async Task <IViewComponentResult> InvokeAsync()
+        public async Task<IViewComponentResult> InvokeAsync()
         {
             try
             {
-                var client = _httpClientFactory.CreateClient("ApiClient");
-                var responseMessage = await client.GetAsync("Products/");
-                if(responseMessage.IsSuccessStatusCode)
+                var values = await _apiService.GetAsync<List<ResultProductListWithCategoryDto>>("Products/ProductListWithFullDetails");
+                if (values != null)
                 {
-                    var jsonData=await responseMessage.Content.ReadAsStringAsync();
-                    var values = JsonConvert.DeserializeObject<List<ResultProductDto>>(jsonData);
-                    return View(values ?? new List<ResultProductDto>());
+                    return View(values.Take(10).ToList()); // Take top 10 for carousel
                 }
             }
             catch (Exception)
             {
+                // Hata durumunda boş liste ile devam et
             }
-            return View(new List<ResultProductDto>());
+            return View(new List<ResultProductListWithCategoryDto>());
         }
     }
 }

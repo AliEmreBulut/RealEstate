@@ -1,4 +1,4 @@
-﻿using Dapper;
+using Dapper;
 using RealEstate_Dapper_Api.Dtos.CategoryDtos;
 using RealEstate_Dapper_Api.Dtos.WhoWeAreDtos;
 using RealEstate_Dapper_Api.Models.DapperContext;
@@ -42,7 +42,7 @@ namespace RealEstate_Dapper_Api.Repositories.WhoWeAreRepository
 
         public async Task<List<ResultWhoWeAreDetailDto>> GetAllWhoWeAreDetailAsync()
         {
-            string query = "Select * From WhoWeAreDetail";
+            string query = "Select WhoWeAreDetailID, Title, Subtitle, Description1, Description2 From WhoWeAreDetail";
             using (var connection = _context.CreateConnection())
             {
                 var values = await connection.QueryAsync<ResultWhoWeAreDetailDto>(query);
@@ -52,7 +52,7 @@ namespace RealEstate_Dapper_Api.Repositories.WhoWeAreRepository
 
         public  async Task<GetByIdWhoWeAreDetailDto> GetWhoWeAreDetail(int id)
         {
-            string query = "Select * From WhoWeAreDetail Where WhoWeAreDetailID=@whoWeAreDetailID";
+            string query = "Select WhoWeAreDetailID, Title, Subtitle, Description1, Description2 From WhoWeAreDetail Where WhoWeAreDetailID=@whoWeAreDetailID";
             var parameters = new DynamicParameters();
             parameters.Add("@whoWeAreDetailID", id);
             using (var connection = _context.CreateConnection())
@@ -81,3 +81,4 @@ namespace RealEstate_Dapper_Api.Repositories.WhoWeAreRepository
         }
     }
 }
+

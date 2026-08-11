@@ -18,7 +18,7 @@ namespace RealEstate_Dapper_Api.Extensions
     {
         public static void AddRepositoryServices(this IServiceCollection services)
         {
-            services.AddTransient<Context>();
+            services.AddScoped<Context>();
 
             services.AddTransient<ICategoryRepository, CategoryRepository>();
             services.AddTransient<IProductRepository, ProductRepository>();

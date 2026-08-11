@@ -41,7 +41,7 @@ namespace RealEstate_Dapper_Api.Repositories.ContactRepository
 
         public async Task<List<ResultContactDto>> GetAllContactAsync()
         {
-            string query = "Select * From Contact";
+            string query = "Select ContactID, Name, Subject, Email, Message, SendDate From Contact";
             using (var connection = _context.CreateConnection())
             {
                 var values = await connection.QueryAsync<ResultContactDto>(query);
@@ -51,7 +51,7 @@ namespace RealEstate_Dapper_Api.Repositories.ContactRepository
 
         public async Task<GetByIdContactDto> GetContact(int id)
         {
-            string query = "Select * From Contact Where ContactID=@contactID";
+            string query = "Select ContactID, Name, Subject, Email, Message, SendDate From Contact Where ContactID=@contactID";
             var parameters = new DynamicParameters();
             parameters.Add("@contactID", id);
             using (var connection = _context.CreateConnection())
@@ -72,3 +72,4 @@ namespace RealEstate_Dapper_Api.Repositories.ContactRepository
         }
     }
 }
+

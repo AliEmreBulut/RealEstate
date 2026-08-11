@@ -1,4 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using RealEstate_Dapper_UI.Services;
+using System.Net.Http;
+using System.Threading.Tasks;
+using System;
 
 namespace RealEstate_Dapper_UI.Controllers
 {
@@ -24,7 +28,6 @@ namespace RealEstate_Dapper_UI.Controllers
             }
             catch (Exception)
             {
-                // API'ye bağlanılamadığında varsayılan değer dönsün
             }
             return "0";
         }
@@ -59,4 +62,3 @@ namespace RealEstate_Dapper_UI.Controllers
         }
     }
 }
-

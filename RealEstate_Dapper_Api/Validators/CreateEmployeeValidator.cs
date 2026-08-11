@@ -3,9 +3,9 @@ using RealEstate_Dapper_Api.Dtos.EmployeeDtos;
 
 namespace RealEstate_Dapper_Api.Validators
 {
-    public class CreateEmployeValidator : AbstractValidator<CreateEmployeDto>
+    public class CreateEmployeeValidator : AbstractValidator<CreateEmployeeDto>
     {
-        public CreateEmployeValidator()
+        public CreateEmployeeValidator()
         {
             RuleFor(x => x.Name).NotEmpty().WithMessage("Name is required.").MinimumLength(2).WithMessage("Name must be at least 2 characters.");
             RuleFor(x => x.Title).NotEmpty().WithMessage("Title is required.");

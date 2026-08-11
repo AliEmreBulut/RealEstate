@@ -18,5 +18,6 @@ namespace RealEstate_Dapper_UI.Dtos.ProductDtos
         public DateTime CreatedDate { get; set; }
         public bool IsApproved { get; set; }
         public int? AppUserId { get; set; }
+        public string? PortfolioNo { get; set; }
     }
 }

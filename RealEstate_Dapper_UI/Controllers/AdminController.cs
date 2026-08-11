@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 
 namespace RealEstate_Dapper_UI.Controllers
 {
@@ -10,4 +10,7 @@ namespace RealEstate_Dapper_UI.Controllers
         }
     }
 }
+
+
+
 

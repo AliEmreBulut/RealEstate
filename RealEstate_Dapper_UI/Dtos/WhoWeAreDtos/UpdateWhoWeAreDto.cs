@@ -1,6 +1,6 @@
-﻿namespace RealEstate_Dapper_UI.Dtos.WhoWeAreDto
+namespace RealEstate_Dapper_UI.Dtos.WhoWeAreDtos
 {
-    public class ResultWhoWeAreDetailDto
+    public class UpdateWhoWeAreDto
     {
         public int WhoWeAreDetailID { get; set; }
         public string Title { get; set; }

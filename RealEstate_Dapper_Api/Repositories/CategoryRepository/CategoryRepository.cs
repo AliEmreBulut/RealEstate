@@ -39,7 +39,7 @@ namespace RealEstate_Dapper_Api.Repositories.CategoryRepository
 
         public async Task<List<ResultCategoryDto>> GetAllCategoryAsync()
         {
-            string query = "Select * From Category";
+            string query = "Select CategoryID, CategoryName, CategoryStatus From Category";
             using (var connection = _context.CreateConnection())
             {
                 var values = await connection.QueryAsync<ResultCategoryDto>(query);
@@ -49,7 +49,7 @@ namespace RealEstate_Dapper_Api.Repositories.CategoryRepository
 
         public async Task<GetByIdCategoryDto> GetCategory(int id)
         {
-            string query = "Select * From Category Where CategoryID=@CategoryID";
+            string query = "Select CategoryID, CategoryName, CategoryStatus From Category Where CategoryID=@CategoryID";
             var parameters = new DynamicParameters();
             parameters.Add("CategoryID", id);
             using (var connection = _context.CreateConnection())
@@ -73,3 +73,4 @@ namespace RealEstate_Dapper_Api.Repositories.CategoryRepository
         }
     }
 }
+

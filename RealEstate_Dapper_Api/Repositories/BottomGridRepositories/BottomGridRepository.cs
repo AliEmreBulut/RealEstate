@@ -41,7 +41,7 @@ namespace RealEstate_Dapper_Api.Repositories.BottomGridRepositories
 
         public async Task<List<ResultBottomGridDto>> GetAllBottomGridAsync()
         {
-            string query = "Select * From BottomGrid";
+            string query = "Select BottomGridID, Icon, Title, Description From BottomGrid";
             using (var connection = _context.CreateConnection())
             {
                 var values = await connection.QueryAsync<ResultBottomGridDto>(query);
@@ -51,7 +51,7 @@ namespace RealEstate_Dapper_Api.Repositories.BottomGridRepositories
 
         public async Task<GetBottomGridDto> GetBottomGrid(int id)
         {
-            string query = "Select * From BottomGrid Where BottomGridID=@bottomGridID";
+            string query = "Select BottomGridID, Icon, Title, Description From BottomGrid Where BottomGridID=@bottomGridID";
             var parameters = new DynamicParameters();
             parameters.Add("BottomGridID", id);
             using (var connection = _context.CreateConnection())
@@ -76,3 +76,4 @@ namespace RealEstate_Dapper_Api.Repositories.BottomGridRepositories
         }
     }
 }
+

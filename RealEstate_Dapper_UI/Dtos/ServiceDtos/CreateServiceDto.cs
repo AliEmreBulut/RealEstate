@@ -1,4 +1,4 @@
-﻿namespace RealEstate_Dapper_UI.Dtos.ServicesDtos
+namespace RealEstate_Dapper_UI.Dtos.ServiceDtos
 {
     public class CreateServiceDto
     {

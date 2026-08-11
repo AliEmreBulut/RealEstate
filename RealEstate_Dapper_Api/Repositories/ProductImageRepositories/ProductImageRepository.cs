@@ -15,7 +15,7 @@ namespace RealEstate_Dapper_Api.Repositories.ProductImageRepositories
 
         public async Task<List<GetProductImageByProductIdDto>> GetProductImageByProductIdAsync(int id)
         {
-            string query = "Select * From ProductImage Where ProductID=@productID";
+            string query = "Select ProductImageID, ImageUrl, ProductID From ProductImage Where ProductID=@productID";
             var parameters = new DynamicParameters();
             parameters.Add("@productID", id);
             using (var connection = _context.CreateConnection())
@@ -26,3 +26,4 @@ namespace RealEstate_Dapper_Api.Repositories.ProductImageRepositories
         }
     }
 }
+

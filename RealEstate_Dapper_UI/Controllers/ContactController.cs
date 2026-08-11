@@ -1,8 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 
 namespace RealEstate_Dapper_UI.Controllers
 {
-    public class TestController : Controller
+    public class ContactController : Controller
     {
         public IActionResult Index()
         {
@@ -10,4 +10,3 @@ namespace RealEstate_Dapper_UI.Controllers
         }
     }
 }
-

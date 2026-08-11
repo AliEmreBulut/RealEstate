@@ -25,6 +25,7 @@ namespace RealEstate_Dapper_Api.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateTestimonial(CreateTestimonialDto createTestimonialDto)
         {
+            if (!ModelState.IsValid) return BadRequest(ModelState);
             if (createTestimonialDto == null) return BadRequest("Geçersiz veri gönderildi.");
             await _testimonialRepository.CreateTestimonial(createTestimonialDto);
             return Ok("Başarıyla eklendi.");
@@ -41,6 +42,7 @@ namespace RealEstate_Dapper_Api.Controllers
         [HttpPut]
         public async Task<IActionResult> UpdateTestimonial(UpdateTestimonialDto updateTestimonialDto)
         {
+            if (!ModelState.IsValid) return BadRequest(ModelState);
             if (updateTestimonialDto == null) return BadRequest("Geçersiz veri gönderildi.");
             await _testimonialRepository.UpdateTestimonial(updateTestimonialDto);
             return Ok("Başarıyla güncellendi.");
@@ -55,3 +57,4 @@ namespace RealEstate_Dapper_Api.Controllers
         }
     }
 }
+

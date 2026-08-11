@@ -41,6 +41,7 @@ namespace RealEstate_Dapper_Api.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateContact(CreateContactDto createContactDto)
         {
+            if (!ModelState.IsValid) return BadRequest(ModelState);
             if (createContactDto == null) return BadRequest("Geçersiz veri gönderildi.");
             await _contactRepository.CreateContact(createContactDto);
             return Ok("Başarıyla gönderildi.");
@@ -55,3 +56,4 @@ namespace RealEstate_Dapper_Api.Controllers
         }
     }
 }
+

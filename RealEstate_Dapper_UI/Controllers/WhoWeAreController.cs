@@ -1,36 +1,31 @@
-ï»¿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
+using RealEstate_Dapper_UI.Services;
 using Newtonsoft.Json;
 using RealEstate_Dapper_UI.Dtos.EmployeeDtos;
-using RealEstate_Dapper_UI.Dtos.WhoWeAreDto;
+using RealEstate_Dapper_UI.Dtos.WhoWeAreDtos;
 using System.Text;
 
 namespace RealEstate_Dapper_UI.Controllers
 {
     public class WhoWeAreController : Controller
     {
-        IHttpClientFactory _httpClientFactory;
+        IApiService _apiService;
 
-        public WhoWeAreController(IHttpClientFactory httpClientFactory)
+        public WhoWeAreController(IApiService apiService)
         {
-            _httpClientFactory = httpClientFactory;
+            _apiService = apiService;
         }
 
         public async Task<IActionResult> Index()
         {
             try
             {
-                var client = _httpClientFactory.CreateClient("ApiClient");
-                var responseMessage = await client.GetAsync("WhoWeAreDetail");
-                if (responseMessage.IsSuccessStatusCode)
-                {
-                    var jsonData = await responseMessage.Content.ReadAsStringAsync();
-                    var values = JsonConvert.DeserializeObject<List<ResultWhoWeAreDetailDto>>(jsonData);
-                    return View(values ?? new List<ResultWhoWeAreDetailDto>());
-                }
+                var values = await _apiService.GetAsync<List<ResultWhoWeAreDetailDto>>("WhoWeAreDetail");
+                return View(values ?? new List<ResultWhoWeAreDetailDto>());
             }
             catch (Exception)
             {
-                // API'ye baÄŸlanÄ±lamadÄ±ÄŸÄ±nda sayfa yine de aÃ§Ä±lsÄ±n
+                // API'ye baðlanýlamadýðýnda sayfa yine de açýlsýn
             }
             return View(new List<ResultWhoWeAreDetailDto>());
         }
@@ -44,13 +39,11 @@ namespace RealEstate_Dapper_UI.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateWhoWeAreDetail(CreateWhoWeAreDetailDto createWhoWeAreDetailDto)
         {
-            var client = _httpClientFactory.CreateClient("ApiClient");
-            var jsonData = JsonConvert.SerializeObject(createWhoWeAreDetailDto);
-            StringContent stringContent = new StringContent(jsonData, Encoding.UTF8, "application/json");
-            var responseMessage = await client.PostAsync("WhoWeAreDetail", stringContent);
-            if (responseMessage.IsSuccessStatusCode)
+            if (!ModelState.IsValid) return View(createWhoWeAreDetailDto);
+            var isSuccess = await _apiService.PostAsync("WhoWeAreDetail", createWhoWeAreDetailDto);
+            if (isSuccess)
             {
-                TempData["success"] = "Ä°ÅŸlem baÅŸarÄ±yla gerÃ§ekleÅŸtirildi.";
+                TempData["success"] = "Ýþlem baþarýyla gerçekleþtirildi.";
                 return RedirectToAction("Index");
             }
 
@@ -60,11 +53,11 @@ namespace RealEstate_Dapper_UI.Controllers
         [HttpPost]
         public async Task<IActionResult> DeleteWhoWeAreDetail(int id)
         {
-            var client = _httpClientFactory.CreateClient("ApiClient");
-            var responseMessage = await client.DeleteAsync($"WhoWeAreDetail/{id}");
-            if (responseMessage.IsSuccessStatusCode)
+            if (!ModelState.IsValid) return View(id);
+            var isSuccess = await _apiService.DeleteAsync($"WhoWeAreDetail/{id}");
+            if (isSuccess)
             {
-                TempData["success"] = "Ä°ÅŸlem baÅŸarÄ±yla gerÃ§ekleÅŸtirildi.";
+                TempData["success"] = "Ýþlem baþarýyla gerçekleþtirildi.";
                 return RedirectToAction("Index");
             }
             return View();
@@ -72,12 +65,9 @@ namespace RealEstate_Dapper_UI.Controllers
         [HttpGet]
         public async Task<IActionResult> UpdateWhoWeAreDetail(int id)
         {
-            var client = _httpClientFactory.CreateClient("ApiClient");
-            var responseMessage = await client.GetAsync($"WhoWeAreDetail/{id}");
-            if (responseMessage.IsSuccessStatusCode)
+            var values = await _apiService.GetAsync<UpdateWhoWeAreDto>($"WhoWeAreDetail/{id}");
+            if (values != null)
             {
-                var jsonData = await responseMessage.Content.ReadAsStringAsync();
-                var values = JsonConvert.DeserializeObject<UpdateWhoWeAreDto>(jsonData);
                 return View(values);
             }
             return View();
@@ -85,18 +75,22 @@ namespace RealEstate_Dapper_UI.Controllers
         [HttpPost]
         public async Task<IActionResult> UpdateWhoWeAreDetail(UpdateWhoWeAreDto updateWhoWeAreDto)
         {
-            var client = _httpClientFactory.CreateClient("ApiClient");
-            var jsonData = JsonConvert.SerializeObject(updateWhoWeAreDto);
-            StringContent stringContent = new StringContent(jsonData, Encoding.UTF8, "application/json");
-            var responseMessage = await client.PutAsync("WhoWeAreDetail", stringContent);
-            if (responseMessage.IsSuccessStatusCode)
+            if (!ModelState.IsValid) return View(updateWhoWeAreDto);
+            var isSuccess = await _apiService.PutAsync("WhoWeAreDetail", updateWhoWeAreDto);
+            if (isSuccess)
             {
-                TempData["success"] = "Ä°ÅŸlem baÅŸarÄ±yla gerÃ§ekleÅŸtirildi.";
+                TempData["success"] = "Ýþlem baþarýyla gerçekleþtirildi.";
                 return RedirectToAction("Index");
             }
             return View();
         }
     }
 }
+
+
+
+
+
+
 
 

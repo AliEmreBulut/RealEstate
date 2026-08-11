@@ -23,10 +23,11 @@ namespace RealEstate_Dapper_Api.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateEmployee(CreateEmployeDto createEmployeDto)
+        public async Task<IActionResult> CreateEmployee(CreateEmployeeDto createEmployeeDto)
         {
-            if (createEmployeDto == null) return BadRequest("Geçersiz veri gönderildi.");
-            await _employeeRepository.CreateEmployee(createEmployeDto);
+            if (!ModelState.IsValid) return BadRequest(ModelState);
+            if (createEmployeeDto == null) return BadRequest("Geçersiz veri gönderildi.");
+            await _employeeRepository.CreateEmployee(createEmployeeDto);
             return Ok("Başarıyla eklendi.");
         }
 
@@ -39,10 +40,11 @@ namespace RealEstate_Dapper_Api.Controllers
         }
 
         [HttpPut]
-        public async Task<IActionResult> UpdateEmployee(UpdateEmployeDto updateEmployeDto)
+        public async Task<IActionResult> UpdateEmployee(UpdateEmployeeDto updateEmployeeDto)
         {
-            if (updateEmployeDto == null) return BadRequest("Geçersiz veri gönderildi.");
-            await _employeeRepository.UpdateEmployee(updateEmployeDto);
+            if (!ModelState.IsValid) return BadRequest(ModelState);
+            if (updateEmployeeDto == null) return BadRequest("Geçersiz veri gönderildi.");
+            await _employeeRepository.UpdateEmployee(updateEmployeeDto);
             return Ok("Başarıyla güncellendi.");
         }
         [HttpGet("{id}")]
@@ -54,3 +56,4 @@ namespace RealEstate_Dapper_Api.Controllers
         }
     }
 }
+

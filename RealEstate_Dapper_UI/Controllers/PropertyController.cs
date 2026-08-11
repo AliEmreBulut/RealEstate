@@ -1,68 +1,94 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Newtonsoft.Json;
 using RealEstate_Dapper_UI.Dtos.CategoryDtos;
 using RealEstate_Dapper_UI.Dtos.ProductDtos;
 using RealEstate_Dapper_UI.Dtos.ProductImageDtos;
 using RealEstate_Dapper_UI.Dtos.PropertyRequestDtos;
-using System.Text;
+using RealEstate_Dapper_UI.Dtos;
+using RealEstate_Dapper_UI.Services;
 
 namespace RealEstate_Dapper_UI.Controllers
 {
     public class PropertyController : Controller
     {
-        private readonly IHttpClientFactory _httpClientFactory;
+        private readonly IApiService _apiService;
 
-        public PropertyController(IHttpClientFactory httpClientFactory)
+        public PropertyController(IApiService apiService)
         {
-            _httpClientFactory = httpClientFactory;
+            _apiService = apiService;
         }
 
         [HttpGet("Property/Index/{id}")]
-        public async Task<IActionResult> Index(int id)
+                public async Task<IActionResult> Index(int id)
         {
-            var client = _httpClientFactory.CreateClient("ApiClient");
-
             // Get product details
-            var responseMessage = await client.GetAsync($"Products/{id}");
-            if (responseMessage.IsSuccessStatusCode && responseMessage.StatusCode != System.Net.HttpStatusCode.NoContent)
+            var values = await _apiService.GetAsync<ResultProductSingleDto>($"Products/{id}");
+
+            if (values != null)
             {
-                var jsonData = await responseMessage.Content.ReadAsStringAsync();
-                var values = JsonConvert.DeserializeObject<ResultProductSingleDto>(jsonData);
+                // Get product images for carousel
+                var images = await _apiService.GetAsync<List<GetProductImageByProductIdDto>>($"ProductImages/{id}");
+                ViewBag.Images = images;
 
-                if (values != null)
+                // Fetch Employee's other listings
+                var employeeListings = await _apiService.GetAsync<List<ResultProductListWithCategoryDto>>($"Products/ProductAdvertListByEmployee?id={values.EmployeeID}");
+                
+                // Exclude current property from other listings
+                if (employeeListings != null)
                 {
-                    // Get product images for carousel
-                    var imageResponse = await client.GetAsync($"ProductImages/{id}");
-                    if (imageResponse.IsSuccessStatusCode && imageResponse.StatusCode != System.Net.HttpStatusCode.NoContent)
-                    {
-                        var imageJson = await imageResponse.Content.ReadAsStringAsync();
-                        var images = JsonConvert.DeserializeObject<List<GetProductImageByProductIdDto>>(imageJson);
-                        ViewBag.Images = images;
-                    }
-
-                    return View(values);
+                    employeeListings = employeeListings.Where(x => x.ProductID != id).Take(4).ToList();
                 }
+                
+                ViewBag.EmployeeListings = employeeListings;
+
+                return View(values);
             }
             return RedirectToAction("Index", "Default");
+        }
+
+        [HttpGet("Property/PropertyListWithSearch")]
+        public async Task<IActionResult> PropertyListWithSearch(string searchKeyValue = "", int propertyCategoryId = 0, string city = "", int page = 1)
+        {
+            if (page < 1) return RedirectToAction("PropertyListWithSearch", new { searchKeyValue, propertyCategoryId, city, page = 1 });
+
+            try
+            {
+                var values = await _apiService.GetAsync<PagedResult<ResultProductListWithCategoryDto>>($"Products/ResultProductWithSearchList?searchKeyValue={searchKeyValue}&propertyCategoryId={propertyCategoryId}&city={city}&page={page}&pageSize=9");
+                
+                if (values != null && page > values.TotalPages && values.TotalPages > 0)
+                {
+                    return RedirectToAction("PropertyListWithSearch", new { searchKeyValue, propertyCategoryId, city, page = values.TotalPages });
+                }
+                
+                ViewBag.searchKeyValue = searchKeyValue;
+                ViewBag.propertyCategoryId = propertyCategoryId;
+                ViewBag.city = city;
+
+                return View(values ?? new PagedResult<ResultProductListWithCategoryDto>());
+            }
+            catch (Exception)
+            {
+                // Hata durumunda bos liste donsun
+            }
+            
+            ViewBag.searchKeyValue = searchKeyValue;
+            ViewBag.propertyCategoryId = propertyCategoryId;
+            ViewBag.city = city;
+            
+            return View(new PagedResult<ResultProductListWithCategoryDto>());
         }
 
         [HttpGet]
         public async Task<IActionResult> CreatePropertyRequest()
         {
-            var client = _httpClientFactory.CreateClient("ApiClient");
-            var responseMessage = await client.GetAsync("Categories");
-            if (responseMessage.IsSuccessStatusCode)
+            var categories = await _apiService.GetAsync<List<ResultCategoryDto>>("Categories");
+            if (categories != null)
             {
-                var jsonData = await responseMessage.Content.ReadAsStringAsync();
-                var values = JsonConvert.DeserializeObject<List<ResultCategoryDto>>(jsonData);
-                List<SelectListItem> categoryValues = (from x in values
-                                                       select new SelectListItem
-                                                       {
-                                                           Text = x.CategoryName,
-                                                           Value = x.CategoryID.ToString()
-                                                       }).ToList();
-                ViewBag.v = categoryValues;
+                ViewBag.v = categories.Select(x => new SelectListItem
+                {
+                    Text = x.CategoryName,
+                    Value = x.CategoryID.ToString()
+                }).ToList();
             }
             return View();
         }
@@ -72,26 +98,22 @@ namespace RealEstate_Dapper_UI.Controllers
         {
             try
             {
-                var client = _httpClientFactory.CreateClient("ApiClient");
-                var jsonData = JsonConvert.SerializeObject(createPropertyRequestDto);
-                StringContent stringContent = new StringContent(jsonData, Encoding.UTF8, "application/json");
-                var responseMessage = await client.PostAsync("PropertyRequests", stringContent);
+                var result = await _apiService.PostAsync("PropertyRequests", createPropertyRequestDto);
 
-                if (responseMessage.IsSuccessStatusCode)
+                if (result)
                 {
-                    TempData["success"] = "Talebiniz başarıyla alındı. Danışmanlarımız en kısa sürede sizinle iletişime geçecektir.";
+                    TempData["success"] = "Talebiniz basariyla alindi. Danismanlarimiz en kisa surede sizinle iletisime gececektir.";
                     return RedirectToAction("Index", "Default");
                 }
                 
-                ViewBag.ErrorMessage = "Talebiniz gönderilirken bir hata oluştu. Lütfen tekrar deneyin.";
+                ViewBag.ErrorMessage = "Talebiniz gonderilirken bir hata olustu. Lutfen tekrar deneyin.";
             }
             catch (Exception ex)
             {
-                ViewBag.ErrorMessage = $"Bağlantı hatası: {ex.Message}";
+                ViewBag.ErrorMessage = $"Baglanti hatasi: {ex.Message}";
             }
             
             return View();
         }
     }
 }
-

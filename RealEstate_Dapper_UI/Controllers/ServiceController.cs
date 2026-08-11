@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
+using RealEstate_Dapper_UI.Services;
 using Newtonsoft.Json;
-using RealEstate_Dapper_UI.Dtos.ServicesDtos;
+using RealEstate_Dapper_UI.Dtos.ServiceDtos;
 using System.Text;
 
 
@@ -8,24 +9,18 @@ namespace RealEstate_Dapper_UI.Controllers
 {
     public class ServiceController : Controller
     {
-        private readonly IHttpClientFactory _httpClientFactory;
-        public ServiceController(IHttpClientFactory httpClientFactory)
+        private readonly IApiService _apiService;
+        public ServiceController(IApiService apiService)
         {
-            _httpClientFactory = httpClientFactory;
+            _apiService = apiService;
         }
 
         public async Task<IActionResult> Index()
         {
             try
             {
-                var client = _httpClientFactory.CreateClient("ApiClient");
-                var responseMessage = await client.GetAsync("Services");
-                if (responseMessage.IsSuccessStatusCode)
-                {
-                    var jsonData = await responseMessage.Content.ReadAsStringAsync();
-                    var values = JsonConvert.DeserializeObject<List<ResultServiceDto>>(jsonData);
-                    return View(values ?? new List<ResultServiceDto>());
-                }
+                var values = await _apiService.GetAsync<List<ResultServiceDto>>("Services");
+                return View(values ?? new List<ResultServiceDto>());
             }
             catch (Exception)
             {
@@ -43,12 +38,10 @@ namespace RealEstate_Dapper_UI.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateService(CreateServiceDto createServiceDto)
         {
+            if (!ModelState.IsValid) return View(createServiceDto);
             createServiceDto.ServiceStatus = true; 
-            var client = _httpClientFactory.CreateClient("ApiClient");
-            var jsonData = JsonConvert.SerializeObject(createServiceDto);
-            StringContent stringContent = new StringContent(jsonData, Encoding.UTF8, "application/json");
-            var responseMessage = await client.PostAsync("Services", stringContent);
-            if (responseMessage.IsSuccessStatusCode)
+            var isSuccess = await _apiService.PostAsync("Services", createServiceDto);
+            if (isSuccess)
             {
                 TempData["success"] = "Kayıt başarıyla eklendi.";
                 return RedirectToAction("Index");
@@ -60,9 +53,9 @@ namespace RealEstate_Dapper_UI.Controllers
         [HttpPost]
         public async Task<IActionResult> DeleteService(int id)
         {
-            var client = _httpClientFactory.CreateClient("ApiClient");
-            var responseMessage = await client.DeleteAsync($"Services/{id}");
-            if (responseMessage.IsSuccessStatusCode)
+            if (!ModelState.IsValid) return View(id);
+            var isSuccess = await _apiService.DeleteAsync($"Services/{id}");
+            if (isSuccess)
             {
                 TempData["success"] = "Kayıt başarıyla silindi.";
                 return RedirectToAction("Index");
@@ -72,12 +65,9 @@ namespace RealEstate_Dapper_UI.Controllers
         [HttpGet]
         public async Task<IActionResult> UpdateService(int id)
         {
-            var client = _httpClientFactory.CreateClient("ApiClient");
-            var responseMessage = await client.GetAsync($"Services/{id}");
-            if (responseMessage.IsSuccessStatusCode)
+            var values = await _apiService.GetAsync<UpdateServiceDto>($"Services/{id}");
+            if (values != null)
             {
-                var jsonData = await responseMessage.Content.ReadAsStringAsync();
-                var values = JsonConvert.DeserializeObject<UpdateServiceDto>(jsonData);
                 return View(values);
             }
             return View();
@@ -85,11 +75,9 @@ namespace RealEstate_Dapper_UI.Controllers
         [HttpPost]
         public async Task<IActionResult> UpdateService(UpdateServiceDto updateServiceDto)
         {
-            var client = _httpClientFactory.CreateClient("ApiClient");
-            var jsonData = JsonConvert.SerializeObject(updateServiceDto);
-            StringContent stringContent = new StringContent(jsonData, Encoding.UTF8, "application/json");
-            var responseMessage = await client.PutAsync($"Services", stringContent);
-            if (responseMessage.IsSuccessStatusCode)
+            if (!ModelState.IsValid) return View(updateServiceDto);
+            var isSuccess = await _apiService.PutAsync($"Services", updateServiceDto);
+            if (isSuccess)
             {
                 TempData["success"] = "Kayıt başarıyla güncellendi.";
                 return RedirectToAction("Index");
@@ -100,5 +88,11 @@ namespace RealEstate_Dapper_UI.Controllers
 
     }
 }
+
+
+
+
+
+
 
 

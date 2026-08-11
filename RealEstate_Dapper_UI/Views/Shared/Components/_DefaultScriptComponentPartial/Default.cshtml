@@ -63,6 +63,36 @@
                 }
             }
         })
+        
+        $("#owl-property").owlCarousel({
+            loop: true,
+            nav: true,
+            navText: ["<span class='fa fa-angle-left'></span>", "<span class='fa fa-angle-right'></span>"],
+            margin: 30,
+            responsiveClass: true,
+            autoplay: true,
+            autoplayTimeout: 3000,
+            autoplaySpeed: 1000,
+            autoplayHoverPause: true,
+            responsive: {
+                0: {
+                    items: 1,
+                    nav: true
+                },
+                480: {
+                    items: 2,
+                    nav: true
+                },
+                768: {
+                    items: 3,
+                    nav: true
+                },
+                1024: {
+                    items: 4,
+                    nav: true
+                }
+            }
+        })
     })
 </script>
 <!-- //script for tesimonials carousel slider -->

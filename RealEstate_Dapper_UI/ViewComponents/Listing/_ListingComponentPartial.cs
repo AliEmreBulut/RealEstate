@@ -24,7 +24,7 @@ namespace RealEstate_Dapper_UI.ViewComponents.Listing
                     var jsonData = await responseMessage.Content.ReadAsStringAsync();
                     var values = JsonConvert.DeserializeObject<List<ResultProductListWithCategoryDto>>(jsonData);
                     
-                    int pageSize = 6;
+                    int pageSize = 16;
                     ViewBag.CurrentPage = page;
                     ViewBag.TotalPages = (int)Math.Ceiling((values?.Count ?? 0) / (double)pageSize);
                     

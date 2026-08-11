@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
-using RealEstate_Dapper_UI.Dtos.ServicesDtos;
-using RealEstate_Dapper_UI.Dtos.WhoWeAreDto;
+using RealEstate_Dapper_UI.Dtos.ServiceDtos;
+using RealEstate_Dapper_UI.Dtos.WhoWeAreDtos;
 
 namespace RealEstate_Dapper_UI.ViewComponents.HomePage
 {

@@ -32,7 +32,7 @@
            
         </div>
         
-        <a href="#" class="btn btn-lg btn-primary btn-lg-square back-to-top"><i class="bi bi-arrow-up"></i></a>
+        <a href="javascript:void(0);" class="btn btn-lg btn-primary btn-lg-square back-to-top"><i class="bi bi-arrow-up"></i></a>
     </div>
 
     
@@ -66,8 +66,11 @@
             })
         </script>
     }
+
+    @await RenderSectionAsync("Scripts", required: false)
 </body>
 
 </html>
+
 
 

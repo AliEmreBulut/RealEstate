@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
+using RealEstate_Dapper_UI.Services;
 using Newtonsoft.Json;
 using RealEstate_Dapper_UI.Dtos.BottomGridDtos;
 using System.Text;
@@ -7,29 +8,23 @@ namespace RealEstate_Dapper_UI.Controllers
 {
     public class BottomGridController : Controller
     {
-        private readonly IHttpClientFactory _httpClientFactory;
+        private readonly IApiService _apiService;
 
-        public BottomGridController(IHttpClientFactory httpClientFactory)
+        public BottomGridController(IApiService apiService)
         {
-            _httpClientFactory = httpClientFactory;
+            _apiService = apiService;
         }
 
         public async Task<IActionResult> Index()
         {
             try
             {
-                var client = _httpClientFactory.CreateClient("ApiClient");
-                var responseMessage = await client.GetAsync("BottomGrids");
-                if (responseMessage.IsSuccessStatusCode)
-                {
-                    var jsonData = await responseMessage.Content.ReadAsStringAsync();
-                    var values = JsonConvert.DeserializeObject<List<ResultBottomGridDto>>(jsonData);
-                    return View(values ?? new List<ResultBottomGridDto>());
-                }
+                var values = await _apiService.GetAsync<List<ResultBottomGridDto>>("BottomGrids");
+                return View(values ?? new List<ResultBottomGridDto>());
             }
             catch (Exception)
             {
-                // API'ye bağlanılamadığında sayfa yine de açılsın
+                // API'ye ba�lan�lamad���nda sayfa yine de a��ls�n
             }
             return View(new List<ResultBottomGridDto>());
         }
@@ -41,11 +36,9 @@ namespace RealEstate_Dapper_UI.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateBottomGrid(CreateBottomGridDto createBottomGridDto)
         {
-            var client = _httpClientFactory.CreateClient("ApiClient");
-            var jsonData = JsonConvert.SerializeObject(createBottomGridDto);
-            StringContent stringContent = new StringContent(jsonData, Encoding.UTF8, "application/json");
-            var responseMessage = await client.PostAsync("BottomGrids", stringContent);
-            if (responseMessage.IsSuccessStatusCode)
+            if (!ModelState.IsValid) return View(createBottomGridDto);
+            var isSuccess = await _apiService.PostAsync("BottomGrids", createBottomGridDto);
+            if (isSuccess)
             {
                 TempData["success"] = "İşlem başarıyla gerçekleştirildi.";
                 return RedirectToAction("Index");
@@ -56,11 +49,11 @@ namespace RealEstate_Dapper_UI.Controllers
         [HttpPost]
         public async Task<IActionResult> DeleteBottomGrid(int id)
         {
-            var client = _httpClientFactory.CreateClient("ApiClient");
-            var responseMessage = await client.DeleteAsync($"BottomGrids/{id}");
-            if (responseMessage.IsSuccessStatusCode)
+            if (!ModelState.IsValid) return View(id);
+            var isSuccess = await _apiService.DeleteAsync($"BottomGrids/{id}");
+            if (isSuccess)
             {
-                TempData["success"] = "İşlem başarıyla gerçekleştirildi.";
+                TempData["success"] = "��lem ba�ar�yla ger�ekle�tirildi.";
                 return RedirectToAction("Index");
             }
             return View();
@@ -68,12 +61,9 @@ namespace RealEstate_Dapper_UI.Controllers
         [HttpGet]
         public async Task<IActionResult> UpdateBottomGrid(int id)
         {
-            var client = _httpClientFactory.CreateClient("ApiClient");
-            var responseMessage = await client.GetAsync($"BottomGrids/{id}");
-            if (responseMessage.IsSuccessStatusCode)
+            var values = await _apiService.GetAsync<UpdateBottomGridDto>($"BottomGrids/{id}");
+            if (values != null)
             {
-                var jsonData = await responseMessage.Content.ReadAsStringAsync();
-                var values = JsonConvert.DeserializeObject<UpdateBottomGridDto>(jsonData);
                 return View(values);
             }
             return View();
@@ -81,18 +71,22 @@ namespace RealEstate_Dapper_UI.Controllers
         [HttpPost]
         public async Task<IActionResult> UpdateBottomGrid(UpdateBottomGridDto updateBottomGridDto)
         {
-            var client = _httpClientFactory.CreateClient("ApiClient");
-            var jsonData = JsonConvert.SerializeObject(updateBottomGridDto);
-            StringContent stringContent = new StringContent(jsonData, Encoding.UTF8, "application/json");
-            var responseMessage = await client.PutAsync($"BottomGrids/", stringContent);
-            if (responseMessage.IsSuccessStatusCode)
+            if (!ModelState.IsValid) return View(updateBottomGridDto);
+            var isSuccess = await _apiService.PutAsync($"BottomGrids/", updateBottomGridDto);
+            if (isSuccess)
             {
-                TempData["success"] = "İşlem başarıyla gerçekleştirildi.";
+                TempData["success"] = "��lem ba�ar�yla ger�ekle�tirildi.";
                 return RedirectToAction("Index");
             }
             return View();
         }
     }
 }
+
+
+
+
+
+
 
 

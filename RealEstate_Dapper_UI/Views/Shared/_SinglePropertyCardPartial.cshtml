@@ -1,0 +1,60 @@
+@model RealEstate_Dapper_UI.Dtos.ProductDtos.ResultProductListWithCategoryDto
+
+    <div class="d-flex flex-column h-100" style="border-radius: 6px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); overflow: hidden; background: var(--bg-color);">
+        <a href="/Property/Index/@Model.ProductID" style="flex-shrink: 0;">
+        <div class="box16">
+            
+            <img class="img-fluid" style="height:250px;width:100%;object-fit:cover;" src="@(!string.IsNullOrEmpty(Model.CoverImage) ? Model.CoverImage : "/starter/assets/images/p1.jpg")" alt="">
+            
+            <!-- Pill Badges -->
+            <div style="position: absolute; top: 10px; left: 10px; z-index: 10; display: flex; flex-direction: column; gap: 5px; align-items: flex-start;">
+                @if (Model.ProductSize.HasValue)
+                {
+                    <span class="badge badge-light shadow-sm" style="border-radius: 20px; font-weight: bold; font-size: 0.8rem; padding: 5px 10px; opacity: 0.9;">
+                        <i class="fa fa-expand text-danger"></i> @Model.ProductSize m²
+                    </span>
+                }
+                @if ((Model.CategoryName != "Arsa" && Model.CategoryName != "İşyeri") && (Model.RoomCount.HasValue || Model.BedRoomCount.HasValue))
+                {
+                    var rc = Model.RoomCount ?? Model.BedRoomCount ?? 0;
+                    var lc = Model.LivingRoomCount ?? 0; 
+                    string rVal = $"{rc}+{lc}";
+                    <span class="badge badge-light shadow-sm" style="border-radius: 20px; font-weight: bold; font-size: 0.8rem; padding: 5px 10px; opacity: 0.9;">
+                        <i class="fa fa-bed text-danger"></i> @rVal
+                    </span>
+                }
+            </div>
+            
+            <!-- Favorites Button -->
+            <div style="position: absolute; top: 10px; right: 10px; z-index: 10;">
+                <button type="button" class="btn btn-light shadow-sm" style="border-radius: 50%; width: 35px; height: 35px; padding: 0; display: flex; align-items: center; justify-content: center; opacity: 0.9; border: none; cursor: pointer;">
+                    <i class="fa fa-heart-o text-danger" style="font-size: 1.1rem; margin-top: 2px;"></i>
+                </button>
+            </div>
+
+            <div class="box-content">
+                <h3 class="title"> @Model.Price.ToString("N0") ₺ </h3>
+            </div>
+        </div>
+    </a>
+
+        <div class="listing-details blog-details d-flex flex-column flex-grow-1" style="padding-bottom: 30px;">
+        <div class="mb-2 d-flex" style="gap: 8px;">
+            <span class="badge shadow-sm" style="background-color: rgba(0, 123, 255, 0.1); color: #007bff; font-size: 0.75rem; padding: 6px 10px; border-radius: 6px; font-weight: 600;">@Model.Type</span>
+            <span class="badge shadow-sm" style="background-color: rgba(108, 117, 125, 0.1); color: #6c757d; font-size: 0.75rem; padding: 6px 10px; border-radius: 6px; font-weight: 600;">@Model.CategoryName</span>
+        </div>
+        <h4 class="user_title agent" style="display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden;">
+            <a href="/Property/Index/@Model.ProductID">@Model.Title</a>
+        </h4>
+        <p class="user_position" style="display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden;"><span class="fa fa-map-marker text-danger" style="margin-right: 4px;"></span> @Model.City, @Model.District</p>
+        <div class="author d-flex align-items-center mt-auto pt-3" style="border-top: 1px solid #eee;">
+            <a href="#img" style="flex-shrink: 0; display: block; width: 35px; height: 35px; border-radius: 50%; overflow: hidden; margin-right: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+                <img src="@(!string.IsNullOrEmpty(Model.EmployeeImageUrl) ? Model.EmployeeImageUrl : "/starter/assets/images/team1.jpg")" alt="" style="width: 100%; height: 100%; object-fit: cover;">
+            </a>
+            <div class="d-flex flex-column justify-content-center">
+                <span style="font-size: 0.9rem; font-weight: 600; color: var(--heading-color); line-height: 1.2;">@(Model.Name ?? "Bilinmiyor")</span>
+                <span style="font-size: 0.75rem; color: #888; font-weight: 500; line-height: 1.2; margin-top: 3px;">@(Model.Gorev ?? "Danışman")</span>
+            </div>
+        </div>
+    </div>
+    </div>

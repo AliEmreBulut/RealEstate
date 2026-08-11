@@ -38,6 +38,7 @@ namespace RealEstate_Dapper_UI.Controllers
         [HttpPost]
         public async Task<IActionResult> DeletePropertyRequest(int id)
         {
+            if (!ModelState.IsValid) return View(id);
             try
             {
                 var client = _httpClientFactory.CreateClient();
@@ -57,3 +58,6 @@ namespace RealEstate_Dapper_UI.Controllers
         }
     }
 }
+
+
+

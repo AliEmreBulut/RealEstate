@@ -1,0 +1,27 @@
+@model RealEstate_Dapper_UI.Models.PaginationViewModel
+
+<div class="pagination-wrapper mt-5 pt-lg-3 text-center">
+    <ul class="page-pagination">
+        @if (Model.CurrentPage > 1)
+        {
+            <li><a class="page-numbers" href="@Model.UrlTemplate.Replace("{0}", (Model.CurrentPage - 1).ToString())"><span class="fa fa-angle-left"></span></a></li>
+        }
+        
+        @for (int i = 1; i <= Model.TotalPages; i++)
+        {
+            if (i == Model.CurrentPage)
+            {
+                <li><span aria-current="page" class="page-numbers current">@i</span></li>
+            }
+            else
+            {
+                <li><a class="page-numbers" href="@Model.UrlTemplate.Replace("{0}", i.ToString())">@i</a></li>
+            }
+        }
+        
+        @if (Model.CurrentPage < Model.TotalPages)
+        {
+            <li><a class="page-numbers" href="@Model.UrlTemplate.Replace("{0}", (Model.CurrentPage + 1).ToString())"><span class="fa fa-angle-right"></span></a></li>
+        }
+    </ul>
+</div>

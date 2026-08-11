@@ -1,4 +1,4 @@
-﻿namespace RealEstate_Dapper_Api.Dtos.LoginDto
+namespace RealEstate_Dapper_Api.Dtos.LoginDtos
 {
     public class CreateLoginDto
     {
