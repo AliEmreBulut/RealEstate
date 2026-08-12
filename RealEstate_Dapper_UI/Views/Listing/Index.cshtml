@@ -18,7 +18,7 @@
                     <div class="d-flex align-items-center justify-content-between flex-wrap listing-filter-bar__row">
                         <div class="form-group mb-0 listing-filter-bar__item--lg">
                             <select name="categoryId" class="form-control listing-filter-bar__select">
-                                <option value="">Kategori</option>
+                                <option value="">Kategori Seçiniz</option>
                                 <option value="1" selected="@(ViewBag.CategoryId == 1 ? "selected" : null)">Daire</option>
                                 <option value="2" selected="@(ViewBag.CategoryId == 2 ? "selected" : null)">Arsa</option>
                                 <option value="3" selected="@(ViewBag.CategoryId == 3 ? "selected" : null)">Villa</option>
@@ -28,7 +28,7 @@
 
                         <div class="form-group mb-0 listing-filter-bar__item--md">
                             <select name="type" class="form-control listing-filter-bar__select">
-                                <option value="">İşlem</option>
+                                <option value="">İşlem Türü Seçiniz</option>
                                 <option value="Satilik" selected="@(ViewBag.Type == "Satilik" ? "selected" : null)">Satılık</option>
                                 <option value="Kiralik" selected="@(ViewBag.Type == "Kiralik" ? "selected" : null)">Kiralık</option>
                             </select>
@@ -237,7 +237,7 @@
             allowClear: true
         });
         $('select[name="type"]').select2({
-            placeholder: "İşlem Türü",
+            placeholder: "İşlem Türü Seçiniz",
             allowClear: true
         });
         $('select[name="city"]').select2({
