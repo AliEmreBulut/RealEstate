@@ -1,4 +1,4 @@
-﻿namespace RealEstate_Dapper_Api.Dtos.ProductDtos
+namespace RealEstate_Dapper_Api.Dtos.ProductDtos
 {
     public class CreateProductDto
     {
@@ -34,6 +34,10 @@
         public bool? Elevator { get; set; }
         public bool? InSite { get; set; }
         public bool? EligibleForCredit { get; set; }
+        public bool? MasterBathroom { get; set; }
+        public bool? DressingRoom { get; set; }
+        public bool? UnderfloorHeating { get; set; }
+        public bool? SmartHome { get; set; }
         public string? DeedStatus { get; set; }
         public string? StructureStatus { get; set; }
         public int? LandArea { get; set; }

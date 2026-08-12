@@ -9,9 +9,35 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
     {
         private readonly Context _context;
 
+        private static bool _columnsEnsured = false;
         public ProductRepository(Context context)
         {
             _context = context;
+            EnsureColumnsExist();
+        }
+
+        private void EnsureColumnsExist()
+        {
+            if (_columnsEnsured) return;
+            try
+            {
+                using (var connection = _context.CreateConnection())
+                {
+                    string sql = @"
+                        IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'ProductDetails' AND COLUMN_NAME = 'MasterBathroom')
+                            ALTER TABLE ProductDetails ADD MasterBathroom BIT NULL;
+                        IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'ProductDetails' AND COLUMN_NAME = 'DressingRoom')
+                            ALTER TABLE ProductDetails ADD DressingRoom BIT NULL;
+                        IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'ProductDetails' AND COLUMN_NAME = 'UnderfloorHeating')
+                            ALTER TABLE ProductDetails ADD UnderfloorHeating BIT NULL;
+                        IF NOT EXISTS (SELECT * FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'ProductDetails' AND COLUMN_NAME = 'SmartHome')
+                            ALTER TABLE ProductDetails ADD SmartHome BIT NULL;
+                    ";
+                    connection.Execute(sql);
+                    _columnsEnsured = true;
+                }
+            }
+            catch (Exception) { }
         }
 
         public async Task CreateProduct(CreateProductDto createProductDto)
@@ -28,9 +54,9 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
 
             string queryDetails = @"
                 Insert Into ProductDetails (ProductID, RoomCount, BathCount, BedRoomCount, GarageSize, BuiltYear, VideoUrl, ProductSize,
-                Heating, Floor, TotalFloors, Balcony, Elevator, InSite, EligibleForCredit, DeedStatus, StructureStatus, LandArea, Ada, Parsel, Emsal, Gabari, CommercialType, StructureType)
+                Heating, Floor, TotalFloors, Balcony, Elevator, InSite, EligibleForCredit, MasterBathroom, DressingRoom, UnderfloorHeating, SmartHome, DeedStatus, StructureStatus, LandArea, Ada, Parsel, Emsal, Gabari, CommercialType, StructureType)
                 Values (@productID, @roomCount, @bathCount, @bedRoomCount, @garageSize, @builtYear, @videoUrl, @productSize,
-                @heating, @floor, @totalFloors, @balcony, @elevator, @inSite, @eligibleForCredit, @deedStatus, @structureStatus, @landArea, @ada, @parsel, @emsal, @gabari, @commercialType, @structureType);
+                @heating, @floor, @totalFloors, @balcony, @elevator, @inSite, @eligibleForCredit, @masterBathroom, @dressingRoom, @underfloorHeating, @smartHome, @deedStatus, @structureStatus, @landArea, @ada, @parsel, @emsal, @gabari, @commercialType, @structureType);
             ";
 
             string queryImage = "Insert Into ProductImage (ImageUrl, ProductID) Values (@imageUrl, @productID);";
@@ -79,6 +105,10 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
                         detailParams.Add("@elevator", createProductDto.Elevator);
                         detailParams.Add("@inSite", createProductDto.InSite);
                         detailParams.Add("@eligibleForCredit", createProductDto.EligibleForCredit);
+                        detailParams.Add("@masterBathroom", createProductDto.MasterBathroom);
+                        detailParams.Add("@dressingRoom", createProductDto.DressingRoom);
+                        detailParams.Add("@underfloorHeating", createProductDto.UnderfloorHeating);
+                        detailParams.Add("@smartHome", createProductDto.SmartHome);
                         detailParams.Add("@deedStatus", createProductDto.DeedStatus);
                         detailParams.Add("@structureStatus", createProductDto.StructureStatus);
                         detailParams.Add("@landArea", createProductDto.LandArea);
@@ -310,6 +340,10 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
                     if (values.Balcony == true) values.Features.Add(new PropertyFeature { Title = "Balkon", Value = "Var", Icon = "fa-columns" });
                     if (values.Elevator == true) values.Features.Add(new PropertyFeature { Title = "Asansör", Value = "Var", Icon = "fa-chevron-circle-up" });
                     if (values.InSite == true) values.Features.Add(new PropertyFeature { Title = "Site İçerisinde", Value = "Evet", Icon = "fa-sitemap" });
+                    if (values.MasterBathroom == true) values.Features.Add(new PropertyFeature { Title = "Ebeveyn Banyosu", Value = "Var", Icon = "fa-bath" });
+                    if (values.DressingRoom == true) values.Features.Add(new PropertyFeature { Title = "Giyinme Odası", Value = "Var", Icon = "fa-tag" });
+                    if (values.UnderfloorHeating == true) values.Features.Add(new PropertyFeature { Title = "Yerden Isıtma", Value = "Var", Icon = "fa-fire" });
+                    if (values.SmartHome == true) values.Features.Add(new PropertyFeature { Title = "Akıllı Ev Sistemi", Value = "Var", Icon = "fa-mobile" });
                     
                     if (!string.IsNullOrEmpty(values.GarageSize)) values.Features.Add(new PropertyFeature { Title = "Garaj", Value = values.GarageSize, Icon = "fa-car" });
                     if (values.BuiltYear.HasValue) values.Features.Add(new PropertyFeature { Title = "Yapım Yılı", Value = values.BuiltYear.ToString(), Icon = "fa-calendar" });
@@ -387,12 +421,12 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
 
             string queryDetails = "IF EXISTS (SELECT 1 FROM ProductDetails WHERE ProductID=@productID) " +
                                   "BEGIN " +
-                                  "Update ProductDetails Set RoomCount=@roomCount, BathCount=@bathCount, BedRoomCount=@bedRoomCount, GarageSize=@garageSize, BuiltYear=@builtYear, VideoUrl=@videoUrl, ProductSize=@productSize, Heating=@heating, Floor=@floor, TotalFloors=@totalFloors, Balcony=@balcony, Elevator=@elevator, InSite=@inSite, EligibleForCredit=@eligibleForCredit, DeedStatus=@deedStatus, StructureStatus=@structureStatus, LandArea=@landArea, Ada=@ada, Parsel=@parsel, Emsal=@emsal, Gabari=@gabari, CommercialType=@commercialType, StructureType=@structureType Where ProductID=@productID; " +
+                                  "Update ProductDetails Set RoomCount=@roomCount, BathCount=@bathCount, BedRoomCount=@bedRoomCount, GarageSize=@garageSize, BuiltYear=@builtYear, VideoUrl=@videoUrl, ProductSize=@productSize, Heating=@heating, Floor=@floor, TotalFloors=@totalFloors, Balcony=@balcony, Elevator=@elevator, InSite=@inSite, EligibleForCredit=@eligibleForCredit, MasterBathroom=@masterBathroom, DressingRoom=@dressingRoom, UnderfloorHeating=@underfloorHeating, SmartHome=@smartHome, DeedStatus=@deedStatus, StructureStatus=@structureStatus, LandArea=@landArea, Ada=@ada, Parsel=@parsel, Emsal=@emsal, Gabari=@gabari, CommercialType=@commercialType, StructureType=@structureType Where ProductID=@productID; " +
                                   "END " +
                                   "ELSE " +
                                   "BEGIN " +
-                                  "Insert Into ProductDetails (ProductID, RoomCount, BathCount, BedRoomCount, GarageSize, BuiltYear, VideoUrl, ProductSize, Heating, Floor, TotalFloors, Balcony, Elevator, InSite, EligibleForCredit, DeedStatus, StructureStatus, LandArea, Ada, Parsel, Emsal, Gabari, CommercialType, StructureType) " +
-                                  "Values (@productID, @roomCount, @bathCount, @bedRoomCount, @garageSize, @builtYear, @videoUrl, @productSize, @heating, @floor, @totalFloors, @balcony, @elevator, @inSite, @eligibleForCredit, @deedStatus, @structureStatus, @landArea, @ada, @parsel, @emsal, @gabari, @commercialType, @structureType); " +
+                                  "Insert Into ProductDetails (ProductID, RoomCount, BathCount, BedRoomCount, GarageSize, BuiltYear, VideoUrl, ProductSize, Heating, Floor, TotalFloors, Balcony, Elevator, InSite, EligibleForCredit, MasterBathroom, DressingRoom, UnderfloorHeating, SmartHome, DeedStatus, StructureStatus, LandArea, Ada, Parsel, Emsal, Gabari, CommercialType, StructureType) " +
+                                  "Values (@productID, @roomCount, @bathCount, @bedRoomCount, @garageSize, @builtYear, @videoUrl, @productSize, @heating, @floor, @totalFloors, @balcony, @elevator, @inSite, @eligibleForCredit, @masterBathroom, @dressingRoom, @underfloorHeating, @smartHome, @deedStatus, @structureStatus, @landArea, @ada, @parsel, @emsal, @gabari, @commercialType, @structureType); " +
                                   "END;";
 
             string queryDeleteImages = "Delete From ProductImage Where ProductID=@productID";
@@ -438,6 +472,10 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
                         detailParams.Add("@elevator", updateProductDto.Elevator);
                         detailParams.Add("@inSite", updateProductDto.InSite);
                         detailParams.Add("@eligibleForCredit", updateProductDto.EligibleForCredit);
+                        detailParams.Add("@masterBathroom", updateProductDto.MasterBathroom);
+                        detailParams.Add("@dressingRoom", updateProductDto.DressingRoom);
+                        detailParams.Add("@underfloorHeating", updateProductDto.UnderfloorHeating);
+                        detailParams.Add("@smartHome", updateProductDto.SmartHome);
                         detailParams.Add("@deedStatus", updateProductDto.DeedStatus);
                         detailParams.Add("@structureStatus", updateProductDto.StructureStatus);
                         detailParams.Add("@landArea", updateProductDto.LandArea);
