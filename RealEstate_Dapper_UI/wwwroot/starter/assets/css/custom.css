@@ -588,6 +588,64 @@
     box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1) !important;
 }
 
+/* Ana Sayfa Hero Arama Çubuğu & Yazıları Ortalama Hizası */
+.w3l-cover-3 .section-width {
+    max-width: 850px !important;
+    margin: 0 auto !important;
+    text-align: center !important;
+}
+
+.w3l-cover-3 .w3l-cover-3-gd {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: center !important;
+    max-width: 850px !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15) !important;
+    border-radius: 6px !important;
+    overflow: hidden !important;
+}
+
+.w3l-cover-3 .w3l-cover-3-gd input[type="search"] {
+    flex: 1 1 32% !important;
+    width: 32% !important;
+    height: 60px !important;
+    border-radius: 0 !important;
+    border-top-left-radius: 6px !important;
+    border-bottom-left-radius: 6px !important;
+}
+
+.w3l-cover-3 .w3l-cover-3-gd span.input-group-btn {
+    flex: 0 0 24% !important;
+    width: 24% !important;
+    height: 60px !important;
+}
+
+.w3l-cover-3 .w3l-cover-3-gd button {
+    flex: 0 0 20% !important;
+    width: 20% !important;
+    height: 60px !important;
+    border-radius: 0 !important;
+    border-top-right-radius: 6px !important;
+    border-bottom-right-radius: 6px !important;
+}
+
+.w3l-cover-3 .most-searches {
+    max-width: 850px !important;
+    margin: 30px auto 15px auto !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 15px !important;
+    text-align: center !important;
+}
+
+.w3l-cover-3 .most-searches h4 {
+    margin-bottom: 0 !important;
+}
+
 .about-history__img {
     width: 100%;
     object-fit: cover;
