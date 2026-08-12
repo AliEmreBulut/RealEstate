@@ -63,7 +63,7 @@
                 @{
                     var avatarUrl = !string.IsNullOrEmpty(Model.EmployeeImageUrl) ? Model.EmployeeImageUrl.Replace("~/", "/") : "/starter/assets/images/team1.jpg";
                 }
-                <img src="@avatarUrl" alt="" class="property-card__author-avatar-img">
+                <img src="@avatarUrl" alt="@Model.Name" class="property-card__author-avatar-img">
             </a>
             <div class="d-flex flex-column justify-content-center">
                 <span class="property-card__author-name">@(Model.Name ?? "Bilinmiyor")</span>

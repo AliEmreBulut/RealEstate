@@ -12,7 +12,10 @@
                 <div class="item mb-4 employee-carousel__item">
                     <div class="team-card shadow-sm p-4 rounded bg-white h-100">
                         <div class="team-img mb-4">
-                            <img src="@(!string.IsNullOrEmpty(item.ImageUrl) ? item.ImageUrl : "/starter/assets/images/team1.jpg")" alt="@item.Name" class="img-fluid rounded-circle employee-card__avatar">
+                            @{
+                                var empAvatarUrl = !string.IsNullOrEmpty(item.ImageUrl) ? item.ImageUrl.Replace("~/", "/") : "/starter/assets/images/team1.jpg";
+                            }
+                            <img src="@empAvatarUrl" alt="@item.Name" class="img-fluid rounded-circle employee-card__avatar">
                         </div>
                         <div class="team-info">
                             <h4 class="mb-2"><a href="#team" class="text-dark font-weight-bold">@item.Name</a></h4>

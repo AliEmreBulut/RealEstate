@@ -59,10 +59,13 @@
                                         <td class="text-center text-muted small">@count</td>
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                <img src="@(!string.IsNullOrEmpty(item.ImageUrl) ? item.ImageUrl : "/starter/assets/images/team1.jpg")" 
+                                                @{
+                                                    var adminEmpAvatar = !string.IsNullOrEmpty(item.ImageUrl) ? item.ImageUrl.Replace("~/", "/") : "/starter/assets/images/team1.jpg";
+                                                }
+                                                <img src="@adminEmpAvatar" 
                                                      alt="@item.Name" 
                                                      class="rounded-circle me-3 border" 
-                                                     style="width: 42px; height: 42px; object-fit: cover;" />
+                                                     width="42" height="42" />
                                                 <div>
                                                     <span class="fw-semibold text-dark d-block">@(item.Name ?? "İsimsiz")</span>
                                                 </div>

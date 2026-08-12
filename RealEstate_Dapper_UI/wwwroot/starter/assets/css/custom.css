@@ -574,6 +574,15 @@
     transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
+/* Hakkımızda Kurumsal Görseli */
+.w3l-left-img {
+    background: url('../images/about.jpg') no-repeat center center !important;
+    background-size: cover !important;
+    min-height: 420px !important;
+    border-top-left-radius: 8px !important;
+    border-bottom-left-radius: 8px !important;
+}
+
 .service-card:hover {
     transform: translateY(-5px);
     box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1) !important;
