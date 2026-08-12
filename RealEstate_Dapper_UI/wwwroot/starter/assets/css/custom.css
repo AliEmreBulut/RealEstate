@@ -588,7 +588,6 @@
     box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1) !important;
 }
 
-/* Ana Sayfa Hero Arama Çubuğu & Yazıları Ortalama Hizası */
 .w3l-cover-3 .section-width {
     max-width: 850px !important;
     margin: 0 auto !important;
@@ -650,4 +649,12 @@
     width: 100%;
     object-fit: cover;
     height: 400px;
+}
+
+/* İlan Detay Sayfası Fiyat Metni */
+.property-single__price {
+    color: #0c192e !important;
+    font-size: 2.2rem !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.5px !important;
 }
