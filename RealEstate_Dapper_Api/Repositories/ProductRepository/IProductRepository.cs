@@ -18,7 +18,7 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
         Task CreateProduct(CreateProductDto createProductDto);
         Task<GetByIdProductDto> GetIdProduct(int id);
         Task<List<ResultProductListWithCategoryDto>> GetAllProductsWithFullDetailsAsync();
-        Task<List<ResultProductListWithCategoryDto>> GetFilteredProductsAsync(int? categoryId, string? type, string? city, int? minPrice, int? maxPrice, int? roomCount, int? bathCount, int? bedRoomCount, int? minSize, int? maxSize, string? heating, bool? eligibleForCredit, bool? inSite, int? builtYear);
+        Task<List<ResultProductListWithCategoryDto>> GetFilteredProductsAsync(int? categoryId, string? type, string? city, int? minPrice, int? maxPrice, int? roomCount, int? bathCount, int? bedRoomCount, int? minSize, int? maxSize, string? heating, bool? eligibleForCredit, bool? inSite, int? builtYear, bool? masterBathroom = null, bool? dressingRoom = null, bool? underfloorHeating = null, bool? smartHome = null);
 
 
     }

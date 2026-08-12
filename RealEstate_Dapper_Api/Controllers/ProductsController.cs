@@ -36,9 +36,9 @@ namespace RealEstate_Dapper_Api.Controllers
         }
 
         [HttpGet("GetFilteredProducts")]
-        public async Task<IActionResult> GetFilteredProducts([FromQuery] int? categoryId, [FromQuery] string? type, [FromQuery] string? city, [FromQuery] int? minPrice, [FromQuery] int? maxPrice, [FromQuery] int? roomCount, [FromQuery] int? bathCount, [FromQuery] int? bedRoomCount, [FromQuery] int? minSize, [FromQuery] int? maxSize, [FromQuery] string? heating, [FromQuery] bool? eligibleForCredit, [FromQuery] bool? inSite, [FromQuery] int? builtYear)
+        public async Task<IActionResult> GetFilteredProducts([FromQuery] int? categoryId, [FromQuery] string? type, [FromQuery] string? city, [FromQuery] int? minPrice, [FromQuery] int? maxPrice, [FromQuery] int? roomCount, [FromQuery] int? bathCount, [FromQuery] int? bedRoomCount, [FromQuery] int? minSize, [FromQuery] int? maxSize, [FromQuery] string? heating, [FromQuery] bool? eligibleForCredit, [FromQuery] bool? inSite, [FromQuery] int? builtYear, [FromQuery] bool? masterBathroom, [FromQuery] bool? dressingRoom, [FromQuery] bool? underfloorHeating, [FromQuery] bool? smartHome)
         {
-            var values = await _productRepository.GetFilteredProductsAsync(categoryId, type, city, minPrice, maxPrice, roomCount, bathCount, bedRoomCount, minSize, maxSize, heating, eligibleForCredit, inSite, builtYear);
+            var values = await _productRepository.GetFilteredProductsAsync(categoryId, type, city, minPrice, maxPrice, roomCount, bathCount, bedRoomCount, minSize, maxSize, heating, eligibleForCredit, inSite, builtYear, masterBathroom, dressingRoom, underfloorHeating, smartHome);
             return Ok(values);
         }
 

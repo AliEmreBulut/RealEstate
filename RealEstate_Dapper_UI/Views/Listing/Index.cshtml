@@ -149,14 +149,45 @@
                                     </div>
 
                                     <!-- Checkboxes -->
-                                    <div class="col-md-4 mb-4 pt-3 d-flex flex-column justify-content-center">
-                                        <div class="custom-control custom-checkbox mb-2">
-                                            <input type="checkbox" name="eligibleForCredit" value="true" class="custom-control-input" id="creditCheck" @(ViewBag.EligibleForCredit == true ? "checked" : "")>
-                                            <label class="custom-control-label listing-filter-modal__checkbox-label" for="creditCheck">Krediye Uygun</label>
-                                        </div>
-                                        <div class="custom-control custom-checkbox">
-                                            <input type="checkbox" name="inSite" value="true" class="custom-control-input" id="siteCheck" @(ViewBag.InSite == true ? "checked" : "")>
-                                            <label class="custom-control-label listing-filter-modal__checkbox-label" for="siteCheck">Site İçerisinde</label>
+                                    <div class="col-md-12 mb-4 pt-3 border-top">
+                                        <label class="listing-filter-modal__label mb-3 font-weight-bold">Özel Donanım & Özellikler</label>
+                                        <div class="row">
+                                            <div class="col-md-3 col-6 mb-2">
+                                                <div class="custom-control custom-checkbox">
+                                                    <input type="checkbox" name="eligibleForCredit" value="true" class="custom-control-input" id="creditCheck" @(ViewBag.EligibleForCredit == true ? "checked" : "")>
+                                                    <label class="custom-control-label listing-filter-modal__checkbox-label" for="creditCheck">Krediye Uygun</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3 col-6 mb-2">
+                                                <div class="custom-control custom-checkbox">
+                                                    <input type="checkbox" name="inSite" value="true" class="custom-control-input" id="siteCheck" @(ViewBag.InSite == true ? "checked" : "")>
+                                                    <label class="custom-control-label listing-filter-modal__checkbox-label" for="siteCheck">Site İçerisinde</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3 col-6 mb-2">
+                                                <div class="custom-control custom-checkbox">
+                                                    <input type="checkbox" name="masterBathroom" value="true" class="custom-control-input" id="masterBathCheck" @(ViewBag.MasterBathroom == true ? "checked" : "")>
+                                                    <label class="custom-control-label listing-filter-modal__checkbox-label" for="masterBathCheck">Ebeveyn Banyosu</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3 col-6 mb-2">
+                                                <div class="custom-control custom-checkbox">
+                                                    <input type="checkbox" name="dressingRoom" value="true" class="custom-control-input" id="dressingCheck" @(ViewBag.DressingRoom == true ? "checked" : "")>
+                                                    <label class="custom-control-label listing-filter-modal__checkbox-label" for="dressingCheck">Giyinme Odası</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3 col-6 mb-2">
+                                                <div class="custom-control custom-checkbox">
+                                                    <input type="checkbox" name="underfloorHeating" value="true" class="custom-control-input" id="underfloorCheck" @(ViewBag.UnderfloorHeating == true ? "checked" : "")>
+                                                    <label class="custom-control-label listing-filter-modal__checkbox-label" for="underfloorCheck">Yerden Isıtma</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3 col-6 mb-2">
+                                                <div class="custom-control custom-checkbox">
+                                                    <input type="checkbox" name="smartHome" value="true" class="custom-control-input" id="smartHomeCheck" @(ViewBag.SmartHome == true ? "checked" : "")>
+                                                    <label class="custom-control-label listing-filter-modal__checkbox-label" for="smartHomeCheck">Akıllı Ev Sistemi</label>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
 
@@ -177,6 +208,19 @@
                 city = ViewBag.City, 
                 minPrice = ViewBag.MinPrice, 
                 maxPrice = ViewBag.MaxPrice,
+                roomCount = ViewBag.RoomCount,
+                bathCount = ViewBag.BathCount,
+                bedRoomCount = ViewBag.BedRoomCount,
+                minSize = ViewBag.MinSize,
+                maxSize = ViewBag.MaxSize,
+                heating = ViewBag.Heating,
+                eligibleForCredit = ViewBag.EligibleForCredit,
+                inSite = ViewBag.InSite,
+                masterBathroom = ViewBag.MasterBathroom,
+                dressingRoom = ViewBag.DressingRoom,
+                underfloorHeating = ViewBag.UnderfloorHeating,
+                smartHome = ViewBag.SmartHome,
+                builtYear = ViewBag.BuiltYear,
                 page = ViewBag.Page ?? 1 
             })
         </div>

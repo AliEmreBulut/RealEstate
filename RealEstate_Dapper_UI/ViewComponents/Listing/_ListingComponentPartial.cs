@@ -13,7 +13,26 @@ namespace RealEstate_Dapper_UI.ViewComponents.Listing
             _httpClientFactory = httpClientFactory;
         }
 
-        public async Task<IViewComponentResult> InvokeAsync(int? categoryId, string type, string city, int? minPrice, int? maxPrice, int? roomCount, int? bathCount, int? bedRoomCount, int? minSize, int? maxSize, string heating, bool? eligibleForCredit, bool? inSite, int? builtYear, int page = 1)
+        public async Task<IViewComponentResult> InvokeAsync(
+            int? categoryId, 
+            string type, 
+            string city, 
+            int? minPrice, 
+            int? maxPrice, 
+            int? roomCount, 
+            int? bathCount, 
+            int? bedRoomCount, 
+            int? minSize, 
+            int? maxSize, 
+            string heating, 
+            bool? eligibleForCredit, 
+            bool? inSite, 
+            bool? masterBathroom,
+            bool? dressingRoom,
+            bool? underfloorHeating,
+            bool? smartHome,
+            int? builtYear, 
+            int page = 1)
         {
             try
             {
@@ -31,6 +50,10 @@ namespace RealEstate_Dapper_UI.ViewComponents.Listing
                 if (!string.IsNullOrEmpty(heating)) queryString += $"&heating={heating}";
                 if (eligibleForCredit.HasValue) queryString += $"&eligibleForCredit={eligibleForCredit}";
                 if (inSite.HasValue) queryString += $"&inSite={inSite}";
+                if (masterBathroom.HasValue) queryString += $"&masterBathroom={masterBathroom}";
+                if (dressingRoom.HasValue) queryString += $"&dressingRoom={dressingRoom}";
+                if (underfloorHeating.HasValue) queryString += $"&underfloorHeating={underfloorHeating}";
+                if (smartHome.HasValue) queryString += $"&smartHome={smartHome}";
                 if (builtYear.HasValue) queryString += $"&builtYear={builtYear}";
 
                 var client = _httpClientFactory.CreateClient("ApiClient");

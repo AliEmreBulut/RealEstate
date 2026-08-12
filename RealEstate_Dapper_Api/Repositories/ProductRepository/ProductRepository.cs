@@ -543,7 +543,7 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
             }
         }
 
-        public async Task<List<ResultProductListWithCategoryDto>> GetFilteredProductsAsync(int? categoryId, string? type, string? city, int? minPrice, int? maxPrice, int? roomCount, int? bathCount, int? bedRoomCount, int? minSize, int? maxSize, string? heating, bool? eligibleForCredit, bool? inSite, int? builtYear)
+        public async Task<List<ResultProductListWithCategoryDto>> GetFilteredProductsAsync(int? categoryId, string? type, string? city, int? minPrice, int? maxPrice, int? roomCount, int? bathCount, int? bedRoomCount, int? minSize, int? maxSize, string? heating, bool? eligibleForCredit, bool? inSite, int? builtYear, bool? masterBathroom = null, bool? dressingRoom = null, bool? underfloorHeating = null, bool? smartHome = null)
         {
             var parameters = new DynamicParameters();
             string whereClause = "WHERE Product.IsApproved = 1 ";
@@ -603,15 +603,29 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
                 whereClause += "AND ProductDetails.Heating = @heating ";
                 parameters.Add("@heating", heating);
             }
-            if (eligibleForCredit.HasValue)
+            if (eligibleForCredit.HasValue && eligibleForCredit.Value)
             {
-                whereClause += "AND ProductDetails.EligibleForCredit = @eligibleForCredit ";
-                parameters.Add("@eligibleForCredit", eligibleForCredit);
+                whereClause += "AND ProductDetails.EligibleForCredit = 1 ";
             }
-            if (inSite.HasValue)
+            if (inSite.HasValue && inSite.Value)
             {
-                whereClause += "AND ProductDetails.InSite = @inSite ";
-                parameters.Add("@inSite", inSite);
+                whereClause += "AND ProductDetails.InSite = 1 ";
+            }
+            if (masterBathroom.HasValue && masterBathroom.Value)
+            {
+                whereClause += "AND ProductDetails.MasterBathroom = 1 ";
+            }
+            if (dressingRoom.HasValue && dressingRoom.Value)
+            {
+                whereClause += "AND ProductDetails.DressingRoom = 1 ";
+            }
+            if (underfloorHeating.HasValue && underfloorHeating.Value)
+            {
+                whereClause += "AND ProductDetails.UnderfloorHeating = 1 ";
+            }
+            if (smartHome.HasValue && smartHome.Value)
+            {
+                whereClause += "AND ProductDetails.SmartHome = 1 ";
             }
             if (builtYear.HasValue)
             {
