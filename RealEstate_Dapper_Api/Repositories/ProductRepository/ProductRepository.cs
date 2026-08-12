@@ -21,8 +21,8 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
                 createProductDto.CreatedDate = DateTime.Now;
 
             string queryProduct = @"
-                Insert into Product (Title,Price,City,District,CoverImage,Description,Type,CategoryID,Address,Location,CreatedDate,IsApproved,AppUserId,LivingRoomCount,PortfolioNo) 
-                values (@title,@price,@city,@district,@coverImage,@description,@type,@CategoryID,@Address,@Location,@createdDate,@isApproved,@appUserId,@livingRoomCount,@portfolioNo);
+                Insert into Product (Title,Price,City,District,CoverImage,Description,Type,CategoryID,EmployeeID,Address,Location,CreatedDate,IsApproved,AppUserId,LivingRoomCount,PortfolioNo) 
+                values (@title,@price,@city,@district,@coverImage,@description,@type,@CategoryID,@employeeID,@Address,@Location,@createdDate,@isApproved,@appUserId,@livingRoomCount,@portfolioNo);
                 SELECT CAST(SCOPE_IDENTITY() as int);
             ";
 
@@ -51,6 +51,7 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
                         parameters.Add("@description", createProductDto.Description);
                         parameters.Add("@type", createProductDto.Type);
                         parameters.Add("@CategoryID", createProductDto.CategoryID);
+                        parameters.Add("@employeeID", createProductDto.EmployeeID > 0 ? createProductDto.EmployeeID : (object)DBNull.Value);
                         parameters.Add("@Address", createProductDto.Address);
                         parameters.Add("@Location", createProductDto.Location);
                         parameters.Add("@createdDate", createProductDto.CreatedDate);
@@ -382,7 +383,7 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
 
         public async Task UpdateProduct(UpdateProductDto updateProductDto)
         {
-            string queryProduct = "Update Product Set Title=@title, Price=@price, City=@city, District=@district, CoverImage=@coverImage, Description=@description, Type=@type, Address=@Address, CategoryID=@CategoryID, Location=@Location, LivingRoomCount=@livingRoomCount Where ProductID=@productID;";
+            string queryProduct = "Update Product Set Title=@title, Price=@price, City=@city, District=@district, CoverImage=@coverImage, Description=@description, Type=@type, Address=@Address, CategoryID=@CategoryID, EmployeeID=@employeeID, Location=@Location, LivingRoomCount=@livingRoomCount Where ProductID=@productID;";
 
             string queryDetails = "IF EXISTS (SELECT 1 FROM ProductDetails WHERE ProductID=@productID) " +
                                   "BEGIN " +
@@ -414,6 +415,7 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
                         parameters.Add("@type", updateProductDto.Type);
                         parameters.Add("@Address", updateProductDto.Address);
                         parameters.Add("@CategoryID", updateProductDto.CategoryID);
+                        parameters.Add("@employeeID", updateProductDto.EmployeeID > 0 ? updateProductDto.EmployeeID : (object)DBNull.Value);
                         parameters.Add("@Location", updateProductDto.Location);
                         parameters.Add("@productID", updateProductDto.ProductID);
                         parameters.Add("@livingRoomCount", updateProductDto.LivingRoomCount);

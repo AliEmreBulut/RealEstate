@@ -24,7 +24,6 @@
                 <div asp-validation-summary="All" class="text-danger mb-3"></div>
 
                 <form method="post">
-                    <!-- KART 1: Temel Bilgiler -->
                     <div class="card border-0 bg-light p-3 mb-4 rounded-3">
                         <h6 class="text-dark fw-bold mb-3"><i class="fa fa-info-circle text-primary me-2"></i>Temel İlan Bilgileri</h6>
                         <div class="row g-3">
@@ -36,13 +35,19 @@
                                 <label class="form-label small fw-semibold text-secondary">Fiyat (₺) *</label>
                                 <input type="number" asp-for="Price" class="form-control" required min="1" placeholder="Örn: 4500000" />
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-md-3">
                                 <label class="form-label small fw-semibold text-secondary">Kategori *</label>
                                 <select asp-for="CategoryID" asp-items="ViewBag.v" class="form-select" id="CategoryID" required>
                                     <option value="">Lütfen Kategori Seçin</option>
                                 </select>
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold text-secondary">Sorumlu Danışman</label>
+                                <select asp-for="EmployeeID" asp-items="ViewBag.v2" class="form-select">
+                                    <option value="">Danışman Seçin</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
                                 <label class="form-label small fw-semibold text-secondary">Emlak Tipi *</label>
                                 <select asp-for="Type" class="form-select" required>
                                     <option value="">Seçiniz</option>
@@ -50,7 +55,7 @@
                                     <option value="Kiralik">Kiralık</option>
                                 </select>
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-md-3">
                                 <label class="form-label small fw-semibold text-secondary">Şehir *</label>
                                 <select asp-for="City" asp-items="@CityHelper.GetCitySelectList(Model?.City)" class="form-select" required>
                                     <option value="">Şehir Seçiniz</option>
@@ -71,7 +76,6 @@
                         </div>
                     </div>
 
-                    <!-- KART 2: Galeri Fotoğrafları -->
                     <div class="card border-0 bg-light p-3 mb-4 rounded-3">
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <h6 class="text-dark fw-bold mb-0"><i class="fa fa-images text-primary me-2"></i>İlan Galeri Fotoğrafları (İsteğe Bağlı)</h6>
@@ -87,12 +91,10 @@
                         </div>
                     </div>
 
-                    <!-- KART 3: Gayrimenkul Özellikleri (Dinamik Kategoriye Göre) -->
                     <div class="card border-0 bg-light p-3 mb-4 rounded-3">
                         <h6 class="text-dark fw-bold mb-3"><i class="fa fa-list-alt text-primary me-2"></i>Gayrimenkul Özellikleri</h6>
                         
                         <div class="row g-3">
-                            <!-- Konut / Daire / Villa Alanları -->
                             <div class="col-md-3 dynamic-field house-field villa-field">
                                 <label class="form-label small fw-semibold text-secondary" id="lblRoomCount">Oda Sayısı</label>
                                 <input type="number" asp-for="RoomCount" class="form-control" placeholder="Örn: 3" />
@@ -122,7 +124,6 @@
                                 <input type="text" asp-for="Heating" class="form-control" placeholder="Örn: Kombi (Doğalgaz)" />
                             </div>
 
-                            <!-- Ortak Metrekare / Yapı Özellikleri -->
                             <div class="col-md-3 dynamic-field house-field villa-field commercial-field">
                                 <label class="form-label small fw-semibold text-secondary">Metrekare (Net m²)</label>
                                 <input type="number" asp-for="ProductSize" class="form-control" placeholder="Örn: 120" />
@@ -140,7 +141,6 @@
                                 <input type="text" asp-for="StructureStatus" class="form-control" placeholder="Örn: Sıfır / 2. El" />
                             </div>
 
-                            <!-- Arsa Alanları -->
                             <div class="col-md-3 dynamic-field land-field villa-field">
                                 <label class="form-label small fw-semibold text-secondary">Arsa Alanı (m²)</label>
                                 <input type="number" asp-for="LandArea" class="form-control" placeholder="Örn: 500" />
@@ -167,13 +167,11 @@
                                 <input type="text" asp-for="DeedStatus" class="form-control" placeholder="Örn: Kat Mülkiyeti" />
                             </div>
 
-                            <!-- İş Yeri Alanları -->
                             <div class="col-md-6 dynamic-field commercial-field">
                                 <label class="form-label small fw-semibold text-secondary">İş Yeri Tipi</label>
                                 <input type="text" asp-for="CommercialType" class="form-control" placeholder="Örn: Dükkan / Mağaza / Plaza Katı" />
                             </div>
 
-                            <!-- Checkbox Kutucukları -->
                             <div class="col-12 border-top pt-3 mt-3">
                                 <div class="row g-3">
                                     <div class="col-md-3 dynamic-field house-field">
@@ -205,7 +203,6 @@
                         </div>
                     </div>
 
-                    <!-- KART 4: Konum & Medya & Açıklama -->
                     <div class="card border-0 bg-light p-3 mb-4 rounded-3">
                         <h6 class="text-dark fw-bold mb-3"><i class="fa fa-map-marked-alt text-primary me-2"></i>Konum, Medya ve Açıklama</h6>
                         <div class="row g-3">
@@ -224,7 +221,6 @@
                         </div>
                     </div>
 
-                    <!-- Kaydet Butonu -->
                     <div class="d-flex justify-content-end gap-2 border-top pt-3">
                         <a href="/Product/Index" class="btn btn-outline-secondary px-4 rounded-2">İptal</a>
                         <button class="btn btn-primary px-5 rounded-2 fw-semibold" type="submit">

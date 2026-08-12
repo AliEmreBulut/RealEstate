@@ -1,13 +1,13 @@
-using RealEstate_Dapper_UI.Dtos.ProductDtos;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using RealEstate_Dapper_UI.Dtos;
+using RealEstate_Dapper_UI.Dtos.CategoryDtos;
+using RealEstate_Dapper_UI.Dtos.EmployeeDtos;
+using RealEstate_Dapper_UI.Dtos.ProductDtos;
 using RealEstate_Dapper_UI.Services;
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 
 namespace RealEstate_Dapper_UI.Controllers
 {
-    using Microsoft.AspNetCore.Mvc;
     public class ProductController : Controller
     {
         private readonly IApiService _apiService;
@@ -15,6 +15,28 @@ namespace RealEstate_Dapper_UI.Controllers
         public ProductController(IApiService apiService)
         {
             _apiService = apiService;
+        }
+
+        private async Task LoadDropdownsAsync()
+        {
+            try
+            {
+                var categories = await _apiService.GetAsync<List<ResultCategoryDto>>("Categories");
+                if (categories != null)
+                {
+                    ViewBag.v = new SelectList(categories, "CategoryID", "CategoryName");
+                }
+
+                var employees = await _apiService.GetAsync<List<ResultEmployeeDto>>("Employee");
+                if (employees != null)
+                {
+                    ViewBag.v2 = new SelectList(employees, "EmployeeID", "Name");
+                }
+            }
+            catch (Exception)
+            {
+                // Dropdown yükleme hatası oluşursa boş kalır
+            }
         }
 
         public async Task<IActionResult> Index(int page = 1)
@@ -42,19 +64,18 @@ namespace RealEstate_Dapper_UI.Controllers
         [HttpGet]
         public async Task<IActionResult> CreateProduct()
         {
-            var values = await _apiService.GetAsync<List<RealEstate_Dapper_UI.Dtos.CategoryDtos.ResultCategoryDto>>("Categories");
-            if (values != null)
-            {
-                Microsoft.AspNetCore.Mvc.Rendering.SelectList categoryValues = new Microsoft.AspNetCore.Mvc.Rendering.SelectList(values, "CategoryID", "CategoryName");
-                ViewBag.v = categoryValues;
-            }
+            await LoadDropdownsAsync();
             return View();
         }
 
         [HttpPost]
         public async Task<IActionResult> CreateProduct(CreateProductDto createProductDtos)
         {
-            if (!ModelState.IsValid) return View(createProductDtos);
+            if (!ModelState.IsValid)
+            {
+                await LoadDropdownsAsync();
+                return View(createProductDtos);
+            }
             
             var isSuccess = await _apiService.PostAsync("Products", createProductDtos);
             if (isSuccess)
@@ -63,6 +84,7 @@ namespace RealEstate_Dapper_UI.Controllers
                 return RedirectToAction("Index");
             }
             TempData["error"] = "İlan eklenirken bir hata oluştu. Lütfen alanları kontrol ediniz.";
+            await LoadDropdownsAsync();
             return View(createProductDtos);
         }
 
@@ -91,14 +113,7 @@ namespace RealEstate_Dapper_UI.Controllers
         [HttpGet]
         public async Task<IActionResult> UpdateProduct(int id)
         {
-            // Kategorileri Çek
-            var categoryValues = await _apiService.GetAsync<List<RealEstate_Dapper_UI.Dtos.CategoryDtos.ResultCategoryDto>>("Categories");
-            if (categoryValues != null)
-            {
-                Microsoft.AspNetCore.Mvc.Rendering.SelectList categoryList = new Microsoft.AspNetCore.Mvc.Rendering.SelectList(categoryValues, "CategoryID", "CategoryName");
-                ViewBag.v = categoryList;
-            }
-
+            await LoadDropdownsAsync();
             var values = await _apiService.GetAsync<UpdateProductDto>($"Products/{id}");
             if (values != null)
             {
@@ -113,12 +128,7 @@ namespace RealEstate_Dapper_UI.Controllers
         {
             if (!ModelState.IsValid)
             {
-                var categoryValues = await _apiService.GetAsync<List<RealEstate_Dapper_UI.Dtos.CategoryDtos.ResultCategoryDto>>("Categories");
-                if (categoryValues != null)
-                {
-                    Microsoft.AspNetCore.Mvc.Rendering.SelectList categoryList = new Microsoft.AspNetCore.Mvc.Rendering.SelectList(categoryValues, "CategoryID", "CategoryName");
-                    ViewBag.v = categoryList;
-                }
+                await LoadDropdownsAsync();
                 return View(updateProductDtos);
             }
             
@@ -130,15 +140,8 @@ namespace RealEstate_Dapper_UI.Controllers
             }
             
             TempData["error"] = "İlan güncellenirken bir hata oluştu.";
-            var categoryValues2 = await _apiService.GetAsync<List<RealEstate_Dapper_UI.Dtos.CategoryDtos.ResultCategoryDto>>("Categories");
-            if (categoryValues2 != null)
-            {
-                Microsoft.AspNetCore.Mvc.Rendering.SelectList categoryList = new Microsoft.AspNetCore.Mvc.Rendering.SelectList(categoryValues2, "CategoryID", "CategoryName");
-                ViewBag.v = categoryList;
-            }
+            await LoadDropdownsAsync();
             return View(updateProductDtos);
         }
     }
 }
-
-

@@ -36,13 +36,19 @@
                                 <label class="form-label small fw-semibold text-secondary">Fiyat (₺) *</label>
                                 <input type="number" asp-for="Price" class="form-control" required min="1" placeholder="Örn: 4500000" />
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-md-3">
                                 <label class="form-label small fw-semibold text-secondary">Kategori *</label>
                                 <select asp-for="CategoryID" asp-items="ViewBag.v" class="form-select" id="CategoryID" required>
                                     <option value="">Lütfen Kategori Seçin</option>
                                 </select>
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold text-secondary">Sorumlu Danışman</label>
+                                <select asp-for="EmployeeID" asp-items="ViewBag.v2" class="form-select">
+                                    <option value="">Danışman Seçin</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
                                 <label class="form-label small fw-semibold text-secondary">Emlak Tipi *</label>
                                 <select asp-for="Type" class="form-select" required>
                                     <option value="">Seçiniz</option>
@@ -50,7 +56,7 @@
                                     <option value="Kiralik">Kiralık</option>
                                 </select>
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-md-3">
                                 <label class="form-label small fw-semibold text-secondary">Şehir *</label>
                                 <select asp-for="City" asp-items="@CityHelper.GetCitySelectList(Model?.City)" class="form-select" required>
                                     <option value="">Şehir Seçiniz</option>
