@@ -42,22 +42,32 @@ namespace RealEstate_Dapper_UI.Controllers
             var isSuccess = await _apiService.PostAsync("Employee", createEmployeeDto);
             if (isSuccess)
             {
-                TempData["success"] = "Kayıt başarıyla eklendi.";
+                TempData["success"] = "Personel başarıyla eklendi.";
                 return RedirectToAction("Index");
             }
-            return View();
+            TempData["error"] = "Personel eklenirken bir hata oluştu.";
+            return View(createEmployeeDto);
         }
         [HttpPost]
         public async Task<IActionResult> DeleteEmployee(int id)
         {
-            if (!ModelState.IsValid) return View(id);
-            var isSuccess = await _apiService.DeleteAsync($"Employee/{id}");
-            if (isSuccess)
+            try
             {
-                TempData["success"] = "Kayıt başarıyla silindi.";
-                return RedirectToAction("Index");
+                var isSuccess = await _apiService.DeleteAsync($"Employee/{id}");
+                if (isSuccess)
+                {
+                    TempData["success"] = "Personel başarıyla silindi.";
+                }
+                else
+                {
+                    TempData["error"] = "Personel silinemedi! Bağlı verileri bulunuyor olabilir.";
+                }
             }
-            return View();
+            catch (Exception ex)
+            {
+                TempData["error"] = "Silme işlemi sırasında hata oluştu: " + ex.Message;
+            }
+            return RedirectToAction("Index");
         }
         [HttpGet]
         public async Task<IActionResult> UpdateEmployee(int id)
@@ -67,7 +77,8 @@ namespace RealEstate_Dapper_UI.Controllers
             {
                 return View(values);
             }
-            return View();
+            TempData["error"] = "Personel detayları alınamadı.";
+            return RedirectToAction("Index");
         }
         [HttpPost]
         public async Task<IActionResult> UpdateEmployee(UpdateEmployeeDto updateEmployeeDto)
@@ -76,10 +87,11 @@ namespace RealEstate_Dapper_UI.Controllers
             var isSuccess = await _apiService.PutAsync("Employee", updateEmployeeDto);
             if (isSuccess)
             {
-                TempData["success"] = "Kayıt başarıyla güncellendi.";
+                TempData["success"] = "Personel başarıyla güncellendi.";
                 return RedirectToAction("Index");
             }
-            return View();
+            TempData["error"] = "Personel güncellenirken bir hata oluştu.";
+            return View(updateEmployeeDto);
         }
     }
 }

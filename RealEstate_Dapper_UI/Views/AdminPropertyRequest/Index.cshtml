@@ -1,7 +1,7 @@
 @model List<ResultPropertyRequestDto>
 
 @{
-    ViewData["Title"] = "Mülk Talepleri Listesi";
+    ViewData["Title"] = "Mülk Talepleri Yönetimi";
     Layout = "~/Views/Admin/Index.cshtml";
     int count = 0;
 }
@@ -9,9 +9,13 @@
 <div class="container-fluid pt-4 px-4">
     <div class="row g-4">
         <div class="col-12">
-            <div class="bg-light rounded h-100 p-4">
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h6 class="mb-0">Mülk (İlan) Talepleri Listesi</h6>
+            <div class="bg-white rounded h-100 p-4 shadow-sm border">
+                <!-- SaaS Standart Sayfa Başlığı -->
+                <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+                    <div>
+                        <h5 class="mb-1 text-dark fw-bold"><i class="fa fa-paper-plane text-muted-gray me-2"></i>Mülk İlan Talepleri</h5>
+                        <small class="text-muted">Müşteriler tarafından gönderilen ilan verme talepleri</small>
+                    </div>
                 </div>
 
                 @if (ViewBag.ErrorMessage != null)
@@ -21,36 +25,27 @@
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
                 }
-                
-                @if (TempData["error"] != null)
-                {
-                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                        @TempData["error"]
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                    </div>
-                }
 
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle">
-                        <thead>
-                            <tr>
-                                <th scope="col">#</th>
-                                <th scope="col">Müşteri</th>
-                                <th scope="col">Telefon</th>
-                                <th scope="col">İlan Başlığı</th>
-                                <th scope="col">Şehir/İlçe</th>
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr class="text-secondary small text-uppercase">
+                                <th scope="col" class="text-center" style="width: 50px;">#</th>
+                                <th scope="col">Müşteri & İletişim</th>
+                                <th scope="col">Talep Edilen İlan</th>
+                                <th scope="col">Konum</th>
                                 <th scope="col">Kategori</th>
-                                <th scope="col">Durum</th>
                                 <th scope="col">Tarih</th>
-                                <th scope="col" class="text-end">İşlemler</th>
+                                <th scope="col" class="text-end" style="width: 80px;">İşlemler</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody class="border-top-0">
                             @if (Model == null || !Model.Any())
                             {
                                 <tr>
-                                    <td colspan="9" class="text-center text-muted py-4">
-                                        Listelenecek talep bulunamadı.
+                                    <td colspan="7" class="text-center text-muted py-5">
+                                        <i class="fa fa-inbox fa-2x mb-2 d-block text-muted-gray"></i>
+                                        Henüz gösterilecek bir mülk talebi bulunmuyor.
                                     </td>
                                 </tr>
                             }
@@ -60,32 +55,29 @@
                                 {
                                     count++;
                                     <tr>
-                                        <th scope="row">@count</th>
-                                        <td>@item.NameSurname</td>
-                                        <td>@item.PhoneNumber</td>
-                                        <td>@item.Title</td>
-                                        <td>@item.City / @item.District</td>
-                                        <td>@item.CategoryName</td>
+                                        <td class="text-center text-muted small">@count</td>
                                         <td>
-                                            @if (item.Status == "Pending")
-                                            {
-                                                <span class="badge bg-warning text-dark">Beklemede</span>
-                                            }
-                                            else if (item.Status == "Approved")
-                                            {
-                                                <span class="badge bg-success">Onaylandı</span>
-                                            }
-                                            else
-                                            {
-                                                <span class="badge bg-danger">Reddedildi</span>
-                                            }
+                                            <span class="fw-semibold text-dark d-block">@(item.NameSurname ?? "İsimsiz")</span>
+                                            <small class="text-muted"><i class="fa fa-phone text-muted-gray me-1"></i>@(item.PhoneNumber ?? "-")</small>
                                         </td>
-                                        <td>@item.RequestDate.ToString("dd.MM.yyyy")</td>
-                                        <td class="text-end text-nowrap align-middle">
+                                        <td>
+                                            <span class="fw-semibold text-dark d-block">@(item.Title ?? "Başlıksız Talep")</span>
+                                        </td>
+                                        <td>
+                                            <i class="fa fa-map-marker-alt text-muted-gray me-1"></i>
+                                            <span class="text-dark small">@(item.City ?? "-") / @(item.District ?? "-")</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge badge-soft-primary">@(item.CategoryName ?? "Genel")</span>
+                                        </td>
+                                        <td>
+                                            <span class="text-muted small">@item.RequestDate.ToString("dd.MM.yyyy HH:mm")</span>
+                                        </td>
+                                        <td class="text-end text-nowrap">
                                             <div class="d-inline-flex gap-1">
                                                 <form action="/AdminPropertyRequest/DeletePropertyRequest/@item.PropertyRequestId" method="post" class="d-inline" onsubmit="return confirmDelete(event, this)">
-                                                    <button type="submit" class="btn btn-sm btn-outline-danger">
-                                                        <i class="fa fa-trash me-1"></i>Sil
+                                                    <button type="submit" class="btn btn-action-icon text-danger" title="Talebi Sil">
+                                                        <i class="fa fa-trash"></i>
                                                     </button>
                                                 </form>
                                             </div>
@@ -100,4 +92,3 @@
         </div>
     </div>
 </div>
-

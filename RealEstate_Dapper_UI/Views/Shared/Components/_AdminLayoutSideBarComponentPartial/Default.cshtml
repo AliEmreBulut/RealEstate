@@ -1,4 +1,4 @@
-﻿<div class="sidebar pe-4 pb-3">
+<div class="sidebar pe-4 pb-3">
     <nav class="navbar bg-light navbar-light">
         <a href="/Statistics/Index" class="navbar-brand mx-4 mb-3">
             <h3 class="text-primary"><i class="fa fa-hashtag me-2"></i>Real Estate</h3>
@@ -10,22 +10,21 @@
             </div>
             <div class="ms-3">
                 <h6 class="mb-0">Admin Paneli</h6>
-                <span>Mirat Bitici</span>
+                <span>@(User.Identity?.Name ?? "Yönetici")</span>
             </div>
         </div>
         <div class="navbar-nav w-100">
             <a href="/Default/Index" class="nav-item nav-link"><i class="fa fa-globe me-2"></i>Siteye Git</a>
             <a href="/Category/Index" class="nav-item nav-link"><i class="fa fa-th me-2"></i>Kategoriler</a>
-            <a href="/Employee/Index" class="nav-item nav-link"><i class="fa  fa-user me-2"></i>Personeller</a>
+            <a href="/Employee/Index" class="nav-item nav-link"><i class="fa fa-user me-2"></i>Personeller</a>
             <a href="/Product/Index" class="nav-item nav-link"><i class="fa fa-table me-2"></i>İlanlar</a>
+            <a href="/AdminPropertyRequest/Index" class="nav-item nav-link"><i class="fa fa-paper-plane me-2"></i>İlan Talepleri</a>
             <a href="/Statistics/Index" class="nav-item nav-link"><i class="fa fa-calculator me-2"></i>İstatistikler</a>
             <a href="/WhoWeAre/Index" class="nav-item nav-link"><i class="fa fa-chart-bar me-2"></i>Biz Kimiz</a>
             <a href="/Service/Index" class="nav-item nav-link"><i class="fa fa-university me-2"></i>Hizmetler</a>
             <a href="/PopularLocation/Index" class="nav-item nav-link"><i class="fa fa-location-arrow me-2"></i>Lokasyonlar</a>
-            <a href="/Chart/Index" class="nav-item nav-link"><i class="fa fa-envelope me-2"></i>Mail İşlemleri</a>
-            <a href="/Chart/Index" class="nav-item nav-link"><i class="fa fa-phone me-2"></i>İletişim Bilgileri</a>
-            <a href="/Chart/Index" class="nav-item nav-link"><i class="fa fa-cog me-2"></i>Ayarlar</a>
-            <a href="/Login/Index" class="nav-item nav-link"><i class="fas fa-sign-out-alt me-2"></i>Çıkış Yap</a>
+            <a href="/BottomGrid/Index" class="nav-item nav-link"><i class="fa fa-th-large me-2"></i>Öne Çıkanlar</a>
+            <a href="/Login/Index" class="nav-item nav-link text-danger mt-3"><i class="fas fa-sign-out-alt me-2"></i>Çıkış Yap</a>
         </div>
     </nav>
 </div>

@@ -31,12 +31,12 @@ namespace RealEstate_Dapper_UI.Controllers
                 ViewBag.Images = images;
 
                 // Fetch Employee's other listings
-                var employeeListings = await _apiService.GetAsync<List<ResultProductListWithCategoryDto>>($"Products/ProductAdvertListByEmployee?id={values.EmployeeID}");
+                var employeeListings = await _apiService.GetAsync<List<ResultProductListWithCategoryDto>>($"Products/ProductAdvertsListByEmployee/{values.EmployeeID}");
                 
                 // Exclude current property from other listings
                 if (employeeListings != null)
                 {
-                    employeeListings = employeeListings.Where(x => x.ProductID != id).Take(4).ToList();
+                    employeeListings = employeeListings.Where(x => x.ProductID != id).Take(12).ToList();
                 }
                 
                 ViewBag.EmployeeListings = employeeListings;

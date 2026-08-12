@@ -8,24 +8,21 @@
                 <h3 class="title-big">Popüler Yerler</h3>
             </div>
             <div class="row pt-5">
-
                 @foreach(var item in (Model ?? new List<ResultPopularLocationDto>()).Take(4)) 
                 {
-                <div class="col-lg-3 col-md-4 col-6 mb-3">
-                    <a href="#url">
-                        <div class="box16">
-                                <img class="img-fluid" style="height:180px;width:450px" src="@item.ImageUrl" alt="">
-                            <div class="box-content">
-                                <h3 class="title mb-1">@item.CityName</h3>
-                                <span class="post">@item.ProductCount İlan</span>
+                    <div class="col-lg-3 col-md-4 col-6 mb-3">
+                        <a href="#url">
+                            <div class="box16">
+                                <img class="img-fluid city-card__img" src="@item.ImageUrl" alt="@item.CityName">
+                                <div class="box-content">
+                                    <h3 class="title mb-1">@item.CityName</h3>
+                                    <span class="post">@item.ProductCount İlan</span>
+                                </div>
                             </div>
-                        </div>
-                    </a>
-                </div>
+                        </a>
+                    </div>
                 }
-
             </div>
         </div>
     </div>
 </section>
-

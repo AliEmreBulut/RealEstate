@@ -43,23 +43,33 @@ namespace RealEstate_Dapper_UI.Controllers
             var isSuccess = await _apiService.PostAsync("Categories", createCategoryDto);
             if (isSuccess)
             {
-                TempData["success"] = "Kayıt başarıyla eklendi.";
+                TempData["success"] = "Kategori başarıyla eklendi.";
                 return RedirectToAction("Index");
             }
 
-            return View();
+            TempData["error"] = "Kategori eklenirken bir hata oluştu. Lütfen alanları kontrol edin.";
+            return View(createCategoryDto);
         }
         [HttpPost]
         public async Task<IActionResult> DeleteCategory(int id)
         {
-            if (!ModelState.IsValid) return View(id);
-            var isSuccess = await _apiService.DeleteAsync($"Categories/{id}");
-            if (isSuccess)
+            try
             {
-                TempData["success"] = "Kayıt başarıyla silindi.";
-                return RedirectToAction("Index");
+                var isSuccess = await _apiService.DeleteAsync($"Categories/{id}");
+                if (isSuccess)
+                {
+                    TempData["success"] = "Kategori başarıyla silindi.";
+                }
+                else
+                {
+                    TempData["error"] = "Kategori silinemedi! Bu kategoriye ait ilanlar bulunuyor olabilir.";
+                }
             }
-            return View();
+            catch (Exception ex)
+            {
+                TempData["error"] = "Silme işlemi sırasında hata oluştu: " + ex.Message;
+            }
+            return RedirectToAction("Index");
         }
         [HttpGet]
         public async Task<IActionResult> UpdateCategory(int id)
@@ -69,7 +79,8 @@ namespace RealEstate_Dapper_UI.Controllers
             {
                 return View(values);
             }
-            return View();
+            TempData["error"] = "Kategori bilgileri alınamadı.";
+            return RedirectToAction("Index");
         }
         [HttpPost]
         public async Task<IActionResult> UpdateCategory(UpdateCategoryDto updateCategoryDto)
@@ -79,10 +90,11 @@ namespace RealEstate_Dapper_UI.Controllers
             var isSuccess = await _apiService.PutAsync("Categories", updateCategoryDto);
             if (isSuccess) 
             {
-                TempData["success"] = "Kayıt başarıyla güncellendi.";
+                TempData["success"] = "Kategori başarıyla güncellendi.";
                 return RedirectToAction("Index");
             }
-            return View();
+            TempData["error"] = "Kategori güncellenirken bir hata oluştu.";
+            return View(updateCategoryDto);
         }
     }
 }

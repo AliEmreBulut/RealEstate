@@ -59,22 +59,31 @@ namespace RealEstate_Dapper_UI.Controllers
             var isSuccess = await _apiService.PostAsync("Products", createProductDtos);
             if (isSuccess)
             {
-                TempData["success"] = "Kayıt başarıyla eklendi.";
+                TempData["success"] = "İlan başarıyla eklendi.";
                 return RedirectToAction("Index");
             }
-            return View();
+            TempData["error"] = "İlan eklenirken bir hata oluştu. Lütfen alanları kontrol ediniz.";
+            return View(createProductDtos);
         }
 
         [HttpPost]
         public async Task<IActionResult> DeleteProduct(int id)
         {
-            if (!ModelState.IsValid) return View(id);
-            
-            var isSuccess = await _apiService.DeleteAsync($"Products/{id}");
-            if (isSuccess)
+            try
             {
-                TempData["success"] = "Kayıt başarıyla silindi.";
-                return RedirectToAction("Index");
+                var isSuccess = await _apiService.DeleteAsync($"Products/{id}");
+                if (isSuccess)
+                {
+                    TempData["success"] = "İlan başarıyla silindi.";
+                }
+                else
+                {
+                    TempData["error"] = "İlan silinemedi. Lütfen tekrar deneyiniz.";
+                }
+            }
+            catch (Exception ex)
+            {
+                TempData["error"] = "Silme işlemi sırasında hata oluştu: " + ex.Message;
             }
             return RedirectToAction("Index");
         }
@@ -95,7 +104,8 @@ namespace RealEstate_Dapper_UI.Controllers
             {
                 return View(values);
             }
-            return View();
+            TempData["error"] = "İlan detayları alınamadı.";
+            return RedirectToAction("Index");
         }
 
         [HttpPost]
@@ -115,10 +125,11 @@ namespace RealEstate_Dapper_UI.Controllers
             var isSuccess = await _apiService.PutAsync("Products", updateProductDtos);
             if (isSuccess)
             {
-                TempData["success"] = "Kayıt başarıyla güncellendi.";
+                TempData["success"] = "İlan başarıyla güncellendi.";
                 return RedirectToAction("Index");
             }
             
+            TempData["error"] = "İlan güncellenirken bir hata oluştu.";
             var categoryValues2 = await _apiService.GetAsync<List<RealEstate_Dapper_UI.Dtos.CategoryDtos.ResultCategoryDto>>("Categories");
             if (categoryValues2 != null)
             {

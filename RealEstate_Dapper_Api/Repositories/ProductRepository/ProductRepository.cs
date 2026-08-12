@@ -144,9 +144,10 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
         {
             string query = @"
                 SELECT COUNT(*) FROM Product;
-                SELECT a.ProductID, a.Title, a.Price, a.City, a.District, a.CoverImage, a.Type, a.Address, a.Description, a.CategoryID, a.CreatedDate, a.IsApproved, a.AppUserId, a.PortfolioNo, b.CategoryName 
+                SELECT a.ProductID, a.Title, a.Price, a.City, a.District, a.CoverImage, a.Type, a.Address, a.Description, a.CategoryID, a.CreatedDate, a.IsApproved, a.AppUserId, a.PortfolioNo, b.CategoryName, e.Name AS EmployeeName, e.ImageUrl AS EmployeeImageUrl 
                 FROM Product as a 
                 LEFT JOIN Category as b ON b.CategoryID = a.CategoryID
+                LEFT JOIN Employee as e ON e.EmployeeID = a.EmployeeID
                 ORDER BY a.ProductID DESC
                 OFFSET (@pageNumber - 1) * @pageSize ROWS FETCH NEXT @pageSize ROWS ONLY;
             ";
@@ -338,15 +339,21 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
         }
 
 
-        public async Task<List<ResultProductAdvertListWithCategoryByEmployeeDto>> GetProductAdvertListByEmployeeAsync(int id)
+        public async Task<List<ResultProductListWithCategoryDto>> GetProductAdvertListByEmployeeAsync(int id)
         {
-            string query = "Select ProductID,Title,Price,City,District,CategoryName,CoverImage,Description,Address,DealOfTheDay from Product " +
-                "inner join Category on Product.CategoryID=Category.CategoryID where EmployeeId=@employeeId";
+            string query = @"Select p.ProductID, p.Title, p.Price, p.City, p.District, p.CoverImage, p.Description, p.Type, p.Address,
+                             c.CategoryName, pd.BedRoomCount, pd.BathCount, pd.ProductSize, pd.RoomCount, p.LivingRoomCount, pd.LandArea,
+                             e.Name, e.Title as Gorev, e.ImageUrl as EmployeeImageUrl
+                             from Product p
+                             inner join Category c on p.CategoryID = c.CategoryID
+                             left join ProductDetails pd on p.ProductID = pd.ProductID
+                             left join Employee e on p.EmployeeID = e.EmployeeID
+                             where p.EmployeeId=@employeeId";
             var parameters = new DynamicParameters();
             parameters.Add("@employeeId", id);
             using (var connection = _context.CreateConnection())
             {
-                var values = await connection.QueryAsync<ResultProductAdvertListWithCategoryByEmployeeDto>(query, parameters);
+                var values = await connection.QueryAsync<ResultProductListWithCategoryDto>(query, parameters);
                 return values.ToList();
             }
         }
@@ -375,30 +382,17 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
 
         public async Task UpdateProduct(UpdateProductDto updateProductDto)
         {
-            string queryProduct = @"
-                Update Product Set Title=@title,Price=@price, City=@city,District=@district,CoverImage=@coverImage,
-                Description=@description,Type=@type,Address=@Address,CategoryID=@CategoryID, Location=@Location,
-                CreatedDate=@createdDate, IsApproved=@isApproved, AppUserId=@appUserId, LivingRoomCount=@livingRoomCount
-                Where ProductID=@productID;
-            ";
+            string queryProduct = "Update Product Set Title=@title, Price=@price, City=@city, District=@district, CoverImage=@coverImage, Description=@description, Type=@type, Address=@Address, CategoryID=@CategoryID, Location=@Location, LivingRoomCount=@livingRoomCount Where ProductID=@productID;";
 
-            string queryDetails = @"
-                IF EXISTS (SELECT 1 FROM ProductDetails WHERE ProductID=@productID)
-                BEGIN
-                    Update ProductDetails Set RoomCount=@roomCount, BathCount=@bathCount, BedRoomCount=@bedRoomCount, 
-                    GarageSize=@garageSize, BuiltYear=@builtYear, VideoUrl=@videoUrl, ProductSize=@productSize,
-                    Heating=@heating, Floor=@floor, TotalFloors=@totalFloors, Balcony=@balcony, Elevator=@elevator, InSite=@inSite, 
-                    EligibleForCredit=@eligibleForCredit, DeedStatus=@deedStatus, StructureStatus=@structureStatus, LandArea=@landArea, 
-                    Ada=@ada, Parsel=@parsel, Emsal=@emsal, Gabari=@gabari, CommercialType=@commercialType, StructureType=@structureType
-                    Where ProductID=@productID;
-                END
-                ELSE
-                BEGIN
-                    Insert Into ProductDetails (ProductID, RoomCount, BathCount, BedRoomCount, GarageSize, BuiltYear, VideoUrl, ProductSize,
-                    Heating, Floor, TotalFloors, Balcony, Elevator, InSite, EligibleForCredit, DeedStatus, StructureStatus, LandArea, Ada, Parsel, Emsal, Gabari, CommercialType, StructureType)
-                    Values (@productID, @roomCount, @bathCount, @bedRoomCount, @garageSize, @builtYear, @videoUrl, @productSize,
-                    @heating, @floor, @totalFloors, @balcony, @elevator, @inSite, @eligibleForCredit, @deedStatus, @structureStatus, @landArea, @ada, @parsel, @emsal, @gabari, @commercialType, @structureType);
-                END";
+            string queryDetails = "IF EXISTS (SELECT 1 FROM ProductDetails WHERE ProductID=@productID) " +
+                                  "BEGIN " +
+                                  "Update ProductDetails Set RoomCount=@roomCount, BathCount=@bathCount, BedRoomCount=@bedRoomCount, GarageSize=@garageSize, BuiltYear=@builtYear, VideoUrl=@videoUrl, ProductSize=@productSize, Heating=@heating, Floor=@floor, TotalFloors=@totalFloors, Balcony=@balcony, Elevator=@elevator, InSite=@inSite, EligibleForCredit=@eligibleForCredit, DeedStatus=@deedStatus, StructureStatus=@structureStatus, LandArea=@landArea, Ada=@ada, Parsel=@parsel, Emsal=@emsal, Gabari=@gabari, CommercialType=@commercialType, StructureType=@structureType Where ProductID=@productID; " +
+                                  "END " +
+                                  "ELSE " +
+                                  "BEGIN " +
+                                  "Insert Into ProductDetails (ProductID, RoomCount, BathCount, BedRoomCount, GarageSize, BuiltYear, VideoUrl, ProductSize, Heating, Floor, TotalFloors, Balcony, Elevator, InSite, EligibleForCredit, DeedStatus, StructureStatus, LandArea, Ada, Parsel, Emsal, Gabari, CommercialType, StructureType) " +
+                                  "Values (@productID, @roomCount, @bathCount, @bedRoomCount, @garageSize, @builtYear, @videoUrl, @productSize, @heating, @floor, @totalFloors, @balcony, @elevator, @inSite, @eligibleForCredit, @deedStatus, @structureStatus, @landArea, @ada, @parsel, @emsal, @gabari, @commercialType, @structureType); " +
+                                  "END;";
 
             string queryDeleteImages = "Delete From ProductImage Where ProductID=@productID";
             string queryInsertImage = "Insert Into ProductImage (ImageUrl, ProductID) Values (@imageUrl, @productID)";
@@ -422,9 +416,6 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
                         parameters.Add("@CategoryID", updateProductDto.CategoryID);
                         parameters.Add("@Location", updateProductDto.Location);
                         parameters.Add("@productID", updateProductDto.ProductID);
-                        parameters.Add("@createdDate", updateProductDto.CreatedDate);
-                        parameters.Add("@isApproved", updateProductDto.IsApproved);
-                        parameters.Add("@appUserId", updateProductDto.AppUserId);
                         parameters.Add("@livingRoomCount", updateProductDto.LivingRoomCount);
                         
                         await connection.ExecuteAsync(queryProduct, parameters, transaction);
@@ -507,6 +498,112 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
                         
                         if (item.BathCount.HasValue && item.BathCount > 0) item.Features.Add(new PropertyFeature { Title = "Banyo", Value = item.BathCount.ToString(), Icon = "fa-bath" });
                     }
+                
+                return values;
+            }
+        }
+
+        public async Task<List<ResultProductListWithCategoryDto>> GetFilteredProductsAsync(int? categoryId, string? type, string? city, int? minPrice, int? maxPrice, int? roomCount, int? bathCount, int? bedRoomCount, int? minSize, int? maxSize, string? heating, bool? eligibleForCredit, bool? inSite, int? builtYear)
+        {
+            var parameters = new DynamicParameters();
+            string whereClause = "WHERE Product.IsApproved = 1 ";
+            
+            if (categoryId.HasValue && categoryId > 0)
+            {
+                whereClause += "AND Product.CategoryID = @categoryId ";
+                parameters.Add("@categoryId", categoryId);
+            }
+            if (!string.IsNullOrEmpty(type))
+            {
+                whereClause += "AND Product.Type = @type ";
+                parameters.Add("@type", type);
+            }
+            if (!string.IsNullOrEmpty(city))
+            {
+                whereClause += "AND Product.City = @city ";
+                parameters.Add("@city", city);
+            }
+            if (minPrice.HasValue)
+            {
+                whereClause += "AND Product.Price >= @minPrice ";
+                parameters.Add("@minPrice", minPrice);
+            }
+            if (maxPrice.HasValue)
+            {
+                whereClause += "AND Product.Price <= @maxPrice ";
+                parameters.Add("@maxPrice", maxPrice);
+            }
+            if (roomCount.HasValue && roomCount > 0)
+            {
+                whereClause += "AND ProductDetails.RoomCount >= @roomCount ";
+                parameters.Add("@roomCount", roomCount);
+            }
+            if (bathCount.HasValue && bathCount > 0)
+            {
+                whereClause += "AND ProductDetails.BathCount >= @bathCount ";
+                parameters.Add("@bathCount", bathCount);
+            }
+            if (bedRoomCount.HasValue && bedRoomCount > 0)
+            {
+                whereClause += "AND ProductDetails.BedRoomCount >= @bedRoomCount ";
+                parameters.Add("@bedRoomCount", bedRoomCount);
+            }
+            if (minSize.HasValue)
+            {
+                whereClause += "AND ProductDetails.ProductSize >= @minSize ";
+                parameters.Add("@minSize", minSize);
+            }
+            if (maxSize.HasValue)
+            {
+                whereClause += "AND ProductDetails.ProductSize <= @maxSize ";
+                parameters.Add("@maxSize", maxSize);
+            }
+            if (!string.IsNullOrEmpty(heating))
+            {
+                whereClause += "AND ProductDetails.Heating = @heating ";
+                parameters.Add("@heating", heating);
+            }
+            if (eligibleForCredit.HasValue)
+            {
+                whereClause += "AND ProductDetails.EligibleForCredit = @eligibleForCredit ";
+                parameters.Add("@eligibleForCredit", eligibleForCredit);
+            }
+            if (inSite.HasValue)
+            {
+                whereClause += "AND ProductDetails.InSite = @inSite ";
+                parameters.Add("@inSite", inSite);
+            }
+            if (builtYear.HasValue)
+            {
+                whereClause += "AND ProductDetails.BuiltYear >= @builtYear ";
+                parameters.Add("@builtYear", builtYear);
+            }
+
+            string query = "Select Product.ProductID,Product.Price,City,District,Product.Title,CoverImage,Employee.Title as Gorev,Product.Description,Product.Type,Address,ProductDetails.ProductSize,ProductDetails.LandArea,BedRoomCount,ProductDetails.RoomCount,BathCount,Product.LivingRoomCount,Employee.Name,Category.CategoryName,Employee.ImageUrl as EmployeeImageUrl,Product.CreatedDate,Product.PortfolioNo " +
+                           "from Product " +
+                           "inner join Category on Product.CategoryID=Category.CategoryID " +
+                           "inner join Employee on Product.EmployeeID=Employee.EmployeeID " +
+                           "inner join ProductDetails on Product.ProductID=ProductDetails.ProductID " +
+                           whereClause + 
+                           " ORDER BY Product.ProductID DESC;";
+
+            using (var connection = _context.CreateConnection())
+            {
+                var values = (await connection.QueryAsync<ResultProductListWithCategoryDto>(query, parameters)).ToList();
+                
+                foreach(var item in values)
+                {
+                        item.Features = new List<PropertyFeature>();
+                        
+                        if (item.ProductSize.HasValue) item.Features.Add(new PropertyFeature { Title = "Metrekare", Value = item.ProductSize + " m²", Icon = "fa-expand" });
+                        
+                        if (item.RoomCount.HasValue) {
+                            string rVal = item.LivingRoomCount.HasValue ? item.RoomCount.ToString() + "+" + item.LivingRoomCount.ToString() : item.RoomCount.ToString();
+                            item.Features.Add(new PropertyFeature { Title = "Oda Sayısı", Value = rVal, Icon = "fa-bed" });
+                        }
+                        
+                        if (item.BathCount.HasValue && item.BathCount > 0) item.Features.Add(new PropertyFeature { Title = "Banyo", Value = item.BathCount.ToString(), Icon = "fa-bath" });
+                }
                 
                 return values;
             }

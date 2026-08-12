@@ -5,23 +5,26 @@
         <h6 class="title-small">Danışmanlarımız</h6>
         <h3 class="title-big">Uzman Ekibimizle Tanışın</h3>
     </div>
-    
-    @foreach(var item in Model ?? new List<RealEstate_Dapper_UI.Dtos.EmployeeDtos.ResultEmployeeDto>())
-    {
-        <div class="col-lg-3 col-md-6 mb-4">
-            <div class="team-card shadow-sm p-4 rounded bg-white h-100">
-                <div class="team-img mb-4">
-                    <img src="@(!string.IsNullOrEmpty(item.ImageUrl) ? item.ImageUrl : "/starter/assets/images/team1.jpg")" alt="" class="img-fluid rounded-circle" style="width: 150px; height: 150px; object-fit: cover;">
-                </div>
-                <div class="team-info">
-                    <h4 class="mb-2"><a href="#team" class="text-dark font-weight-bold">@item.Name</a></h4>
-                    <p class="text-muted mb-3">@item.Title</p>
-                    <div class="contact-info text-left mt-4 border-top pt-3">
-                        <small class="d-block mb-2"><i class="fa fa-envelope text-primary-custom mr-2"></i>@item.Mail</small>
-                        <small class="d-block"><i class="fa fa-phone text-primary-custom mr-2"></i>@item.PhoneNumber</small>
+    <div class="col-12">
+        <div id="owl-employees" class="owl-carousel owl-theme pt-md-2 pt-4">
+            @foreach(var item in Model ?? new List<RealEstate_Dapper_UI.Dtos.EmployeeDtos.ResultEmployeeDto>())
+            {
+                <div class="item mb-4 employee-carousel__item">
+                    <div class="team-card shadow-sm p-4 rounded bg-white h-100">
+                        <div class="team-img mb-4">
+                            <img src="@(!string.IsNullOrEmpty(item.ImageUrl) ? item.ImageUrl : "/starter/assets/images/team1.jpg")" alt="@item.Name" class="img-fluid rounded-circle employee-card__avatar">
+                        </div>
+                        <div class="team-info">
+                            <h4 class="mb-2"><a href="#team" class="text-dark font-weight-bold">@item.Name</a></h4>
+                            <p class="text-muted mb-3">@item.Title</p>
+                            <div class="contact-info text-left mt-4 border-top pt-3">
+                                <small class="d-block mb-2"><i class="fa fa-envelope text-primary-custom mr-2"></i>@item.Mail</small>
+                                <small class="d-block"><i class="fa fa-phone text-primary-custom mr-2"></i>@item.PhoneNumber</small>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
+            }
         </div>
-    }
+    </div>
 </div>

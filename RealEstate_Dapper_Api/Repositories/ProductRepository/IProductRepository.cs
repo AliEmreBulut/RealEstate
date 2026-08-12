@@ -5,7 +5,7 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
     public interface IProductRepository
     {
         Task<PagedResult<ResultProductDto>> GetAllProductAsync(int pageNumber = 1, int pageSize = 10);
-        Task<List<ResultProductAdvertListWithCategoryByEmployeeDto>> GetProductAdvertListByEmployeeAsync(int id);
+        Task<List<ResultProductListWithCategoryDto>> GetProductAdvertListByEmployeeAsync(int id);
         Task<List<ResultProductWithCategoryDto>> GetAllProductWithCategoryAsync();
         Task<PagedResult<ResultProductListWithCategoryDto>> ResultProductWithSearchList(string searchKeyValue, int propertyCategoryId, string city, int pageNumber = 1, int pageSize = 10);
         Task<List<string>> GetAllCitiesAsync();
@@ -18,6 +18,7 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
         Task CreateProduct(CreateProductDto createProductDto);
         Task<GetByIdProductDto> GetIdProduct(int id);
         Task<List<ResultProductListWithCategoryDto>> GetAllProductsWithFullDetailsAsync();
+        Task<List<ResultProductListWithCategoryDto>> GetFilteredProductsAsync(int? categoryId, string? type, string? city, int? minPrice, int? maxPrice, int? roomCount, int? bathCount, int? bedRoomCount, int? minSize, int? maxSize, string? heating, bool? eligibleForCredit, bool? inSite, int? builtYear);
 
 
     }

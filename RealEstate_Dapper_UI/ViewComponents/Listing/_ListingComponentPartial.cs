@@ -13,12 +13,28 @@ namespace RealEstate_Dapper_UI.ViewComponents.Listing
             _httpClientFactory = httpClientFactory;
         }
 
-        public async Task<IViewComponentResult> InvokeAsync(int page = 1)
+        public async Task<IViewComponentResult> InvokeAsync(int? categoryId, string type, string city, int? minPrice, int? maxPrice, int? roomCount, int? bathCount, int? bedRoomCount, int? minSize, int? maxSize, string heating, bool? eligibleForCredit, bool? inSite, int? builtYear, int page = 1)
         {
             try
             {
+                var queryString = $"?page={page}";
+                if (categoryId.HasValue) queryString += $"&categoryId={categoryId}";
+                if (!string.IsNullOrEmpty(type)) queryString += $"&type={type}";
+                if (!string.IsNullOrEmpty(city)) queryString += $"&city={city}";
+                if (minPrice.HasValue) queryString += $"&minPrice={minPrice}";
+                if (maxPrice.HasValue) queryString += $"&maxPrice={maxPrice}";
+                if (roomCount.HasValue) queryString += $"&roomCount={roomCount}";
+                if (bathCount.HasValue) queryString += $"&bathCount={bathCount}";
+                if (bedRoomCount.HasValue) queryString += $"&bedRoomCount={bedRoomCount}";
+                if (minSize.HasValue) queryString += $"&minSize={minSize}";
+                if (maxSize.HasValue) queryString += $"&maxSize={maxSize}";
+                if (!string.IsNullOrEmpty(heating)) queryString += $"&heating={heating}";
+                if (eligibleForCredit.HasValue) queryString += $"&eligibleForCredit={eligibleForCredit}";
+                if (inSite.HasValue) queryString += $"&inSite={inSite}";
+                if (builtYear.HasValue) queryString += $"&builtYear={builtYear}";
+
                 var client = _httpClientFactory.CreateClient("ApiClient");
-                var responseMessage = await client.GetAsync("Products/ProductListWithFullDetails");
+                var responseMessage = await client.GetAsync($"Products/GetFilteredProducts{queryString}");
                 if (responseMessage.IsSuccessStatusCode)
                 {
                     var jsonData = await responseMessage.Content.ReadAsStringAsync();

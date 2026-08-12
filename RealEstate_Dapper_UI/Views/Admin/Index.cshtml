@@ -45,11 +45,11 @@
                 toast: true,
                 position: 'top-end',
                 icon: 'success',
-                title: '@TempData["success"]',
+                title: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["success"])),
                 showConfirmButton: false,
-                timer: 2500,
+                timer: 3000,
                 timerProgressBar: true
-            })
+            });
         </script>
     }
     @if (TempData["error"] != null)
@@ -59,13 +59,14 @@
                 toast: true,
                 position: 'top-end',
                 icon: 'error',
-                title: '@TempData["error"]',
+                title: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["error"])),
                 showConfirmButton: false,
-                timer: 2500,
+                timer: 4000,
                 timerProgressBar: true
-            })
+            });
         </script>
     }
+
 
     @await RenderSectionAsync("Scripts", required: false)
 </body>

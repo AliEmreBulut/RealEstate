@@ -1,202 +1,239 @@
+@using RealEstate_Dapper_UI.Models
 @model UpdateProductDto
 
 @{
-    ViewData["Title"] = "UpdateProduct";
+    ViewData["Title"] = "İlan Güncelleme";
     Layout = "~/Views/Admin/Index.cshtml";
 }
 
 <div class="container-fluid pt-4 px-4">
     <div class="row g-4">
         <div class="col-12">
-            <div class="bg-light rounded h-100 p-4">
-                <h6 class="mb-4">İlan Güncelleme Sayfası</h6>
+            <div class="bg-white rounded h-100 p-4 shadow-sm border">
+                <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+                    <div>
+                        <h5 class="mb-1 text-dark fw-bold"><i class="fa fa-edit text-muted-gray me-2"></i>İlan Güncelleme</h5>
+                        <small class="text-muted">Gayrimenkul ilan detaylarını ve görsellerini aşağıdan güncelleyebilirsiniz.</small>
+                    </div>
+                    <a href="/Product/Index" class="btn btn-outline-secondary btn-sm px-3 rounded-2">
+                        <i class="fa fa-arrow-left me-1"></i> İlan Listesine Dön
+                    </a>
+                </div>
+
+                <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
                 <form method="post">
                     <input type="hidden" asp-for="ProductID" />
-                    <!-- Temel Alanlar -->
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label>İlan Başlığı</label>
-                            <input type="text" asp-for="Title" class="form-control" required minlength="5" />
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label>Fiyat</label>
-                            <input type="number" asp-for="Price" class="form-control" required min="1" />
-                        </div>
-                        <div class="col-md-4 mb-3">
-                            <label>Kategori</label>
-                            <select asp-for="CategoryID" asp-items="ViewBag.v" class="form-select" id="CategoryID">
-                                <option value="">Lütfen Kategori Seçin</option>
-                            </select>
-                        </div>
-                        <div class="col-md-4 mb-3">
-                            <label>Şehir</label>
-                            <input type="text" asp-for="City" class="form-control" required />
-                        </div>
-                        <div class="col-md-4 mb-3">
-                            <label>İlçe</label>
-                            <input type="text" asp-for="District" class="form-control" required />
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label>Adres</label>
-                            <input type="text" asp-for="Address" class="form-control" />
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label>Emlak Tipi (Satılık, Kiralık vb.)</label>
-                            <input type="text" asp-for="Type" class="form-control" />
-                        </div>
-                        <div class="col-md-12 mb-3">
-                            <label>Kapak Fotoğrafı URL</label>
-                            <input type="text" asp-for="CoverImage" class="form-control" />
+
+                    <div class="card border-0 bg-light p-3 mb-4 rounded-3">
+                        <h6 class="text-dark fw-bold mb-3"><i class="fa fa-info-circle text-primary me-2"></i>Temel İlan Bilgileri</h6>
+                        <div class="row g-3">
+                            <div class="col-md-8">
+                                <label class="form-label small fw-semibold text-secondary">İlan Başlığı *</label>
+                                <input type="text" asp-for="Title" class="form-control" required minlength="5" placeholder="Örn: Kadıköy Moda'da Deniz Manzaralı Daire" />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold text-secondary">Fiyat (₺) *</label>
+                                <input type="number" asp-for="Price" class="form-control" required min="1" placeholder="Örn: 4500000" />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold text-secondary">Kategori *</label>
+                                <select asp-for="CategoryID" asp-items="ViewBag.v" class="form-select" id="CategoryID" required>
+                                    <option value="">Lütfen Kategori Seçin</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold text-secondary">Emlak Tipi *</label>
+                                <select asp-for="Type" class="form-select" required>
+                                    <option value="">Seçiniz</option>
+                                    <option value="Satilik">Satılık</option>
+                                    <option value="Kiralik">Kiralık</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold text-secondary">Şehir *</label>
+                                <select asp-for="City" asp-items="@CityHelper.GetCitySelectList(Model?.City)" class="form-select" required>
+                                    <option value="">Şehir Seçiniz</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold text-secondary">İlçe *</label>
+                                <input type="text" asp-for="District" class="form-control" required placeholder="Örn: Kadıköy" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold text-secondary">Tam Adres</label>
+                                <input type="text" asp-for="Address" class="form-control" placeholder="Örn: Caferağa Mah. Moda Cad. No: 12" />
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label small fw-semibold text-secondary">Kapak Fotoğrafı URL</label>
+                                <input type="text" asp-for="CoverImage" class="form-control" placeholder="https://..." />
+                            </div>
                         </div>
                     </div>
-                    
-                    <hr />
-                    <h6 class="mb-3 mt-4 text-primary">Diğer Fotoğraflar (Girdiğiniz tüm URL'ler eski fotoğrafların üzerine yazılır)</h6>
-                    <div id="image-container">
-                        @if(Model.Images != null && Model.Images.Count > 0)
-                        {
-                            foreach(var img in Model.Images)
+
+                    <div class="card border-0 bg-light p-3 mb-4 rounded-3">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="text-dark fw-bold mb-0"><i class="fa fa-images text-primary me-2"></i>İlan Galeri Fotoğrafları</h6>
+                            <button type="button" class="btn btn-outline-primary btn-sm rounded-2" id="btn-add-image">
+                                <i class="fa fa-plus me-1"></i> Yeni Fotoğraf Ekle
+                            </button>
+                        </div>
+                        <div id="image-container">
+                            @if(Model.Images != null && Model.Images.Count > 0)
+                            {
+                                foreach(var img in Model.Images)
+                                {
+                                    <div class="input-group mb-2 image-row">
+                                        <input type="text" name="Images" class="form-control" value="@img" placeholder="Fotoğraf URL'si" />
+                                        <button type="button" class="btn btn-outline-danger btn-remove-image"><i class="fa fa-trash"></i> Sil</button>
+                                    </div>
+                                }
+                            }
+                            else
                             {
                                 <div class="input-group mb-2 image-row">
-                                    <input type="text" name="Images" class="form-control" value="@img" />
-                                    <button type="button" class="btn btn-outline-danger btn-remove-image">Sil</button>
+                                    <input type="text" name="Images" class="form-control" placeholder="Fotoğraf URL'si" />
+                                    <button type="button" class="btn btn-outline-danger btn-remove-image"><i class="fa fa-trash"></i> Sil</button>
                                 </div>
                             }
-                        }
-                        else
-                        {
-                            <div class="input-group mb-2 image-row">
-                                <input type="text" name="Images" class="form-control" placeholder="Fotoğraf URL'si" />
-                                <button type="button" class="btn btn-outline-danger btn-remove-image">Sil</button>
-                            </div>
-                        }
-                    </div>
-                    <button type="button" class="btn btn-outline-success btn-sm mb-3" id="btn-add-image">+ Yeni Fotoğraf Ekle</button>
-                    
-                    <hr />
-                    <h6 class="mb-3 mt-4 text-primary">İlan Detayları</h6>
-                    
-                    <div class="row">
-                        <!-- Konut / Daire Alanları -->
-                        <div class="col-md-3 mb-3 dynamic-field house-field villa-field">
-                            <label id="lblRoomCount">Oda Sayısı</label>
-                            <input type="number" asp-for="RoomCount" class="form-control" />
-                        </div>
-                        <div class="col-md-3 mb-3 dynamic-field house-field">
-                            <label>Salon Sayısı (Opsiyonel)</label>
-                            <input type="number" asp-for="LivingRoomCount" class="form-control" />
-                        </div>
-                        <div class="col-md-3 mb-3 dynamic-field house-field commercial-field">
-                            <label>Banyo Sayısı</label>
-                            <input type="number" asp-for="BathCount" class="form-control" />
-                        </div>
-                        <div class="col-md-3 mb-3 dynamic-field house-field">
-                            <label>Yatak Odası</label>
-                            <input type="number" asp-for="BedRoomCount" class="form-control" />
-                        </div>
-                        <div class="col-md-3 mb-3 dynamic-field house-field commercial-field">
-                            <label>Bulunduğu Kat</label>
-                            <input type="text" asp-for="Floor" class="form-control" />
-                        </div>
-                        <div class="col-md-3 mb-3 dynamic-field house-field villa-field">
-                            <label>Kat Sayısı</label>
-                            <input type="number" asp-for="TotalFloors" class="form-control" />
-                        </div>
-                        <div class="col-md-3 mb-3 dynamic-field house-field villa-field commercial-field">
-                            <label>Isıtma</label>
-                            <input type="text" asp-for="Heating" class="form-control" />
-                        </div>
-                        
-                        <!-- Boolean House Fields -->
-                        <div class="col-md-3 mb-3 dynamic-field house-field d-flex align-items-end">
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="Balcony" value="true" @(Model.Balcony.GetValueOrDefault() ? "checked" : "")>
-                                <label class="form-check-label">Balkon Var</label>
-                            </div>
-                        </div>
-                        <div class="col-md-3 mb-3 dynamic-field house-field d-flex align-items-end">
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="Elevator" value="true" @(Model.Elevator.GetValueOrDefault() ? "checked" : "")>
-                                <label class="form-check-label">Asansör Var</label>
-                            </div>
-                        </div>
-                        <div class="col-md-3 mb-3 dynamic-field house-field d-flex align-items-end">
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="InSite" value="true" @(Model.InSite.GetValueOrDefault() ? "checked" : "")>
-                                <label class="form-check-label">Site İçerisinde</label>
-                            </div>
-                        </div>
-                        
-                        <!-- Arsa Alanları -->
-                        <div class="col-md-3 mb-3 dynamic-field land-field villa-field">
-                            <label>Arsa (m²)</label>
-                            <input type="number" asp-for="LandArea" class="form-control" />
-                        </div>
-                        <div class="col-md-3 mb-3 dynamic-field land-field">
-                            <label>Ada No</label>
-                            <input type="text" asp-for="Ada" class="form-control" />
-                        </div>
-                        <div class="col-md-3 mb-3 dynamic-field land-field">
-                            <label>Parsel No</label>
-                            <input type="text" asp-for="Parsel" class="form-control" />
-                        </div>
-                        <div class="col-md-3 mb-3 dynamic-field land-field">
-                            <label>Emsal (Kaks)</label>
-                            <input type="text" asp-for="Emsal" class="form-control" />
-                        </div>
-                        <div class="col-md-3 mb-3 dynamic-field land-field">
-                            <label>Gabari</label>
-                            <input type="text" asp-for="Gabari" class="form-control" />
-                        </div>
-                        <div class="col-md-3 mb-3 dynamic-field land-field house-field villa-field commercial-field">
-                            <label>Tapu Durumu</label>
-                            <input type="text" asp-for="DeedStatus" class="form-control" />
-                        </div>
-                        
-                        <!-- İş Yeri Alanları -->
-                        <div class="col-md-6 mb-3 dynamic-field commercial-field">
-                            <label>İş Yeri Tipi (Dükkan, Ofis vb.)</label>
-                            <input type="text" asp-for="CommercialType" class="form-control" />
-                        </div>
-
-                        <!-- Ortak Kullanım Alanları -->
-                        <div class="col-md-3 mb-3 dynamic-field house-field villa-field commercial-field">
-                            <label>Metrekare (Net m²)</label>
-                            <input type="number" asp-for="ProductSize" class="form-control" />
-                        </div>
-                        <div class="col-md-3 mb-3 dynamic-field villa-field">
-                            <label>Garaj Kapasitesi</label>
-                            <input type="text" asp-for="GarageSize" class="form-control" />
-                        </div>
-                        <div class="col-md-3 mb-3 dynamic-field house-field villa-field commercial-field">
-                            <label>Yapım Yılı (Örn: 2022)</label>
-                            <input type="number" asp-for="BuiltYear" class="form-control" />
-                        </div>
-                        <div class="col-md-3 mb-3 dynamic-field house-field villa-field commercial-field">
-                            <label>Yapı Durumu (Sıfır, 2.El vb.)</label>
-                            <input type="text" asp-for="StructureStatus" class="form-control" />
-                        </div>
-                        <div class="col-md-3 mb-3 dynamic-field house-field villa-field commercial-field d-flex align-items-end">
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="EligibleForCredit" value="true" @(Model.EligibleForCredit.GetValueOrDefault() ? "checked" : "")>
-                                <label class="form-check-label">Krediye Uygun</label>
-                            </div>
-                        </div>
-
-                        <div class="col-md-6 mb-3">
-                            <label>Konum Bağlantısı (Maps vb.)</label>
-                            <input type="text" asp-for="Location" class="form-control" />
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label>Tanıtım Videosu URL (Varsa)</label>
-                            <input type="text" asp-for="VideoUrl" class="form-control" />
                         </div>
                     </div>
 
-                    <label>İlan Açıklaması</label>
-                    <textarea asp-for="Description" class="form-control" rows="5"></textarea>
-                    <br />
-                    <button class="btn btn-primary" type="submit">İlanı Güncelle</button>
+                    <div class="card border-0 bg-light p-3 mb-4 rounded-3">
+                        <h6 class="text-dark fw-bold mb-3"><i class="fa fa-list-alt text-primary me-2"></i>Gayrimenkul Özellikleri</h6>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-3 dynamic-field house-field villa-field">
+                                <label class="form-label small fw-semibold text-secondary" id="lblRoomCount">Oda Sayısı</label>
+                                <input type="number" asp-for="RoomCount" class="form-control" placeholder="Örn: 3" />
+                            </div>
+                            <div class="col-md-3 dynamic-field house-field">
+                                <label class="form-label small fw-semibold text-secondary">Salon Sayısı</label>
+                                <input type="number" asp-for="LivingRoomCount" class="form-control" placeholder="Örn: 1" />
+                            </div>
+                            <div class="col-md-3 dynamic-field house-field commercial-field">
+                                <label class="form-label small fw-semibold text-secondary">Banyo Sayısı</label>
+                                <input type="number" asp-for="BathCount" class="form-control" placeholder="Örn: 2" />
+                            </div>
+                            <div class="col-md-3 dynamic-field house-field">
+                                <label class="form-label small fw-semibold text-secondary">Yatak Odası</label>
+                                <input type="number" asp-for="BedRoomCount" class="form-control" placeholder="Örn: 2" />
+                            </div>
+                            <div class="col-md-3 dynamic-field house-field commercial-field">
+                                <label class="form-label small fw-semibold text-secondary">Bulunduğu Kat</label>
+                                <input type="text" asp-for="Floor" class="form-control" placeholder="Örn: 4. Kat" />
+                            </div>
+                            <div class="col-md-3 dynamic-field house-field villa-field">
+                                <label class="form-label small fw-semibold text-secondary">Toplam Kat Sayısı</label>
+                                <input type="number" asp-for="TotalFloors" class="form-control" placeholder="Örn: 8" />
+                            </div>
+                            <div class="col-md-3 dynamic-field house-field villa-field commercial-field">
+                                <label class="form-label small fw-semibold text-secondary">Isıtma Tipi</label>
+                                <input type="text" asp-for="Heating" class="form-control" placeholder="Örn: Kombi (Doğalgaz)" />
+                            </div>
+
+                            <div class="col-md-3 dynamic-field house-field villa-field commercial-field">
+                                <label class="form-label small fw-semibold text-secondary">Metrekare (Net m²)</label>
+                                <input type="number" asp-for="ProductSize" class="form-control" placeholder="Örn: 120" />
+                            </div>
+                            <div class="col-md-3 dynamic-field villa-field">
+                                <label class="form-label small fw-semibold text-secondary">Garaj Kapasitesi</label>
+                                <input type="text" asp-for="GarageSize" class="form-control" placeholder="Örn: 2 Araçlık" />
+                            </div>
+                            <div class="col-md-3 dynamic-field house-field villa-field commercial-field">
+                                <label class="form-label small fw-semibold text-secondary">Yapım Yılı</label>
+                                <input type="number" asp-for="BuiltYear" class="form-control" placeholder="Örn: 2021" />
+                            </div>
+                            <div class="col-md-3 dynamic-field house-field villa-field commercial-field">
+                                <label class="form-label small fw-semibold text-secondary">Yapı Durumu</label>
+                                <input type="text" asp-for="StructureStatus" class="form-control" placeholder="Örn: Sıfır / 2. El" />
+                            </div>
+
+                            <div class="col-md-3 dynamic-field land-field villa-field">
+                                <label class="form-label small fw-semibold text-secondary">Arsa Alanı (m²)</label>
+                                <input type="number" asp-for="LandArea" class="form-control" placeholder="Örn: 500" />
+                            </div>
+                            <div class="col-md-3 dynamic-field land-field">
+                                <label class="form-label small fw-semibold text-secondary">Ada No</label>
+                                <input type="text" asp-for="Ada" class="form-control" placeholder="Örn: 104" />
+                            </div>
+                            <div class="col-md-3 dynamic-field land-field">
+                                <label class="form-label small fw-semibold text-secondary">Parsel No</label>
+                                <input type="text" asp-for="Parsel" class="form-control" placeholder="Örn: 12" />
+                            </div>
+                            <div class="col-md-3 dynamic-field land-field">
+                                <label class="form-label small fw-semibold text-secondary">Emsal (Kaks)</label>
+                                <input type="text" asp-for="Emsal" class="form-control" placeholder="Örn: 1.50" />
+                            </div>
+                            <div class="col-md-3 dynamic-field land-field">
+                                <label class="form-label small fw-semibold text-secondary">Gabari</label>
+                                <input type="text" asp-for="Gabari" class="form-control" placeholder="Örn: Serbest / 12.50" />
+                            </div>
+
+                            <div class="col-md-3 dynamic-field land-field house-field villa-field commercial-field">
+                                <label class="form-label small fw-semibold text-secondary">Tapu Durumu</label>
+                                <input type="text" asp-for="DeedStatus" class="form-control" placeholder="Örn: Kat Mülkiyeti" />
+                            </div>
+
+                            <div class="col-md-6 dynamic-field commercial-field">
+                                <label class="form-label small fw-semibold text-secondary">İş Yeri Tipi</label>
+                                <input type="text" asp-for="CommercialType" class="form-control" placeholder="Örn: Dükkan / Mağaza / Plaza Katı" />
+                            </div>
+                            <div class="col-12 border-top pt-3 mt-3">
+                                <div class="row g-3">
+                                    <div class="col-md-3 dynamic-field house-field">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="Balcony" value="true" @(Model.Balcony.GetValueOrDefault() ? "checked" : "")>
+                                            <label class="form-check-label small fw-semibold text-dark">Balkon Var</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 dynamic-field house-field">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="Elevator" value="true" @(Model.Elevator.GetValueOrDefault() ? "checked" : "")>
+                                            <label class="form-check-label small fw-semibold text-dark">Asansör Var</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 dynamic-field house-field">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="InSite" value="true" @(Model.InSite.GetValueOrDefault() ? "checked" : "")>
+                                            <label class="form-check-label small fw-semibold text-dark">Site İçerisinde</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 dynamic-field house-field villa-field commercial-field">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="EligibleForCredit" value="true" @(Model.EligibleForCredit.GetValueOrDefault() ? "checked" : "")>
+                                            <label class="form-check-label small fw-semibold text-dark">Krediye Uygun</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card border-0 bg-light p-3 mb-4 rounded-3">
+                        <h6 class="text-dark fw-bold mb-3"><i class="fa fa-map-marked-alt text-primary me-2"></i>Konum, Medya ve Açıklama</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold text-secondary">Harita / Konum Bağlantısı (Embed veya Link)</label>
+                                <input type="text" asp-for="Location" class="form-control" placeholder="https://maps.google.com/..." />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold text-secondary">Tanıtım Videosu URL (YouTube vb.)</label>
+                                <input type="text" asp-for="VideoUrl" class="form-control" placeholder="https://youtube.com/..." />
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label small fw-semibold text-secondary">Detaylı İlan Açıklaması</label>
+                                <textarea asp-for="Description" class="form-control" rows="5" placeholder="İlan hakkında detaylı bilgi yazınız..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 border-top pt-3">
+                        <a href="/Product/Index" class="btn btn-outline-secondary px-4 rounded-2">İptal</a>
+                        <button class="btn btn-primary px-5 rounded-2 fw-semibold" type="submit">
+                            <i class="fa fa-save me-1"></i> İlanı Güncelle
+                        </button>
+                    </div>
                 </form>
             </div>
         </div>
@@ -207,11 +244,10 @@
     <script>
         $(document).ready(function () {
             
-            // Dinamik Alan Göster/Gizle Mantığı
             function toggleFields() {
                 var categoryText = $("#CategoryID option:selected").text().trim().toLowerCase();
                 
-                // Tüm dinamik alanları gizle ve disable yap
+
                 $(".dynamic-field").hide().find("input, select").prop("disabled", true);
                 
                 if (categoryText.includes("daire") || categoryText.includes("konut")) {
@@ -230,7 +266,6 @@
                     $("#lblRoomCount").text("Bölüm Sayısı");
                 } 
                 else {
-                    // Kategori seçilmediğinde veya diğer kategorilerde genel alanları göster
                     $(".house-field").show().find("input, select").prop("disabled", false);
                 }
             }
@@ -238,11 +273,10 @@
             $("#CategoryID").change(toggleFields);
             toggleFields();
 
-            // Çoklu Fotoğraf Ekleme
             $("#btn-add-image").click(function () {
                 var newRow = '<div class="input-group mb-2 image-row">' +
                              '<input type="text" name="Images" class="form-control" placeholder="Fotoğraf URL\'si" />' +
-                             '<button type="button" class="btn btn-outline-danger btn-remove-image">Sil</button>' +
+                             '<button type="button" class="btn btn-outline-danger btn-remove-image"><i class="fa fa-trash"></i> Sil</button>' +
                              '</div>';
                 $("#image-container").append(newRow);
             });

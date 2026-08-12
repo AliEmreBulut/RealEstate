@@ -1,7 +1,7 @@
 @model List<ResultEmployeeDto>
 
 @{
-    ViewData["Title"] = "Personel Listesi";
+    ViewData["Title"] = "Personel Yönetimi";
     Layout = "~/Views/Admin/Index.cshtml";
     int count = 0;
 }
@@ -9,10 +9,15 @@
 <div class="container-fluid pt-4 px-4">
     <div class="row g-4">
         <div class="col-12">
-            <div class="bg-light rounded h-100 p-4">
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h6 class="mb-0">Personel Listesi</h6>
-                    <a href="/Employee/CreateEmployee/" class="btn btn-outline-info">Yeni Personel Girişi</a>
+            <div class="bg-white rounded h-100 p-4 shadow-sm border">
+                <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+                    <div>
+                        <h5 class="mb-1 text-dark fw-bold"><i class="fa fa-user-tie text-muted-gray me-2"></i>Personel & Danışman Yönetimi</h5>
+                        <small class="text-muted">Emlak danışmanları ve ekip üyeleri listesi</small>
+                    </div>
+                    <a href="/Employee/CreateEmployee/" class="btn btn-primary btn-sm px-3 rounded-2">
+                        <i class="fa fa-plus me-1"></i> Yeni Personel Ekle
+                    </a>
                 </div>
 
                 @if (ViewBag.ErrorMessage != null)
@@ -24,22 +29,24 @@
                 }
 
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle">
-                        <thead>
-                            <tr>
-                                <th scope="col">#</th>
-                                <th scope="col">Personel Adı - Soyadı</th>
-                                <th scope="col">Ünvanı</th>
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr class="text-secondary small text-uppercase">
+                                <th scope="col" class="text-center" style="width: 50px;">#</th>
+                                <th scope="col">Personel & Fotoğraf</th>
+                                <th scope="col">Ünvan / Görev</th>
+                                <th scope="col">İletişim Bilgileri</th>
                                 <th scope="col">Durum</th>
-                                <th scope="col" class="text-end">İşlemler</th>
+                                <th scope="col" class="text-end" style="width: 100px;">İşlemler</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody class="border-top-0">
                             @if (Model == null || !Model.Any())
                             {
                                 <tr>
-                                    <td colspan="5" class="text-center text-muted py-4">
-                                        Listelenecek personel bulunamadı.
+                                    <td colspan="6" class="text-center text-muted py-5">
+                                        <i class="fa fa-user-slash fa-2x mb-2 d-block text-muted-gray"></i>
+                                        Henüz kaydedilmiş bir personel bulunmuyor.
                                     </td>
                                 </tr>
                             }
@@ -49,32 +56,55 @@
                                 {
                                     count++;
                                     <tr>
-                                        <th scope="row">@count</th>
-                                        <td>@item.Name</td>
-                                        <td>@item.Title</td>
+                                        <td class="text-center text-muted small">@count</td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <img src="@(!string.IsNullOrEmpty(item.ImageUrl) ? item.ImageUrl : "/starter/assets/images/team1.jpg")" 
+                                                     alt="@item.Name" 
+                                                     class="rounded-circle me-3 border" 
+                                                     style="width: 42px; height: 42px; object-fit: cover;" />
+                                                <div>
+                                                    <span class="fw-semibold text-dark d-block">@(item.Name ?? "İsimsiz")</span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge badge-soft-primary">@(item.Title ?? "Danışman")</span>
+                                        </td>
+                                        <td>
+                                            <div class="small">
+                                                @if (!string.IsNullOrEmpty(item.Mail))
+                                                {
+                                                    <div class="text-muted"><i class="fa fa-envelope text-muted-gray me-1"></i>@item.Mail</div>
+                                                }
+                                                @if (!string.IsNullOrEmpty(item.PhoneNumber))
+                                                {
+                                                    <div class="text-muted"><i class="fa fa-phone text-muted-gray me-1"></i>@item.PhoneNumber</div>
+                                                }
+                                            </div>
+                                        </td>
                                         <td>
                                             @if (item.Status)
                                             {
-                                                <span class="badge bg-success">Aktif</span>
+                                                <span class="badge badge-soft-success"><i class="fa fa-check me-1"></i>Aktif</span>
                                             }
                                             else
                                             {
-                                                <span class="badge bg-secondary">Pasif</span>
+                                                <span class="badge badge-soft-secondary"><i class="fa fa-times me-1"></i>Pasif</span>
                                             }
                                         </td>
-                                        <td class="text-end text-nowrap align-middle">
+                                        <td class="text-end text-nowrap">
                                             <div class="d-inline-flex gap-1">
-                                                <a href="/Employee/UpdateEmployee/@item.EmployeeID" class="btn btn-sm btn-outline-success">
-                                                    <i class="fa fa-edit me-1"></i>Güncelle
+                                                <a href="/Employee/UpdateEmployee/@item.EmployeeID" class="btn btn-action-icon" title="Düzenle">
+                                                    <i class="fa fa-pen"></i>
                                                 </a>
                                                 <form action="/Employee/DeleteEmployee/@item.EmployeeID" method="post" class="d-inline" onsubmit="return confirmDelete(event, this)">
-                                                    <button type="submit" class="btn btn-sm btn-outline-danger btn-delete">
-                                                        <i class="fa fa-trash me-1"></i>Sil
+                                                    <button type="submit" class="btn btn-action-icon text-danger" title="Sil">
+                                                        <i class="fa fa-trash"></i>
                                                     </button>
                                                 </form>
                                             </div>
                                         </td>
-                                        
                                     </tr>
                                 }
                             }
@@ -85,4 +115,3 @@
         </div>
     </div>
 </div>
-

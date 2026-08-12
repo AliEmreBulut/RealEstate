@@ -24,7 +24,7 @@ namespace RealEstate_Dapper_UI.Controllers
             }
             catch (Exception)
             {
-                // API'ye ba�lan�lamad���nda sayfa yine de a��ls�n
+                // API'ye bağlanılaadığında sayfa yine de açılsın
             }
             return View(new List<ResultBottomGridDto>());
         }
@@ -37,54 +37,65 @@ namespace RealEstate_Dapper_UI.Controllers
         public async Task<IActionResult> CreateBottomGrid(CreateBottomGridDto createBottomGridDto)
         {
             if (!ModelState.IsValid) return View(createBottomGridDto);
-            var isSuccess = await _apiService.PostAsync("BottomGrids", createBottomGridDto);
+            var isSuccess = await _apiService.PostAsync("BottomGrid", createBottomGridDto);
             if (isSuccess)
             {
-                TempData["success"] = "İşlem başarıyla gerçekleştirildi.";
+                TempData["success"] = "Alt Grid bilgisi başarıyla eklendi.";
                 return RedirectToAction("Index");
             }
-
-            return View();
+            TempData["error"] = "Ekleme işlemi sırasında bir hata oluştu.";
+            return View(createBottomGridDto);
         }
+
         [HttpPost]
         public async Task<IActionResult> DeleteBottomGrid(int id)
         {
-            if (!ModelState.IsValid) return View(id);
-            var isSuccess = await _apiService.DeleteAsync($"BottomGrids/{id}");
-            if (isSuccess)
+            try
             {
-                TempData["success"] = "��lem ba�ar�yla ger�ekle�tirildi.";
-                return RedirectToAction("Index");
+                var isSuccess = await _apiService.DeleteAsync($"BottomGrid/{id}");
+                if (isSuccess)
+                {
+                    TempData["success"] = "Kayıt başarıyla silindi.";
+                }
+                else
+                {
+                    TempData["error"] = "Silme işlemi sırasında bir hata oluştu.";
+                }
             }
-            return View();
+            catch (Exception ex)
+            {
+                TempData["error"] = "Silme işlemi sırasında hata oluştu: " + ex.Message;
+            }
+            return RedirectToAction("Index");
         }
+
         [HttpGet]
         public async Task<IActionResult> UpdateBottomGrid(int id)
         {
-            var values = await _apiService.GetAsync<UpdateBottomGridDto>($"BottomGrids/{id}");
+            var values = await _apiService.GetAsync<UpdateBottomGridDto>($"BottomGrid/{id}");
             if (values != null)
             {
                 return View(values);
             }
-            return View();
+            TempData["error"] = "Kayıt detayları alınamadı.";
+            return RedirectToAction("Index");
         }
+
         [HttpPost]
         public async Task<IActionResult> UpdateBottomGrid(UpdateBottomGridDto updateBottomGridDto)
         {
             if (!ModelState.IsValid) return View(updateBottomGridDto);
-            var isSuccess = await _apiService.PutAsync($"BottomGrids/", updateBottomGridDto);
+            var isSuccess = await _apiService.PutAsync("BottomGrid", updateBottomGridDto);
             if (isSuccess)
             {
-                TempData["success"] = "��lem ba�ar�yla ger�ekle�tirildi.";
+                TempData["success"] = "Alt Grid bilgisi başarıyla güncellendi.";
                 return RedirectToAction("Index");
             }
-            return View();
+            TempData["error"] = "Güncelleme işlemi sırasında bir hata oluştu.";
+            return View(updateBottomGridDto);
         }
     }
 }
-
-
-
 
 
 

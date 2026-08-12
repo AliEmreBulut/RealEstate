@@ -1,15 +1,13 @@
 using Microsoft.AspNetCore.Mvc;
 using RealEstate_Dapper_UI.Services;
-using Newtonsoft.Json;
 using RealEstate_Dapper_UI.Dtos.ServiceDtos;
-using System.Text;
-
 
 namespace RealEstate_Dapper_UI.Controllers
 {
     public class ServiceController : Controller
     {
         private readonly IApiService _apiService;
+
         public ServiceController(IApiService apiService)
         {
             _apiService = apiService;
@@ -27,8 +25,8 @@ namespace RealEstate_Dapper_UI.Controllers
                 // API'ye bağlanılamadığında sayfa yine de açılsın
             }
             return View(new List<ResultServiceDto>());
-
         }
+
         [HttpGet]
         public IActionResult CreateService()
         {
@@ -43,25 +41,36 @@ namespace RealEstate_Dapper_UI.Controllers
             var isSuccess = await _apiService.PostAsync("Services", createServiceDto);
             if (isSuccess)
             {
-                TempData["success"] = "Kayıt başarıyla eklendi.";
+                TempData["success"] = "Hizmet başarıyla eklendi.";
                 return RedirectToAction("Index");
             }
 
-            return View();
+            TempData["error"] = "Hizmet eklenirken bir hata oluştu.";
+            return View(createServiceDto);
         }
 
         [HttpPost]
         public async Task<IActionResult> DeleteService(int id)
         {
-            if (!ModelState.IsValid) return View(id);
-            var isSuccess = await _apiService.DeleteAsync($"Services/{id}");
-            if (isSuccess)
+            try
             {
-                TempData["success"] = "Kayıt başarıyla silindi.";
-                return RedirectToAction("Index");
+                var isSuccess = await _apiService.DeleteAsync($"Services/{id}");
+                if (isSuccess)
+                {
+                    TempData["success"] = "Hizmet başarıyla silindi.";
+                }
+                else
+                {
+                    TempData["error"] = "Hizmet silinemedi.";
+                }
             }
-            return View();
+            catch (Exception ex)
+            {
+                TempData["error"] = "Silme işlemi sırasında hata oluştu: " + ex.Message;
+            }
+            return RedirectToAction("Index");
         }
+
         [HttpGet]
         public async Task<IActionResult> UpdateService(int id)
         {
@@ -70,29 +79,22 @@ namespace RealEstate_Dapper_UI.Controllers
             {
                 return View(values);
             }
-            return View();
+            TempData["error"] = "Hizmet detayları alınamadı.";
+            return RedirectToAction("Index");
         }
+
         [HttpPost]
         public async Task<IActionResult> UpdateService(UpdateServiceDto updateServiceDto)
         {
             if (!ModelState.IsValid) return View(updateServiceDto);
-            var isSuccess = await _apiService.PutAsync($"Services", updateServiceDto);
+            var isSuccess = await _apiService.PutAsync("Services", updateServiceDto);
             if (isSuccess)
             {
-                TempData["success"] = "Kayıt başarıyla güncellendi.";
+                TempData["success"] = "Hizmet başarıyla güncellendi.";
                 return RedirectToAction("Index");
             }
-            return View();
+            TempData["error"] = "Hizmet güncellenirken bir hata oluştu.";
+            return View(updateServiceDto);
         }
-
-
     }
 }
-
-
-
-
-
-
-
-

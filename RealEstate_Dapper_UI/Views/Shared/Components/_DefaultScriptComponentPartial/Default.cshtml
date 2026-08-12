@@ -92,7 +92,26 @@
                     nav: true
                 }
             }
-        })
+        });
+
+        $("#owl-employees").owlCarousel({
+            loop: true,
+            nav: true,
+            navText: ["<span class='fa fa-angle-left'></span>", "<span class='fa fa-angle-right'></span>"],
+            dots: true,
+            margin: 20,
+            responsiveClass: true,
+            autoplay: true,
+            autoplayTimeout: 3000,
+            autoplaySpeed: 1000,
+            autoplayHoverPause: true,
+            responsive: {
+                0: { items: 1 },
+                576: { items: 2 },
+                992: { items: 3 },
+                1200: { items: 4 }
+            }
+        });
     })
 </script>
 <!-- //script for tesimonials carousel slider -->
@@ -184,3 +203,16 @@
     });
 </script>
 <script src="~/starter/assets/js/bootstrap.min.js"></script>
+
+<!-- Select2 JS -->
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script>
+    $(document).ready(function() {
+        if($('.locations-1 select.form-control').length) {
+            $('.locations-1 select.form-control').select2({
+                width: '100%',
+                minimumResultsForSearch: 5
+            });
+        }
+    });
+</script>

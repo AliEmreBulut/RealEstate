@@ -40,23 +40,32 @@ namespace RealEstate_Dapper_UI.Controllers
             var isSuccess = await _apiService.PostAsync("PopularLocation", createPopularLocationDto);
             if (isSuccess)
             {
-                TempData["success"] = "Kayıt başarıyla eklendi.";
+                TempData["success"] = "Lokasyon başarıyla eklendi.";
                 return RedirectToAction("Index");
             }
-
-            return View();
+            TempData["error"] = "Lokasyon eklenirken bir hata oluştu.";
+            return View(createPopularLocationDto);
         }
         [HttpPost]
         public async Task<IActionResult> DeletePopularLocation(int id)
         {
-            if (!ModelState.IsValid) return View(id);
-            var isSuccess = await _apiService.DeleteAsync($"PopularLocation/{id}");
-            if (isSuccess)
+            try
             {
-                TempData["success"] = "Kayıt başarıyla silindi.";
-                return RedirectToAction("Index");
+                var isSuccess = await _apiService.DeleteAsync($"PopularLocation/{id}");
+                if (isSuccess)
+                {
+                    TempData["success"] = "Lokasyon başarıyla silindi.";
+                }
+                else
+                {
+                    TempData["error"] = "Lokasyon silinemedi.";
+                }
             }
-            return View();
+            catch (Exception ex)
+            {
+                TempData["error"] = "Silme işlemi sırasında hata oluştu: " + ex.Message;
+            }
+            return RedirectToAction("Index");
         }
         [HttpGet]
         public async Task<IActionResult> UpdatePopularLocation(int id)
@@ -66,7 +75,8 @@ namespace RealEstate_Dapper_UI.Controllers
             {
                 return View(values);
             }
-            return View();
+            TempData["error"] = "Lokasyon detayları alınamadı.";
+            return RedirectToAction("Index");
         }
         [HttpPost]
         public async Task<IActionResult> UpdatePopularLocation(UpdatePopularLocationDto updatePopularLocationDto)
@@ -75,18 +85,11 @@ namespace RealEstate_Dapper_UI.Controllers
             var isSuccess = await _apiService.PutAsync($"PopularLocation/", updatePopularLocationDto);
             if (isSuccess)
             {
-                TempData["success"] = "Kayıt başarıyla güncellendi.";
+                TempData["success"] = "Lokasyon başarıyla güncellendi.";
                 return RedirectToAction("Index");
             }
-            return View();
+            TempData["error"] = "Lokasyon güncellenirken bir hata oluştu.";
+            return View(updatePopularLocationDto);
         }
     }
 }
-
-
-
-
-
-
-
-

@@ -1,36 +1,28 @@
 using Microsoft.AspNetCore.Mvc;
-using Newtonsoft.Json;
 using RealEstate_Dapper_UI.Dtos.PropertyRequestDtos;
+using RealEstate_Dapper_UI.Services;
 
 namespace RealEstate_Dapper_UI.Controllers
 {
     public class AdminPropertyRequestController : Controller
     {
-        private readonly IHttpClientFactory _httpClientFactory;
+        private readonly IApiService _apiService;
 
-        public AdminPropertyRequestController(IHttpClientFactory httpClientFactory)
+        public AdminPropertyRequestController(IApiService apiService)
         {
-            _httpClientFactory = httpClientFactory;
+            _apiService = apiService;
         }
 
         public async Task<IActionResult> Index()
         {
             try
             {
-                var client = _httpClientFactory.CreateClient();
-                var responseMessage = await client.GetAsync("https://localhost:44328/api/PropertyRequests");
-                if (responseMessage.IsSuccessStatusCode)
-                {
-                    var jsonData = await responseMessage.Content.ReadAsStringAsync();
-                    var values = JsonConvert.DeserializeObject<List<ResultPropertyRequestDto>>(jsonData);
-                    return View(values);
-                }
-                
-                ViewBag.ErrorMessage = "Talep listesi yüklenirken bir sorun oluştu.";
+                var values = await _apiService.GetAsync<List<ResultPropertyRequestDto>>("PropertyRequests");
+                return View(values ?? new List<ResultPropertyRequestDto>());
             }
             catch (Exception ex)
             {
-                ViewBag.ErrorMessage = $"Bağlantı hatası: {ex.Message}";
+                ViewBag.ErrorMessage = $"Talepler yüklenirken hata oluştu: {ex.Message}";
             }
             return View(new List<ResultPropertyRequestDto>());
         }
@@ -38,26 +30,24 @@ namespace RealEstate_Dapper_UI.Controllers
         [HttpPost]
         public async Task<IActionResult> DeletePropertyRequest(int id)
         {
-            if (!ModelState.IsValid) return View(id);
             try
             {
-                var client = _httpClientFactory.CreateClient();
-                var responseMessage = await client.DeleteAsync($"https://localhost:44328/api/PropertyRequests/{id}");
-                if (responseMessage.IsSuccessStatusCode)
+                var isSuccess = await _apiService.DeleteAsync($"PropertyRequests/{id}");
+                if (isSuccess)
                 {
-                    return RedirectToAction("Index");
+                    TempData["success"] = "İlan talebi başarıyla silindi.";
                 }
-                TempData["error"] = "Silme işlemi sırasında bir hata oluştu.";
+                else
+                {
+                    TempData["error"] = "Silme işlemi sırasında bir hata oluştu.";
+                }
             }
             catch (Exception ex)
             {
-                TempData["error"] = $"Bağlantı hatası: {ex.Message}";
+                TempData["error"] = $"Hata oluştu: {ex.Message}";
             }
             
             return RedirectToAction("Index");
         }
     }
 }
-
-
-

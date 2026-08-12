@@ -1,28 +1,50 @@
-﻿@model CreateBottomGridDto
+@model CreateBottomGridDto
 @{
-    ViewData["Title"] = "CreateBottomGrid";
+    ViewData["Title"] = "Yeni Öne Çıkan Ekle";
     Layout = "~/Views/Admin/Index.cshtml";
 }
 
 <div class="container-fluid pt-4 px-4">
     <div class="row g-4">
         <div class="col-12">
-            <div class="bg-light rounded h-100 p-4">
-                <h6 class="mb-4">Yeni Öne Çıkan Ekleme Sayfasi</h6>
+            <div class="bg-white rounded h-100 p-4 shadow-sm border">
+                <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+                    <div>
+                        <h5 class="mb-1 text-dark fw-bold"><i class="fa fa-plus-circle text-muted-gray me-2"></i>Yeni Öne Çıkan Kart Ekle</h5>
+                        <small class="text-muted">Ana sayfa altındaki öne çıkan hizmet ve avantaj kartını tanımlayın.</small>
+                    </div>
+                    <a href="/BottomGrid/Index" class="btn btn-outline-secondary btn-sm px-3 rounded-2">
+                        <i class="fa fa-arrow-left me-1"></i> Öne Çıkanlara Dön
+                    </a>
+                </div>
+
                 <form method="post">
-                    <label>Hizmet Başlığı</label>
-                    <input type="text" asp-for="Title" class="form-control" />
-                    <br />
-                    <label>İcon</label>
-                    <input type="text" asp-for="Icon" class="form-control" />
-                    <br />
-                    <label>Açıklama</label>
-                    <input type="text" asp-for="Description" class="form-control" />
-                    <br />
-                    <button class="btn btn-primary"> Bilgileri Kaydet</button>
+                    <div class="card border-0 bg-light p-3 mb-4 rounded-3">
+                        <h6 class="text-dark fw-bold mb-3"><i class="fa fa-th-large text-primary me-2"></i>Kart Bilgileri</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold text-secondary">Kart Başlığı *</label>
+                                <input type="text" asp-for="Title" class="form-control" required placeholder="Örn: Güvenli Alım Satım" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold text-secondary">İkon Sınıfı (FontAwesome) *</label>
+                                <input type="text" asp-for="Icon" class="form-control" required placeholder="Örn: fa fa-shield-alt veya fa fa-home" />
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label small fw-semibold text-secondary">Açıklama Metni *</label>
+                                <input type="text" asp-for="Description" class="form-control" required placeholder="Örn: Tüm emlak işlemlerinizde şeffaf ve güvenli danışmanlık hizmeti sunuyoruz." />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 border-top pt-3">
+                        <a href="/BottomGrid/Index" class="btn btn-outline-secondary px-4 rounded-2">İptal</a>
+                        <button class="btn btn-primary px-5 rounded-2 fw-semibold" type="submit">
+                            <i class="fa fa-plus me-1"></i> Kartı Kaydet
+                        </button>
+                    </div>
                 </form>
             </div>
         </div>
     </div>
 </div>
-
