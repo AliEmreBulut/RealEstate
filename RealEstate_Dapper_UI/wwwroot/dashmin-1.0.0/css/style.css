@@ -344,3 +344,4 @@
 .avatar-thumb-lg { width: 48px; height: 48px; object-fit: cover; }
 .avatar-modal-sm { width: 24px; height: 24px; object-fit: cover; }
 .product-modal-img { max-height: 230px; object-fit: cover; }
+.badge-fixed-width { min-width: 75px; display: inline-block; text-align: center; }
