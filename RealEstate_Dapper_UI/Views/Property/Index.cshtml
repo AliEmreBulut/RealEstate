@@ -91,7 +91,10 @@
                     <!-- Danışman Kartı -->
                     <div class="sidebar-widget sidebar-blog-category mb-4">
                         <div class="author align-items-center text-center p-4 bg-light property-single__agent-card">
-                            <img src="@Model.EmployeeImageUrl" alt="Danışman" class="img-fluid rounded-circle mb-3 property-single__agent-img">
+                            @{
+                                var agentImgUrl = !string.IsNullOrEmpty(Model.EmployeeImageUrl) ? Model.EmployeeImageUrl.Replace("~/", "/") : "/starter/assets/images/team1.jpg";
+                            }
+                            <img src="@agentImgUrl" alt="Danışman" class="img-fluid rounded-circle mb-3 property-single__agent-img">
                             <h4 class="mb-1">@Model.EmployeeName</h4>
                             <p class="text-muted mb-3">@Model.EmployeeTitle</p>
                             

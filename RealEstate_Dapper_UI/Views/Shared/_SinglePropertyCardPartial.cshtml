@@ -46,7 +46,10 @@
 
     <div class="listing-details blog-details d-flex flex-column flex-grow-1 property-card__details">
         <div class="mb-2 d-flex property-card__badge-row">
-            <span class="badge shadow-sm property-card__type-badge">@Model.Type</span>
+            @{
+                string displayTypeBadge = Model.Type == "Satilik" ? "Satılık" : (Model.Type == "Kiralik" ? "Kiralık" : (Model.Type ?? "Belirtilmedi"));
+            }
+            <span class="badge shadow-sm property-card__type-badge">@displayTypeBadge</span>
             <span class="badge shadow-sm property-card__category-badge">@Model.CategoryName</span>
         </div>
         <h4 class="user_title agent property-card__ellipsis">
@@ -57,7 +60,10 @@
         </p>
         <div class="author d-flex align-items-center mt-auto pt-3 property-card__author">
             <a href="#img" class="property-card__author-avatar-link">
-                <img src="@(!string.IsNullOrEmpty(Model.EmployeeImageUrl) ? Model.EmployeeImageUrl : "/starter/assets/images/team1.jpg")" alt="" class="property-card__author-avatar-img">
+                @{
+                    var avatarUrl = !string.IsNullOrEmpty(Model.EmployeeImageUrl) ? Model.EmployeeImageUrl.Replace("~/", "/") : "/starter/assets/images/team1.jpg";
+                }
+                <img src="@avatarUrl" alt="" class="property-card__author-avatar-img">
             </a>
             <div class="d-flex flex-column justify-content-center">
                 <span class="property-card__author-name">@(Model.Name ?? "Bilinmiyor")</span>

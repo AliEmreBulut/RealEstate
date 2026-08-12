@@ -213,7 +213,7 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
             
             if (!string.IsNullOrEmpty(searchKeyValue))
             {
-                whereClause += "AND (a.Title LIKE @search OR a.Description LIKE @search OR pd.RoomCount LIKE @search) ";
+                whereClause += "AND (a.Title LIKE @search OR a.Description LIKE @search OR a.City LIKE @search OR a.District LIKE @search OR a.Address LIKE @search OR a.Type LIKE @search) ";
                 parameters.Add("@search", "%" + searchKeyValue + "%");
             }
             if (propertyCategoryId > 0)

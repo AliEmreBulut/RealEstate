@@ -96,6 +96,18 @@ namespace RealEstate_Dapper_UI.Controllers
                     if(values.InSite.HasValue)
                         values.Features.Add(new PropertyFeature { Title = "Site İçerisinde", Value = values.InSite.Value ? "Evet" : "Hayır", Icon = "fa-shield" });
                         
+                    if(values.MasterBathroom.HasValue)
+                        values.Features.Add(new PropertyFeature { Title = "Ebeveyn Banyosu", Value = values.MasterBathroom.Value ? "Var" : "Yok", Icon = "fa-bath" });
+                        
+                    if(values.DressingRoom.HasValue)
+                        values.Features.Add(new PropertyFeature { Title = "Giyinme Odası", Value = values.DressingRoom.Value ? "Var" : "Yok", Icon = "fa-tag" });
+                        
+                    if(values.UnderfloorHeating.HasValue)
+                        values.Features.Add(new PropertyFeature { Title = "Yerden Isıtma", Value = values.UnderfloorHeating.Value ? "Var" : "Yok", Icon = "fa-fire" });
+                        
+                    if(values.SmartHome.HasValue)
+                        values.Features.Add(new PropertyFeature { Title = "Akıllı Ev Sistemi", Value = values.SmartHome.Value ? "Var" : "Yok", Icon = "fa-mobile" });
+                        
                     if(cat.Contains("villa") && !string.IsNullOrEmpty(values.GarageSize))
                         values.Features.Add(new PropertyFeature { Title = "Garaj", Value = values.GarageSize, Icon = "fa-car" });
                 }
