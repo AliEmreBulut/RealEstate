@@ -27,9 +27,18 @@
                 else
                 {
                     <div class="col-12 text-center mt-5 mb-5">
-                        <i class="fa fa-search fa-4x text-muted mb-3"></i>
-                        <h4>Kriterlerinize uygun ilan bulunamadı.</h4>
-                        <p class="text-muted">Lütfen farklı kelimelerle veya filtrelerle tekrar deneyin.</p>
+                        @if (!string.IsNullOrEmpty(ViewBag.SearchWarning as string))
+                        {
+                            <i class="fa fa-exclamation-circle fa-4x text-warning mb-3"></i>
+                            <h4 class="text-dark">@ViewBag.SearchWarning</h4>
+                            <p class="text-muted">Performans ve güvenlik nedeniyle aramaların en az 3 karakterden oluşması gerekmektedir.</p>
+                        }
+                        else
+                        {
+                            <i class="fa fa-search fa-4x text-muted mb-3"></i>
+                            <h4>Kriterlerinize uygun ilan bulunamadı.</h4>
+                            <p class="text-muted">Lütfen farklı kelimelerle veya filtrelerle tekrar deneyin.</p>
+                        }
                         <a href="/" class="btn btn-primary mt-3">Ana Sayfaya Dön</a>
                     </div>
                 }

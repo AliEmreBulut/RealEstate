@@ -211,10 +211,10 @@ namespace RealEstate_Dapper_Api.Repositories.ProductRepository
             
             string whereClause = "WHERE a.IsApproved = 1 ";
             
-            if (!string.IsNullOrEmpty(searchKeyValue))
+            if (!string.IsNullOrWhiteSpace(searchKeyValue) && searchKeyValue.Trim().Length >= 3)
             {
                 whereClause += "AND (a.Title LIKE @search OR a.Description LIKE @search OR a.City LIKE @search OR a.District LIKE @search OR a.Address LIKE @search OR a.Type LIKE @search) ";
-                parameters.Add("@search", "%" + searchKeyValue + "%");
+                parameters.Add("@search", "%" + searchKeyValue.Trim() + "%");
             }
             if (propertyCategoryId > 0)
             {

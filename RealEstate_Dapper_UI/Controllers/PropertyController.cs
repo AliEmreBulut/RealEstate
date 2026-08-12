@@ -150,18 +150,25 @@ namespace RealEstate_Dapper_UI.Controllers
         {
             if (page < 1) return RedirectToAction("PropertyListWithSearch", new { searchKeyValue, propertyCategoryId, city, page = 1 });
 
+            ViewBag.searchKeyValue = searchKeyValue;
+            ViewBag.propertyCategoryId = propertyCategoryId;
+            ViewBag.city = city;
+
+            // En az 3 karakter kontrolü (Sahibinden / SaaS Standardı)
+            if (!string.IsNullOrWhiteSpace(searchKeyValue) && searchKeyValue.Trim().Length < 3)
+            {
+                ViewBag.SearchWarning = "Arama yapmak için lütfen en az 3 karakter giriniz.";
+                return View(new PagedResult<ResultProductListWithCategoryDto>());
+            }
+
             try
             {
-                var values = await _apiService.GetAsync<PagedResult<ResultProductListWithCategoryDto>>($"Products/ResultProductWithSearchList?searchKeyValue={searchKeyValue}&propertyCategoryId={propertyCategoryId}&city={city}&page={page}&pageSize=9");
+                var values = await _apiService.GetAsync<PagedResult<ResultProductListWithCategoryDto>>($"Products/ResultProductWithSearchList?searchKeyValue={Uri.EscapeDataString(searchKeyValue ?? "")}&propertyCategoryId={propertyCategoryId}&city={Uri.EscapeDataString(city ?? "")}&page={page}&pageSize=16");
                 
                 if (values != null && page > values.TotalPages && values.TotalPages > 0)
                 {
                     return RedirectToAction("PropertyListWithSearch", new { searchKeyValue, propertyCategoryId, city, page = values.TotalPages });
                 }
-                
-                ViewBag.searchKeyValue = searchKeyValue;
-                ViewBag.propertyCategoryId = propertyCategoryId;
-                ViewBag.city = city;
 
                 return View(values ?? new PagedResult<ResultProductListWithCategoryDto>());
             }
@@ -169,10 +176,6 @@ namespace RealEstate_Dapper_UI.Controllers
             {
                 // Hata durumunda bos liste donsun
             }
-            
-            ViewBag.searchKeyValue = searchKeyValue;
-            ViewBag.propertyCategoryId = propertyCategoryId;
-            ViewBag.city = city;
             
             return View(new PagedResult<ResultProductListWithCategoryDto>());
         }
