@@ -90,7 +90,7 @@
                 <aside>
                     <!-- Danışman Kartı -->
                     <div class="sidebar-widget sidebar-blog-category mb-4">
-                        <div class="author align-items-center text-center p-4 bg-light property-single__agent-card">
+                        <div class="author align-items-center text-center p-4 property-single__agent-card">
                             @{
                                 var agentImgUrl = !string.IsNullOrEmpty(Model.EmployeeImageUrl) ? Model.EmployeeImageUrl.Replace("~/", "/") : "/starter/assets/images/team1.jpg";
                             }
@@ -134,7 +134,7 @@
             <div class="col-lg-4 right-side-bar mt-lg-0 mt-5">
                 <aside>
                     <!-- İlan Özellikleri -->
-                    <div class="sidebar-widget sidebar-blog-category bg-light p-4 property-single__sidebar-widget">
+                    <div class="sidebar-widget sidebar-blog-category p-4 property-single__sidebar-widget">
                         <h3 class="post-content-title mb-4 property-single__widget-title">Özellikler</h3>
                         
                         @if(Model.Features != null && Model.Features.Any())

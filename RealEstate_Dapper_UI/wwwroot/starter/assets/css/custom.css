@@ -409,11 +409,13 @@
 
 .listing-filter-bar {
     border-radius: 50px !important;
-    background-color: #fff !important;
-    border: 1px solid #eee !important;
+    background-color: var(--bg-color) !important;
+    border: 1px solid var(--border-color-light) !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06) !important;
     margin-top: -80px !important;
     position: relative !important;
     z-index: 10 !important;
+    transition: background-color 0.3s ease, border-color 0.3s ease;
 }
 
 .listing-filter-bar__row {
@@ -432,36 +434,44 @@
 
 .listing-filter-bar__select {
     border-radius: 25px !important;
-    border: 1px solid #ddd !important;
+    border: 1px solid var(--border-color-light) !important;
     height: 45px !important;
     padding-left: 20px !important;
+    background-color: var(--bg-color) !important;
+    color: var(--heading-color) !important;
 }
 
 .listing-filter-bar__btn-advanced {
     border-radius: 25px !important;
     height: 45px !important;
+    padding: 0 20px !important;
     font-weight: 600 !important;
-    background-color: #ffffff !important;
-    color: #0c192e !important;
-    border: 1px solid #0c192e !important;
+    font-size: 0.92rem !important;
+    background-color: rgba(255, 153, 51, 0.08) !important;
+    color: var(--primary-color) !important;
+    border: 1px solid rgba(255, 153, 51, 0.25) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
     transition: all 0.3s ease !important;
 }
 
 .listing-filter-bar__btn-advanced:hover,
 .listing-filter-bar__btn-advanced:focus {
-    background-color: #0c192e !important;
+    background-color: var(--primary-color) !important;
     color: #ffffff !important;
-    border-color: #0c192e !important;
-    box-shadow: 0 4px 12px rgba(12, 25, 46, 0.2) !important;
+    border-color: var(--primary-color) !important;
+    box-shadow: 0 5px 18px rgba(255, 153, 51, 0.35) !important;
+    transform: translateY(-1px) !important;
 }
 
 .listing-filter-bar__action-group {
-    gap: 5px !important;
+    gap: 8px !important;
 }
 
 .listing-filter-bar__btn-search {
     border-radius: 25px !important;
-    padding: 10px 20px !important;
+    padding: 10px 24px !important;
     font-weight: 600 !important;
 }
 
@@ -469,43 +479,54 @@
     border-radius: 25px !important;
     padding: 10px 20px !important;
     font-weight: 600 !important;
-    border: 1px solid #ccc !important;
-    color: #555 !important;
+    background-color: var(--bg-grey) !important;
+    border: 1px solid var(--border-color-light) !important;
+    color: var(--font-color) !important;
+    transition: all 0.3s ease !important;
+}
+
+.listing-filter-bar__btn-reset:hover {
+    background-color: var(--border-color-light) !important;
+    color: var(--heading-color) !important;
 }
 
 /* --- GELİŞMİŞ FİLTRELEME MODAL STİLLERİ --- */
 .listing-filter-modal__content {
     border-radius: 20px !important;
-    border: none !important;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1) !important;
+    background-color: var(--bg-color) !important;
+    border: 1px solid var(--border-color-light) !important;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15) !important;
 }
 
 .listing-filter-modal__header {
-    border-bottom: 1px solid #eee !important;
+    border-bottom: 1px solid var(--border-color-light) !important;
     padding: 20px 30px !important;
 }
 
 .listing-filter-modal__title {
     font-weight: 700 !important;
-    color: #333 !important;
+    color: var(--heading-color) !important;
 }
 
 .listing-filter-modal__close-btn {
     outline: none !important;
+    opacity: 0.7 !important;
 }
 
 .listing-filter-modal__close-icon {
     font-size: 28px !important;
+    color: var(--heading-color) !important;
 }
 
 .listing-filter-modal__body {
     padding: 30px !important;
+    color: var(--font-color) !important;
 }
 
 .listing-filter-modal__label {
     font-weight: 600 !important;
     font-size: 14px !important;
-    color: #555 !important;
+    color: var(--heading-color) !important;
     margin-bottom: 10px !important;
 }
 
@@ -514,16 +535,20 @@
 }
 
 .listing-filter-modal__input {
-    border-radius: 15px !important;
+    border-radius: 12px !important;
+    background-color: var(--bg-color) !important;
+    color: var(--heading-color) !important;
+    border: 1px solid var(--border-color-light) !important;
 }
 
 .listing-filter-modal__checkbox-label {
     font-weight: 500 !important;
+    color: var(--font-color) !important;
     cursor: pointer !important;
 }
 
 .listing-filter-modal__footer {
-    border-top: 1px solid #eee !important;
+    border-top: 1px solid var(--border-color-light) !important;
     padding: 20px 30px !important;
 }
 
@@ -531,12 +556,63 @@
     border-radius: 25px !important;
     padding: 10px 25px !important;
     font-weight: 600 !important;
+    background-color: var(--bg-grey) !important;
+    border: 1px solid var(--border-color-light) !important;
+    color: var(--font-color) !important;
 }
 
 .listing-filter-modal__btn-apply {
     border-radius: 25px !important;
     padding: 10px 30px !important;
     font-weight: 600 !important;
+}
+
+/* --- GECE TEMASI (DARK MODE) FİLTRE DÜZELTMELERİ --- */
+[data-theme="dark"] .listing-filter-bar {
+    background-color: #1a2236 !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3) !important;
+}
+
+[data-theme="dark"] .listing-filter-bar__select {
+    background-color: #232d47 !important;
+    color: #eee !important;
+    border-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+[data-theme="dark"] .listing-filter-bar__btn-advanced {
+    background-color: rgba(255, 153, 51, 0.15) !important;
+    color: #ffa852 !important;
+    border-color: rgba(255, 153, 51, 0.35) !important;
+}
+
+[data-theme="dark"] .listing-filter-bar__btn-advanced:hover {
+    background-color: var(--primary-color) !important;
+    color: #ffffff !important;
+    border-color: var(--primary-color) !important;
+}
+
+[data-theme="dark"] .listing-filter-bar__btn-reset {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+    color: #ccc !important;
+}
+
+[data-theme="dark"] .listing-filter-modal__content {
+    background-color: #1a2236 !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+[data-theme="dark"] .listing-filter-modal__input {
+    background-color: #232d47 !important;
+    color: #eee !important;
+    border-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+[data-theme="dark"] .listing-filter-modal__btn-cancel {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+    color: #eee !important;
 }
 
 
@@ -651,10 +727,249 @@
     height: 400px;
 }
 
-/* İlan Detay Sayfası Fiyat Metni */
 .property-single__price {
     color: #0c192e !important;
     font-size: 2.2rem !important;
     font-weight: 700 !important;
     letter-spacing: -0.5px !important;
+}
+
+/* --- KULLANICI GİRİŞ SAYFASI STİLLERİ --- */
+.login-section {
+    background-color: var(--bg-grey);
+    padding: 60px 0;
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+}
+
+.login-card {
+    background: var(--bg-color);
+    border: 1px solid var(--border-color-light);
+    border-radius: 16px;
+    padding: 40px 35px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.07);
+    transition: all 0.3s ease;
+}
+
+.login-card-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.login-card-icon {
+    width: 65px;
+    height: 65px;
+    background: rgba(255, 153, 51, 0.12);
+    color: var(--primary-color);
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    margin-bottom: 15px;
+}
+
+.login-card-title {
+    color: var(--heading-color);
+    font-weight: 700;
+    font-size: 1.6rem;
+    margin-bottom: 5px;
+}
+
+.login-card-subtitle {
+    color: var(--font-color);
+    font-size: 0.95rem;
+}
+
+.login-form-group {
+    position: relative;
+    margin-bottom: 22px;
+}
+
+.login-form-group label {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--heading-color);
+    margin-bottom: 8px;
+    display: block;
+}
+
+.login-input-wrapper {
+    position: relative;
+}
+
+.login-input-wrapper i {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--primary-color);
+    font-size: 1.05rem;
+    z-index: 2;
+}
+
+.login-input-wrapper .form-control {
+    padding-left: 45px !important;
+    height: 50px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color-light);
+    background-color: var(--bg-color);
+    color: var(--heading-color);
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+}
+
+.login-input-wrapper .form-control:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(255, 153, 51, 0.2);
+    outline: none;
+}
+
+.login-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    font-size: 0.9rem;
+}
+
+.login-remember {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--font-color);
+    cursor: pointer;
+    user-select: none;
+}
+
+.login-remember input[type="checkbox"] {
+    accent-color: var(--primary-color);
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+}
+
+.login-forgot-link {
+    color: var(--primary-color);
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.login-forgot-link:hover {
+    color: var(--heading-color);
+    text-decoration: underline;
+}
+
+.login-submit-btn {
+    width: 100%;
+    height: 50px;
+    font-size: 1rem;
+    font-weight: 700;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    box-shadow: 0 6px 18px rgba(255, 153, 51, 0.3);
+    transition: all 0.3s ease;
+}
+
+.login-submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(255, 153, 51, 0.4);
+}
+
+.login-card-footer {
+    text-align: center;
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-color-light);
+    color: var(--font-color);
+    font-size: 0.92rem;
+.login-card-footer a {
+    color: var(--primary-color);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.login-card-footer a:hover {
+    text-decoration: underline;
+}
+
+/* --- GECE TEMASI (DARK MODE) DÜZELTMELERİ --- */
+
+/* Kartlar, Danışman Paneli, Özellikler ve Hizmet Kartları */
+.property-single__agent-card,
+.property-single__sidebar-widget,
+.service-card,
+.team-card {
+    background-color: var(--bg-color);
+    border: 1px solid var(--border-color-light);
+    color: var(--font-color);
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.about-services__icon-wrapper {
+    background-color: var(--bg-grey);
+    transition: background-color 0.3s ease;
+}
+
+[data-theme="dark"] .property-single__agent-card,
+[data-theme="dark"] .property-single__sidebar-widget,
+[data-theme="dark"] .service-card,
+[data-theme="dark"] .team-card {
+    background-color: #1a2236 !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+    color: var(--font-color) !important;
+}
+
+[data-theme="dark"] .about-services__icon-wrapper {
+    background-color: #232d47 !important;
+}
+
+/* Başlıklar, Fiyatlar ve Metin Renkleri */
+[data-theme="dark"] .post-content-title,
+[data-theme="dark"] .title-big,
+[data-theme="dark"] .property-single__widget-title,
+[data-theme="dark"] h1,
+[data-theme="dark"] h2,
+[data-theme="dark"] h3,
+[data-theme="dark"] h4,
+[data-theme="dark"] h5,
+[data-theme="dark"] h6 {
+    color: var(--heading-color) !important;
+}
+
+[data-theme="dark"] .property-single__price {
+    color: var(--primary-color) !important;
+}
+
+[data-theme="dark"] .text-muted {
+    color: #a0a7b5 !important;
+}
+
+[data-theme="dark"] .text-dark {
+    color: var(--heading-color) !important;
+}
+
+/* Hardcoded Bootstrap arkaplan sınıflarını dark temada override etme */
+[data-theme="dark"] .bg-white,
+[data-theme="dark"] .bg-light,
+[data-theme="dark"] .single-bg-white {
+    background-color: var(--bg-color) !important;
+    color: var(--font-color) !important;
+}
+
+/* Çizgiler ve Ayırıcılar */
+[data-theme="dark"] hr,
+[data-theme="dark"] .border-bottom,
+[data-theme="dark"] .border-top {
+    border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Özellikler listesindeki etiketler */
+[data-theme="dark"] .property-single__sidebar-widget ul li strong {
+    color: var(--heading-color) !important;
 }
