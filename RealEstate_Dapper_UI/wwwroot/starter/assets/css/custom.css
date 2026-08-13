@@ -888,6 +888,8 @@
     border-top: 1px solid var(--border-color-light);
     color: var(--font-color);
     font-size: 0.92rem;
+}
+
 .login-card-footer a {
     color: var(--primary-color);
     font-weight: 600;
@@ -898,9 +900,48 @@
     text-decoration: underline;
 }
 
-/* --- GECE TEMASI (DARK MODE) DÜZELTMELERİ --- */
+/* --- KVKK CHECKBOX VE KUTU STİLLERİ --- */
+.login-kvkk-wrapper {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background-color: var(--bg-grey);
+    padding: 14px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color-light);
+    margin-bottom: 25px;
+    transition: all 0.3s ease;
+}
 
-/* Kartlar, Danışman Paneli, Özellikler ve Hizmet Kartları */
+.login-checkbox {
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    min-height: 20px;
+    accent-color: var(--primary-color);
+    cursor: pointer;
+    margin-top: 2px;
+}
+
+.login-kvkk-label {
+    margin-bottom: 0;
+    font-size: 0.9rem;
+    color: var(--font-color);
+    line-height: 1.4;
+    cursor: pointer;
+    user-select: none;
+}
+
+.login-kvkk-link {
+    color: var(--primary-color);
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.login-kvkk-link:hover {
+    color: var(--heading-color);
+}
+
 .property-single__agent-card,
 .property-single__sidebar-widget,
 .service-card,
@@ -929,7 +970,6 @@
     background-color: #232d47 !important;
 }
 
-/* Başlıklar, Fiyatlar ve Metin Renkleri */
 [data-theme="dark"] .post-content-title,
 [data-theme="dark"] .title-big,
 [data-theme="dark"] .property-single__widget-title,
@@ -954,7 +994,6 @@
     color: var(--heading-color) !important;
 }
 
-/* Hardcoded Bootstrap arkaplan sınıflarını dark temada override etme */
 [data-theme="dark"] .bg-white,
 [data-theme="dark"] .bg-light,
 [data-theme="dark"] .single-bg-white {
@@ -962,14 +1001,21 @@
     color: var(--font-color) !important;
 }
 
-/* Çizgiler ve Ayırıcılar */
 [data-theme="dark"] hr,
 [data-theme="dark"] .border-bottom,
 [data-theme="dark"] .border-top {
     border-color: rgba(255, 255, 255, 0.1) !important;
 }
 
-/* Özellikler listesindeki etiketler */
 [data-theme="dark"] .property-single__sidebar-widget ul li strong {
     color: var(--heading-color) !important;
+}
+
+[data-theme="dark"] .login-kvkk-wrapper {
+    background-color: #232d47 !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+[data-theme="dark"] .login-kvkk-label {
+    color: var(--font-color) !important;
 }
