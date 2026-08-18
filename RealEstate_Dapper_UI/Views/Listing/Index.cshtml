@@ -227,22 +227,21 @@
     </div>
 </section>
 
-<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
-
-<script>
-    $(document).ready(function () {
-        $('select[name="categoryId"]').select2({
-            placeholder: "Kategori Seçiniz",
-            allowClear: true
+@section Scripts {
+    <script>
+        $(function () {
+            $('select[name="categoryId"]').select2({
+                placeholder: "Kategori Seçiniz",
+                allowClear: true
+            });
+            $('select[name="type"]').select2({
+                placeholder: "İşlem Türü Seçiniz",
+                allowClear: true
+            });
+            $('select[name="city"]').select2({
+                placeholder: "Şehir Seçiniz",
+                allowClear: true
+            });
         });
-        $('select[name="type"]').select2({
-            placeholder: "İşlem Türü Seçiniz",
-            allowClear: true
-        });
-        $('select[name="city"]').select2({
-            placeholder: "Şehir Seçiniz",
-            allowClear: true
-        });
-    });
-</script>
+    </script>
+}

@@ -17,54 +17,65 @@
                             <h5 class="mb-2">İlan Talebi Gönder</h5>
                             <p class="mb-4">Mülkünüzü satmak veya kiralamak için aşağıdaki formu doldurun. Danışmanlarımız en kısa sürede sizinle iletişime geçecektir.</p>
 
-                            @if (ViewBag.ErrorMessage != null)
-                            {
-                                <div class="alert alert-danger">
-                                    @ViewBag.ErrorMessage
-                                </div>
-                            }
-
-                            <form action="/Property/CreatePropertyRequest" method="post">
+                            <form asp-controller="Property" asp-action="CreatePropertyRequest" method="post" id="property-request-form">
+                                <input asp-for="SubmissionKey" type="hidden" />
+                                @if (!ViewData.ModelState.IsValid)
+                                {
+                                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                                }
                                 <div class="row">
                                     <div class="col-md-6 form-group">
                                         <label for="NameSurname">Ad Soyad</label>
-                                        <input type="text" class="form-control" name="NameSurname" id="NameSurname" required>
+                                        <input asp-for="NameSurname" class="form-control" />
+                                        <span asp-validation-for="NameSurname" class="text-danger small"></span>
                                     </div>
                                     <div class="col-md-6 form-group">
                                         <label for="Email">E-Posta Adresi</label>
-                                        <input type="email" class="form-control" name="Email" id="Email" required>
+                                        <input asp-for="Email" class="form-control" />
+                                        <span asp-validation-for="Email" class="text-danger small"></span>
                                     </div>
                                     <div class="col-md-6 form-group mt-3">
                                         <label for="PhoneNumber">Telefon Numarası</label>
-                                        <input type="text" class="form-control" name="PhoneNumber" id="PhoneNumber" required>
+                                        <input asp-for="PhoneNumber" class="form-control" />
+                                        <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
                                     </div>
                                     <div class="col-md-6 form-group mt-3">
                                         <label for="CategoryID">Kategori</label>
-                                        @Html.DropDownListFor(x => x.CategoryID, (List<SelectListItem>)ViewBag.v, new { @class = "form-control" })
+                                        <select asp-for="CategoryID" asp-items="ViewBag.Categories" class="form-control">
+                                            <option value="0">Kategori seçiniz</option>
+                                        </select>
+                                        <span asp-validation-for="CategoryID" class="text-danger small"></span>
                                     </div>
                                     <div class="col-md-6 form-group mt-3">
                                         <label for="City">Şehir</label>
-                                        <input type="text" class="form-control" name="City" id="City" required>
+                                        <input asp-for="City" class="form-control" />
+                                        <span asp-validation-for="City" class="text-danger small"></span>
                                     </div>
                                     <div class="col-md-6 form-group mt-3">
                                         <label for="District">İlçe</label>
-                                        <input type="text" class="form-control" name="District" id="District" required>
+                                        <input asp-for="District" class="form-control" />
+                                        <span asp-validation-for="District" class="text-danger small"></span>
                                     </div>
                                     <div class="col-md-6 form-group mt-3">
                                         <label for="Price">Talep Edilen Fiyat (Opsiyonel)</label>
-                                        <input type="number" step="0.01" class="form-control" name="Price" id="Price">
+                                        <input asp-for="Price" type="number" step="0.01" class="form-control" />
+                                        <span asp-validation-for="Price" class="text-danger small"></span>
                                     </div>
                                     <div class="col-md-12 form-group mt-3">
                                         <label for="Title">İlan Başlığı</label>
-                                        <input type="text" class="form-control" name="Title" id="Title" required>
+                                        <input asp-for="Title" class="form-control" />
+                                        <span asp-validation-for="Title" class="text-danger small"></span>
                                     </div>
                                     <div class="col-md-12 form-group mt-3">
                                         <label for="Description">İlan Açıklaması</label>
-                                        <textarea class="form-control" name="Description" id="Description" rows="5" required></textarea>
+                                        <textarea asp-for="Description" class="form-control" rows="5"></textarea>
+                                        <span asp-validation-for="Description" class="text-danger small"></span>
                                     </div>
                                 </div>
                                 <div class="text-end mt-4">
-                                    <button type="submit" class="btn btn-primary btn-style">Talebi Gönder</button>
+                                    <button type="submit" class="btn btn-primary btn-style" id="property-request-submit">
+                                        <span class="submit-label">Talebi Gönder</span>
+                                    </button>
                                 </div>
                             </form>
                         </div>
@@ -75,17 +86,22 @@
     </div>
 </section>
 
-@if (TempData["success"] != null)
-{
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            Swal.fire({
-                title: 'Başarılı!',
-                text: '@TempData["success"]',
-                icon: 'success',
-                confirmButtonText: 'Tamam'
+        (() => {
+            const form = document.getElementById('property-request-form');
+            const submitButton = document.getElementById('property-request-submit');
+            if (!form || !submitButton) return;
+
+            form.addEventListener('submit', () => {
+                if (window.jQuery && window.jQuery.validator && !window.jQuery(form).valid()) return;
+                if (submitButton.disabled) return;
+
+                submitButton.disabled = true;
+                submitButton.setAttribute('aria-busy', 'true');
+                submitButton.querySelector('.submit-label').textContent = 'Gönderiliyor...';
             });
-        });
+        })();
     </script>
 }

@@ -5,28 +5,24 @@
 
 @await Component.InvokeAsync("_DefaultPageHeaderComponentPartial", new { pageTitle = "Hakkımızda", breadcrumbActive = "Hakkımızda" })
 
-<!-- 1. Bölüm: Şirket Tarihi (Hikayemiz) -->
 <section class="py-5">
     <div class="container">
         @await Component.InvokeAsync("_AboutUsHistoryComponentPartial")
     </div>
 </section>
 
-<!-- 2. Bölüm: Detaylı Hizmetlerimiz -->
 <section class="py-5 about-services-section">
     <div class="container">
         @await Component.InvokeAsync("_AboutUsServicesComponentPartial")
     </div>
 </section>
 
-<!-- 3. Bölüm: Emlak Danışmanlarımız (Ekibimiz) -->
 <section class="py-5">
     <div class="container">
         @await Component.InvokeAsync("_DefaultEmployeeComponentPartial")
     </div>
 </section>
 
-<!-- 4. Bölüm: Müşteri Yorumları -->
 <div class="testimonial-section my-5 py-3">
     @await Component.InvokeAsync("_DefaultOurTestimonialComponentPartial")
 </div>

@@ -2,8 +2,9 @@
 @{
     ViewData["Title"] = "Arama Sonuçları";
     Layout = "~/Views/Shared/_DefaultLayout.cshtml";
-    bool hasResults = Model != null && Model.Items != null && Model.Items.Count > 0;
-    string searchWarning = ViewBag.SearchWarning as string;
+    var results = Model ?? new RealEstate_Dapper_UI.Dtos.PagedResult<RealEstate_Dapper_UI.Dtos.ProductDtos.ResultProductListWithCategoryDto>();
+    bool hasResults = results.Items.Count > 0;
+    string? searchWarning = ViewBag.SearchWarning as string;
 }
 
 @await Component.InvokeAsync("_DefaultPageHeaderComponentPartial", new { pageTitle = "Arama Sonuçları", breadcrumbActive = "İlan Arama" })
@@ -20,7 +21,7 @@
                 </div>
 
                 <div class="row pt-md-3 pt-2">
-                    @foreach (var item in Model.Items)
+                    @foreach (var item in results.Items)
                     {
                         <div class="col-lg-3 col-md-6 listing-img mb-4">
                             @await Html.PartialAsync("_SinglePropertyCardPartial", item)
@@ -28,7 +29,7 @@
                     }
                 </div>
 
-                @if (Model.TotalPages > 1)
+                @if (results.TotalPages > 1)
                 {
                     var searchKeyValue = ViewBag.searchKeyValue as string;
                     var propertyCategoryId = ViewBag.propertyCategoryId as int? ?? 0;
@@ -36,8 +37,8 @@
 
                     @await Html.PartialAsync("_PaginationPartial", new RealEstate_Dapper_UI.Models.PaginationViewModel
                     {
-                        TotalPages = Model.TotalPages,
-                        CurrentPage = Model.PageNumber,
+                        TotalPages = results.TotalPages,
+                        CurrentPage = results.PageNumber,
                         UrlTemplate = $"?searchKeyValue={searchKeyValue}&propertyCategoryId={propertyCategoryId}&city={city}&page={{0}}"
                     })
                 }

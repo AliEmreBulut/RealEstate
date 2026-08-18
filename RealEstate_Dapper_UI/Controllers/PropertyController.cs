@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Authorization;
 using RealEstate_Dapper_UI.Dtos.CategoryDtos;
 using RealEstate_Dapper_UI.Dtos.ProductDtos;
 using RealEstate_Dapper_UI.Dtos.ProductImageDtos;
@@ -31,7 +32,7 @@ namespace RealEstate_Dapper_UI.Controllers
                 ViewBag.Images = images;
 
                 // Fetch Employee's other listings
-                var employeeListings = await _apiService.GetAsync<List<ResultProductListWithCategoryDto>>($"Products/ProductAdvertsListByEmployee/{values.EmployeeID}");
+                var employeeListings = await _apiService.GetAsync<List<ResultProductListWithCategoryDto>>($"Products/ProductAdvertsListByEmployee/{values.AppUserId ?? 0}");
                 
                 // Exclude current property from other listings
                 if (employeeListings != null)
@@ -181,41 +182,70 @@ namespace RealEstate_Dapper_UI.Controllers
         }
 
         [HttpGet]
+        [Authorize(Roles = "Member")]
         public async Task<IActionResult> CreatePropertyRequest()
         {
-            var categories = await _apiService.GetAsync<List<ResultCategoryDto>>("Categories");
-            if (categories != null)
-            {
-                ViewBag.v = categories.Select(x => new SelectListItem
-                {
-                    Text = x.CategoryName,
-                    Value = x.CategoryID.ToString()
-                }).ToList();
-            }
-            return View();
+            await LoadPropertyRequestCategoriesAsync();
+            return View(new CreatePropertyRequestDto { SubmissionKey = Guid.NewGuid() });
         }
 
         [HttpPost]
+        [Authorize(Roles = "Member")]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> CreatePropertyRequest(CreatePropertyRequestDto createPropertyRequestDto)
         {
+            var userIdValue = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            if (!int.TryParse(userIdValue, out var userId))
+                return Challenge();
+
+            createPropertyRequestDto.AppUserId = userId;
+
+            if (createPropertyRequestDto.SubmissionKey == Guid.Empty)
+                ModelState.AddModelError(string.Empty, "Form güvenlik anahtarı geçersiz. Lütfen sayfayı yenileyip tekrar deneyin.");
+
+            if (!ModelState.IsValid)
+            {
+                await LoadPropertyRequestCategoriesAsync();
+                return View(createPropertyRequestDto);
+            }
+
             try
             {
-                var result = await _apiService.PostAsync("PropertyRequests", createPropertyRequestDto);
+                var (successMessage, errorMessage) = await _apiService.PostAsync<CreatePropertyRequestDto, string>(
+                    "PropertyRequests",
+                    createPropertyRequestDto);
 
-                if (result)
+                if (string.IsNullOrWhiteSpace(errorMessage))
                 {
-                    TempData["success"] = "Talebiniz basariyla alindi. Danismanlarimiz en kisa surede sizinle iletisime gececektir.";
-                    return RedirectToAction("Index", "Default");
+                    TempData["SuccessMessage"] = string.IsNullOrWhiteSpace(successMessage)
+                        ? "Talebiniz başarıyla alındı. Durumunu bu sayfadan takip edebilirsiniz."
+                        : successMessage;
+                    return Redirect("/Profile/Index#v-pills-requests");
                 }
-                
-                ViewBag.ErrorMessage = "Talebiniz gonderilirken bir hata olustu. Lutfen tekrar deneyin.";
+
+                ModelState.AddModelError(string.Empty, errorMessage);
             }
-            catch (Exception ex)
+            catch (HttpRequestException)
             {
-                ViewBag.ErrorMessage = $"Baglanti hatasi: {ex.Message}";
+                ModelState.AddModelError(string.Empty, "Talebiniz gönderilirken bağlantı hatası oluştu. Lütfen tekrar deneyin.");
             }
-            
-            return View();
+            catch (TaskCanceledException)
+            {
+                ModelState.AddModelError(string.Empty, "Talep gönderme işlemi zaman aşımına uğradı. Lütfen tekrar deneyin.");
+            }
+
+            await LoadPropertyRequestCategoriesAsync();
+            return View(createPropertyRequestDto);
+        }
+
+        private async Task LoadPropertyRequestCategoriesAsync()
+        {
+            var categories = await _apiService.GetAsync<List<ResultCategoryDto>>("Categories") ?? new();
+            ViewBag.Categories = categories.Select(x => new SelectListItem
+            {
+                Text = x.CategoryName,
+                Value = x.CategoryID.ToString()
+            }).ToList();
         }
     }
 }

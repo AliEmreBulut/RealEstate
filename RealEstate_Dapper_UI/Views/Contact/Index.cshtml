@@ -1,3 +1,4 @@
+@model RealEstate_Dapper_UI.Dtos.ContactDtos.CreateContactDto
 @{
     ViewData["Title"] = "İletişim";
     Layout = "~/Views/Shared/_DefaultLayout.cshtml";
@@ -15,21 +16,35 @@
                         <div class="contact-form h-100">
                             <h5 class="mb-2">İletişim</h5>
                             <p class="mb-4">E-posta hesabınız yayımlanmayacak. Gerekli alanlar işaretleyin.* </p>
-                            <form action="https://sendmail.w3layouts.com/submitForm" method="post" class="">
+                            @if (TempData["success"] != null)
+                            {
+                                <div class="alert alert-success">@TempData["success"]</div>
+                            }
+                            @if (ViewBag.ErrorMessage != null)
+                            {
+                                <div class="alert alert-danger">@ViewBag.ErrorMessage</div>
+                            }
+                            <form asp-action="Index" method="post">
+                                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
                                 <div class="form-grid">
                                     <div class="input-field">
-                                        <input type="text" name="w3lName" id="w3lName" placeholder="Adınız" required="">
+                                        <input asp-for="Name" type="text" placeholder="Adınız" required maxlength="100">
+                                        <span asp-validation-for="Name" class="text-danger small"></span>
                                     </div>
                                     <div class="input-field">
-                                        <input type="email" name="w3lSender" id="w3lSender" placeholder="Emailiniz" required="">
+                                        <input asp-for="Email" type="email" placeholder="E-postanız" required maxlength="100">
+                                        <span asp-validation-for="Email" class="text-danger small"></span>
                                     </div>
                                 </div>
                                 <div class="input-field mt-4">
-                                    <textarea name="w3lMessage" id="w3lMessage" placeholder="Mesaj"></textarea>
+                                    <input asp-for="Subject" type="text" placeholder="Konu" required maxlength="200">
+                                    <span asp-validation-for="Subject" class="text-danger small"></span>
                                 </div>
-                                <input type="checkbox"> <label>
-                                    Adımı ve e-postamı kaydet
-                                </label>
+                                <div class="input-field mt-4">
+                                    <textarea asp-for="Message" placeholder="Mesaj" required maxlength="4000"></textarea>
+                                    <span asp-validation-for="Message" class="text-danger small"></span>
+                                </div>
+                                <p class="small text-muted">Bilgileriniz yalnızca talebinize yanıt vermek amacıyla kendi sistemimizde işlenir.</p>
                                 <button type="submit" class="btn btn-primary btn-style mt-0 ml-auto d-flex">Gönder</button>
                             </form>
                         </div>
