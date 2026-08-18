@@ -1,0 +1,141 @@
+using Dapper;
+using Microsoft.Data.SqlClient;
+using Microsoft.Playwright;
+using Microsoft.Playwright.Xunit;
+using RealEstate_Dapper_Api.Tests.Infrastructure;
+
+namespace RealEstate_Dapper_Api.Tests.Ui;
+
+public sealed class PropertyRequestWorkflowTests : PageTest
+{
+    [PropertyRequestWorkflowUiFact]
+    public async Task MemberSubmit_AdminAssign_AgentProgress_WorksEndToEnd()
+    {
+        var marker = $"workflow-{Guid.NewGuid():N}";
+        await using var connection = new SqlConnection(ConnectionString());
+        await connection.OpenAsync();
+
+        try
+        {
+            await LoginAsync("REAL_ESTATE_MEMBER_USERNAME", "REAL_ESTATE_MEMBER_PASSWORD");
+            await Page.GotoAsync(Url("/Property/CreatePropertyRequest"),
+                new PageGotoOptions { WaitUntil = WaitUntilState.NetworkIdle });
+            await Page.Locator("#NameSurname").FillAsync("Workflow Member");
+            await Page.Locator("#Email").FillAsync("workflow@example.invalid");
+            await Page.Locator("#PhoneNumber").FillAsync("5551112233");
+            await Page.Locator("#CategoryID").SelectOptionAsync(new SelectOptionValue { Label = "Test Konut" });
+            await Page.Locator("#City").FillAsync("Istanbul");
+            await Page.Locator("#District").FillAsync("Kadikoy");
+            await Page.Locator("#Price").FillAsync("1250000");
+            await Page.Locator("#Title").FillAsync(marker);
+            await Page.Locator("#Description").FillAsync($"{marker} integration test request");
+            await Page.Locator("#property-request-submit").ClickAsync();
+            await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+            await Expect(Page).ToHaveURLAsync(new Regex("/Profile/Index#v-pills-requests", RegexOptions.IgnoreCase));
+
+            var request = await RequestStateAsync(connection, marker);
+            Assert.Equal("Pending", request.Status);
+            Assert.NotEqual(Guid.Empty, request.SubmissionKey);
+            Assert.Equal(1, await HistoryCountAsync(connection, request.PropertyRequestId));
+
+            await LoginAsync("REAL_ESTATE_ADMIN_USERNAME", "REAL_ESTATE_ADMIN_PASSWORD");
+            await Page.GotoAsync(Url("/AdminPropertyRequest/Index"),
+                new PageGotoOptions { WaitUntil = WaitUntilState.NetworkIdle });
+            var adminRow = Page.Locator("tbody tr").Filter(new LocatorFilterOptions { HasText = marker });
+            await Expect(adminRow).ToBeVisibleAsync();
+            await adminRow.Locator("select[name='AgentId']").First
+                .SelectOptionAsync(new SelectOptionValue { Label = "Test Agent" });
+            await adminRow.GetByRole(AriaRole.Button, new() { Name = "Ata", Exact = true }).ClickAsync();
+            await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+
+            request = await RequestStateAsync(connection, marker);
+            Assert.Equal("Assigned", request.Status);
+            Assert.NotNull(request.AssignedAgentId);
+            Assert.NotNull(request.ConvertedProductId);
+            Assert.Equal(2, await HistoryCountAsync(connection, request.PropertyRequestId));
+
+            await LoginAsync("REAL_ESTATE_AGENT_USERNAME", "REAL_ESTATE_AGENT_PASSWORD");
+            await Page.GotoAsync(Url("/EstateAgent/AssignedRequests/Index"),
+                new PageGotoOptions { WaitUntil = WaitUntilState.NetworkIdle });
+            var agentCard = Page.Locator(".card").Filter(new LocatorFilterOptions { HasText = marker });
+            await Expect(agentCard).ToBeVisibleAsync();
+            await agentCard.Locator("select[name='Status']")
+                .SelectOptionAsync(new SelectOptionValue { Value = "Contacted" });
+            await agentCard.Locator("input[name='CustomerMessage']")
+                .FillAsync("Musteri ile gorusuldu.");
+            await agentCard.GetByRole(AriaRole.Button, new() { Name = "Süreci güncelle", Exact = true }).ClickAsync();
+            await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+
+            request = await RequestStateAsync(connection, marker);
+            Assert.Equal("Contacted", request.Status);
+            Assert.Equal(3, await HistoryCountAsync(connection, request.PropertyRequestId));
+        }
+        finally
+        {
+            await CleanupAsync(connection, marker);
+        }
+    }
+
+    private async Task LoginAsync(string usernameVariable, string passwordVariable)
+    {
+        await Page.Context.ClearCookiesAsync();
+        await Page.GotoAsync(Url("/Login/Index"));
+        await Page.Locator("#Username").FillAsync(Environment.GetEnvironmentVariable(usernameVariable)!);
+        await Page.Locator("#Password").FillAsync(Environment.GetEnvironmentVariable(passwordVariable)!);
+        await Page.Locator("button[type=submit]").ClickAsync();
+        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await Expect(Page).Not.ToHaveURLAsync(new Regex("/Login/Index", RegexOptions.IgnoreCase));
+    }
+
+    private static Task<RequestState> RequestStateAsync(SqlConnection connection, string marker) =>
+        connection.QuerySingleAsync<RequestState>(
+            """
+            SELECT PropertyRequestId, Status, SubmissionKey, AssignedAgentId, ConvertedProductId
+            FROM PropertyRequest WHERE Title=@marker;
+            """,
+            new { marker });
+
+    private static Task<int> HistoryCountAsync(SqlConnection connection, int propertyRequestId) =>
+        connection.ExecuteScalarAsync<int>(
+            "SELECT COUNT(*) FROM PropertyRequestStatusHistory WHERE PropertyRequestId=@propertyRequestId",
+            new { propertyRequestId });
+
+    private static Task CleanupAsync(SqlConnection connection, string marker) =>
+        connection.ExecuteAsync(
+            """
+            DECLARE @requestId INT, @productId INT;
+            SELECT @requestId=PropertyRequestId, @productId=ConvertedProductId
+            FROM PropertyRequest WHERE Title=@marker;
+
+            IF @requestId IS NOT NULL
+            BEGIN
+                UPDATE PropertyRequest SET ConvertedProductId=NULL WHERE PropertyRequestId=@requestId;
+                DELETE FROM PropertyRequest WHERE PropertyRequestId=@requestId;
+            END;
+
+            IF @productId IS NOT NULL
+            BEGIN
+                DELETE FROM Favorites WHERE ProductId=@productId;
+                DELETE FROM ProductImage WHERE ProductID=@productId;
+                DELETE FROM ProductDetails WHERE ProductID=@productId;
+                DELETE FROM ProductAssignmentHistory WHERE ProductId=@productId;
+                DELETE FROM Product WHERE ProductID=@productId;
+            END;
+            """,
+            new { marker });
+
+    private static string Url(string path) =>
+        $"{Environment.GetEnvironmentVariable("REAL_ESTATE_UI_BASE_URL")!.TrimEnd('/')}{path}";
+
+    private static string ConnectionString() =>
+        Environment.GetEnvironmentVariable("REAL_ESTATE_TEST_CONNECTION_STRING")!;
+
+    private sealed class RequestState
+    {
+        public int PropertyRequestId { get; init; }
+        public string Status { get; init; } = string.Empty;
+        public Guid SubmissionKey { get; init; }
+        public int? AssignedAgentId { get; init; }
+        public int? ConvertedProductId { get; init; }
+    }
+}

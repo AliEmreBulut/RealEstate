@@ -1,0 +1,164 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-contract-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore
+        run: dotnet restore RealEstate_Dapper_Api.sln
+
+      - name: Warning-free Release build
+        run: dotnet build RealEstate_Dapper_Api.sln --configuration Release --no-restore -warnaserror
+
+      - name: Fast contract and authorization tests
+        run: >-
+          dotnet test RealEstate_Dapper_Api.Tests/RealEstate_Dapper_Api.Tests.csproj
+          --configuration Release
+          --no-build
+          --no-restore
+          --filter "FullyQualifiedName!~Database.ConcurrencyIntegrityTests&FullyQualifiedName!~Ui.RoleSmokeTests&FullyQualifiedName!~Ui.MemberFavoriteFlowTests&FullyQualifiedName!~Ui.PropertyRequestWorkflowTests"
+          --logger "console;verbosity=minimal"
+
+  integration-and-ui-tests:
+    needs: build-and-contract-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      TEST_DB_CONNECTION: "Server=127.0.0.1,1433;Database=RealEstateTests;User Id=sa;Password=RealEstate_CI_2026!Pass;Encrypt=False;TrustServerCertificate=True;MultipleActiveResultSets=True"
+      REAL_ESTATE_UI_BASE_URL: "http://127.0.0.1:5109"
+      REAL_ESTATE_ADMIN_USERNAME: "admin.test"
+      REAL_ESTATE_ADMIN_PASSWORD: "Test123!"
+      REAL_ESTATE_AGENT_USERNAME: "agent.test"
+      REAL_ESTATE_AGENT_PASSWORD: "Test123!"
+      REAL_ESTATE_MEMBER_USERNAME: "member.test"
+      REAL_ESTATE_MEMBER_PASSWORD: "Test123!"
+
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: "RealEstate_CI_2026!Pass"
+        ports:
+          - 1433:1433
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore and build
+        run: |
+          dotnet restore RealEstate_Dapper_Api.sln
+          dotnet build RealEstate_Dapper_Api.sln --configuration Release --no-restore -warnaserror
+
+      - name: Wait for SQL Server
+        shell: bash
+        run: |
+          for attempt in {1..60}; do
+            if docker exec "${{ job.services.sqlserver.id }}" /opt/mssql-tools18/bin/sqlcmd \
+              -S localhost -U sa -P 'RealEstate_CI_2026!Pass' -C -Q 'SELECT 1' >/dev/null 2>&1; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "SQL Server did not become ready in time."
+          exit 1
+
+      - name: Create standalone test database
+        shell: bash
+        run: |
+          docker cp scripts/000_baseline_schema.sql "${{ job.services.sqlserver.id }}:/tmp/000_baseline_schema.sql"
+          docker cp scripts/test-db/seed.sql "${{ job.services.sqlserver.id }}:/tmp/seed.sql"
+          docker exec "${{ job.services.sqlserver.id }}" /opt/mssql-tools18/bin/sqlcmd \
+            -S localhost -U sa -P 'RealEstate_CI_2026!Pass' -C -b \
+            -i /tmp/000_baseline_schema.sql -v DatabaseName=RealEstateTests
+          docker exec "${{ job.services.sqlserver.id }}" /opt/mssql-tools18/bin/sqlcmd \
+            -S localhost -U sa -P 'RealEstate_CI_2026!Pass' -C -b \
+            -d RealEstateTests -i /tmp/seed.sql -v TestDatabase=RealEstateTests
+
+      - name: Install Playwright Chromium
+        shell: pwsh
+        run: ./RealEstate_Dapper_Api.Tests/bin/Release/net8.0/playwright.ps1 install --with-deps chromium
+
+      - name: Start API
+        shell: bash
+        env:
+          ASPNETCORE_ENVIRONMENT: Testing
+          ASPNETCORE_URLS: "http://127.0.0.1:5108"
+          ConnectionStrings__connection: ${{ env.TEST_DB_CONNECTION }}
+        run: |
+          nohup dotnet run --project RealEstate_Dapper_Api/RealEstate_Dapper_Api.csproj \
+            --configuration Release --no-build --no-launch-profile > api.log 2>&1 &
+          echo $! > api.pid
+
+      - name: Start UI
+        shell: bash
+        env:
+          ASPNETCORE_ENVIRONMENT: Development
+          ASPNETCORE_URLS: "http://127.0.0.1:5109"
+          ApiSettings__BaseUrl: "http://127.0.0.1:5108/api/"
+        run: |
+          nohup dotnet run --project RealEstate_Dapper_UI/RealEstate_Dapper_UI.csproj \
+            --configuration Release --no-build --no-launch-profile > ui.log 2>&1 &
+          echo $! > ui.pid
+
+      - name: Wait for API and UI
+        shell: bash
+        run: |
+          for attempt in {1..60}; do
+            if curl --fail --silent http://127.0.0.1:5108/api/Categories >/dev/null \
+              && curl --fail --silent http://127.0.0.1:5109/Login/Index >/dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "API/UI did not become ready in time."
+          exit 1
+
+      - name: Run full test suite
+        env:
+          REAL_ESTATE_TEST_CONNECTION_STRING: ${{ env.TEST_DB_CONNECTION }}
+        run: >-
+          dotnet test RealEstate_Dapper_Api.Tests/RealEstate_Dapper_Api.Tests.csproj
+          --configuration Release
+          --no-build
+          --no-restore
+          --logger "console;verbosity=minimal"
+
+      - name: Upload host logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-host-logs
+          path: |
+            api.log
+            ui.log
+
+      - name: Stop test hosts
+        if: always()
+        shell: bash
+        run: |
+          if [ -f api.pid ]; then kill "$(cat api.pid)" || true; fi
+          if [ -f ui.pid ]; then kill "$(cat ui.pid)" || true; fi

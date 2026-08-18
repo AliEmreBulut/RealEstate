@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RealEstate_Dapper_Api", "Re
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RealEstate_Dapper_UI", "RealEstate_Dapper_UI\RealEstate_Dapper_UI.csproj", "{4C5B772E-B5D2-47B7-AF35-182B8336EAA1}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RealEstate_Dapper_Api.Tests", "RealEstate_Dapper_Api.Tests\RealEstate_Dapper_Api.Tests.csproj", "{1D909BB5-6AAB-4F7A-B689-A78A834F4A11}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -21,6 +23,10 @@ Global
 		{4C5B772E-B5D2-47B7-AF35-182B8336EAA1}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4C5B772E-B5D2-47B7-AF35-182B8336EAA1}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{4C5B772E-B5D2-47B7-AF35-182B8336EAA1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1D909BB5-6AAB-4F7A-B689-A78A834F4A11}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1D909BB5-6AAB-4F7A-B689-A78A834F4A11}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1D909BB5-6AAB-4F7A-B689-A78A834F4A11}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1D909BB5-6AAB-4F7A-B689-A78A834F4A11}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
