@@ -1,0 +1,16 @@
+@{
+    Layout = null;
+}
+<!doctype html>
+<html lang="tr">
+<head>
+    <partial name="_ClientHeadAssets" model="false" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="auth-body" data-ui="auth">
+    @RenderBody()
+
+    <partial name="_AuthScripts" />
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

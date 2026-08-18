@@ -4,6 +4,6 @@ namespace RealEstate_Dapper_UI.Models
     {
         public int TotalPages { get; set; }
         public int CurrentPage { get; set; }
-        public string UrlTemplate { get; set; }
+        public string UrlTemplate { get; set; } = string.Empty;
     }
 }

@@ -1,3 +1,12 @@
+@{
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var isAdmin = isAuthenticated && User.IsInRole("Admin");
+    var isAgent = isAuthenticated && User.IsInRole("Agent");
+    var isMember = isAuthenticated && User.IsInRole("Member");
+    var displayName = User.Identity?.Name ?? "Hesabım";
+    var initial = displayName.Length > 0 ? displayName.Substring(0, 1).ToUpperInvariant() : "U";
+}
+
 <header id="site-header" class="fixed-top">
     <div class="container">
         <nav class="navbar navbar-expand-lg stroke px-0">
@@ -25,53 +34,78 @@
                     <li class="nav-item @@listing__active">
                         <a class="nav-link" href="/Listing/Index">İlanlar</a>
                     </li>
-                    
-                   
-                    <li class="nav-item @@listing__active">
+                    <li class="nav-item @@about__active">
                         <a class="nav-link" href="/AboutUs/Index">Hakkımızda</a>
                     </li>
-                    <li class="nav-item @@listing__active">
+                    <li class="nav-item @@contact__active">
                         <a class="nav-link" href="/Contact/Index">İletişim</a>
                     </li>
-                    <li class="nav-item @@listing__active">
-                        <a class="nav-link" href="/Login/Index">Giriş Yap</a>
-                    </li>
+                    @if (!isAuthenticated)
+                    {
+                        <li class="nav-item @@login__active">
+                            <a class="nav-link" href="/Login/Index">Giriş Yap</a>
+                        </li>
+                    }
                 </ul>
-                <div class="top-quote mt-lg-0">
-                    <a href="/Property/CreatePropertyRequest" class="btn btn-style btn-primary">
-                        <span class="fa fa-home"></span> İlan Ver
-                        
-                    </a>
-                </div>
-                <!--/search-right-->
-                <div class="search mx-3">
-                    <input class="search_box" type="checkbox" id="search_box">
-                    <label class="fa fa-search" for="search_box"></label>
-                    <div class="search_form">
-                        <form action="error.html" method="GET">
-                            <input type="text" placeholder="Search"><input type="submit" value="search">
-                        </form>
-                    </div>
-                </div>
-                <!--//search-right-->
-            </div>
+                <div class="header-actions d-flex align-items-center">
+                    @if (!isAgent)
+                    {
+                        <div class="top-quote mt-lg-0">
+                            <a href="@(isAdmin ? "/Product/CreateProduct" : "/Property/CreatePropertyRequest")" class="btn btn-style btn-primary header-listing-cta">
+                                <span class="fa fa-home"></span> @(isAdmin ? "Yeni İlan" : "İlan Ver")
+                            </a>
+                        </div>
+                    }
 
-            <!-- toggle switch for light and dark theme -->
-            <div class="mobile-position">
-                <nav class="navigation">
-                    <div class="theme-switch-wrapper">
-                        <label class="theme-switch" for="checkbox">
-                            <input type="checkbox" id="checkbox">
-                            <div class="mode-container">
-                                <i class="gg-sun"></i>
-                                <i class="gg-moon"></i>
+                    @if (isAuthenticated)
+                    {
+                        <div class="header-profile-menu" data-profile-menu>
+                            <button type="button" class="header-profile-toggle" aria-haspopup="true" aria-expanded="false" aria-label="Hesap menüsünü aç">
+                                <span>@initial</span>
+                            </button>
+                            <div class="header-profile-dropdown" role="menu">
+                                <div class="header-profile-summary">
+                                    <strong>@displayName</strong>
+                                    <small>@(isAdmin ? "Yönetici" : isAgent ? "Danışman" : "Üye")</small>
+                                </div>
+                                @if (isAdmin)
+                                {
+                                    <a href="/Statistics" role="menuitem"><i class="fa fa-tachometer"></i> Yönetim Paneli</a>
+                                    <a href="/AdminPropertyRequest/Index" role="menuitem"><i class="fa fa-list-alt"></i> İlan Talepleri</a>
+                                    <a href="/Product/CreateProduct" role="menuitem"><i class="fa fa-plus"></i> Yeni İlan</a>
+                                }
+                                else if (isAgent)
+                                {
+                                    <a href="/EstateAgent/MyAdverts/Index" role="menuitem"><i class="fa fa-building"></i> Danışman Paneli</a>
+                                    <a href="/EstateAgent/MyAdverts/Index" role="menuitem"><i class="fa fa-home"></i> İlanlarım</a>
+                                    <a href="/EstateAgent/AssignedRequests/Index" role="menuitem"><i class="fa fa-phone"></i> Atanan Taleplerim</a>
+                                }
+                                else
+                                {
+                                    <a href="/Profile/Index#v-pills-personal" role="menuitem"><i class="fa fa-user"></i> Profilim</a>
+                                    <a href="/Profile/Index#v-pills-favorites" role="menuitem"><i class="fa fa-heart"></i> Favorilerim</a>
+                                    <a href="/Profile/Index#v-pills-requests" role="menuitem"><i class="fa fa-list-alt"></i> İlan Taleplerim</a>
+                                    <a href="/Profile/Index#v-pills-preferences" role="menuitem"><i class="fa fa-cog"></i> Hesap Ayarları</a>
+                                }
+                                <div class="header-profile-divider"></div>
+                                <a href="/Login/LogOut" class="header-profile-logout" role="menuitem"><i class="fa fa-sign-out"></i> Çıkış Yap</a>
                             </div>
+                        </div>
+                    }
+
+                    <div class="theme-switch-wrapper">
+                        <label class="theme-switch header-theme-toggle" for="checkbox">
+                            <input type="checkbox" id="checkbox" aria-label="Temayı Değiştir">
+                            <span class="mode-container" aria-hidden="true">
+                                <i class="gg-sun"></i>
+                                <svg class="theme-mode-icon theme-mode-icon--moon" viewBox="0 0 16 16" focusable="false" aria-hidden="true">
+                                    <path d="M6 .278a.768.768 0 0 1 .08.858 7.208 7.208 0 0 0-.878 3.46c-.004 4.021 3.278 7.277 7.318 7.277.472 0 .932-.045 1.379-.13a.787.787 0 0 1 .81.316.733.733 0 0 1-.031.893A8.349 8.349 0 0 1 8.344 16C3.734 16 0 12.286 0 7.71 0 4.266 2.114 1.312 5.124.06A.752.752 0 0 1 6 .278" />
+                                </svg>
+                            </span>
                         </label>
                     </div>
-                </nav>
+                </div>
             </div>
-            <!-- //toggle switch for light and dark theme -->
         </nav>
     </div>
 </header>
-

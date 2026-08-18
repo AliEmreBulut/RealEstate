@@ -1,0 +1,77 @@
+@{
+    var errorMessage = ViewBag.ErrorMessage ?? TempData["ErrorMessage"]?.ToString();
+    var successMessage = ViewBag.SuccessMessage ?? TempData["SuccessMessage"]?.ToString();
+    var successTitle = ViewBag.SuccessTitle ?? TempData["SuccessTitle"]?.ToString() ?? "Başarılı!";
+    var redirectUrl = ViewBag.RedirectUrl?.ToString() ?? TempData["RedirectUrl"]?.ToString() ?? "";
+}
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <script>
+        (function () {
+            function showErrorToast() {
+                if (typeof Swal === 'undefined') return;
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'error',
+                    title: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(errorMessage)),
+                    showConfirmButton: false,
+                    timer: 5000,
+                    timerProgressBar: true,
+                    showCloseButton: true,
+                    customClass: { popup: 'auth-toast auth-toast--error' },
+                    didOpen: function (toast) {
+                        toast.addEventListener('mouseenter', Swal.stopTimer);
+                        toast.addEventListener('mouseleave', Swal.resumeTimer);
+                    }
+                });
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', showErrorToast);
+            } else {
+                showErrorToast();
+            }
+        })();
+    </script>
+}
+
+@if (!string.IsNullOrEmpty(successMessage))
+{
+    <script>
+        (function () {
+            function showSuccessToast() {
+                if (typeof Swal === 'undefined') return;
+                var redirectUrl = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(redirectUrl));
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'success',
+                    title: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(successTitle)),
+                    text: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(successMessage)),
+                    showConfirmButton: false,
+                    timer: redirectUrl ? 2000 : 3500,
+                    timerProgressBar: true,
+                    customClass: { popup: 'auth-toast auth-toast--success' },
+                    didOpen: function (toast) {
+                        toast.addEventListener('mouseenter', Swal.stopTimer);
+                        toast.addEventListener('mouseleave', Swal.resumeTimer);
+                    }
+                }).then(function () {
+                    if (redirectUrl) window.location.href = redirectUrl;
+                });
+
+                if (redirectUrl) {
+                    setTimeout(function () { window.location.href = redirectUrl; }, 2000);
+                }
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', showSuccessToast);
+            } else {
+                showSuccessToast();
+            }
+        })();
+    </script>
+}

@@ -1,0 +1,190 @@
+/* Real Estate admin uygulamasına ait stiller.
+   Dashmin vendor dosyalarından sonra, yalnız admin/agent layoutlarında yüklenir. */
+
+[data-ui="admin"],
+[data-ui="agent"] {
+    --admin-action-muted: #6c757d;
+    --admin-action-border: #dee2e6;
+}
+
+.badge-soft-primary {
+    background-color: #e7f1ff !important;
+    color: #0d6efd !important;
+    font-weight: 500;
+    font-size: 0.78rem;
+    padding: 0.35em 0.65em;
+}
+
+.badge-soft-success {
+    background-color: #e6f4ea !important;
+    color: #1e7e34 !important;
+    font-weight: 500;
+    font-size: 0.78rem;
+    padding: 0.35em 0.65em;
+}
+
+.badge-soft-secondary {
+    background-color: #f8f9fa !important;
+    color: #6c757d !important;
+    border: 1px solid #dee2e6 !important;
+    font-weight: 500;
+    font-size: 0.78rem;
+    padding: 0.35em 0.65em;
+}
+
+.badge-soft-danger {
+    background-color: #fce8e6 !important;
+    color: #c5221f !important;
+    font-weight: 500;
+    font-size: 0.78rem;
+    padding: 0.35em 0.65em;
+}
+
+.btn-action-icon {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    color: var(--admin-action-muted);
+    background-color: transparent;
+    border: 1px solid transparent;
+    transition: all 0.2s ease-in-out;
+}
+
+.btn-action-icon:hover {
+    background-color: #f8f9fa;
+    color: #212529;
+    border-color: var(--admin-action-border);
+}
+
+.btn-action-icon.text-danger:hover {
+    background-color: #fff5f5;
+    color: #dc3545 !important;
+    border-color: #f5c2c7;
+}
+
+.text-muted-gray { color: #8c98a4 !important; }
+.table-col-num { width: 50px; }
+.table-col-actions { width: 100px; }
+.table-col-actions-lg { width: 130px; }
+.text-truncate-280 { max-width: 280px; }
+.text-truncate-400 { max-width: 400px; }
+.avatar-thumb-sm { width: 28px; height: 28px; object-fit: cover; }
+.avatar-thumb-md { width: 42px; height: 42px; object-fit: cover; }
+.avatar-thumb-lg { width: 48px; height: 48px; object-fit: cover; }
+.avatar-modal-sm { width: 24px; height: 24px; object-fit: cover; }
+.product-modal-img { max-height: 230px; object-fit: cover; }
+.badge-fixed-width { min-width: 75px; display: inline-block; text-align: center; }
+
+/* Statistics dashboard */
+:is([data-ui="admin"], [data-ui="agent"]) .statistics-page .stat-card {
+    --stat-color: #2563eb;
+    --stat-soft-color: rgba(37, 99, 235, 0.12);
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 116px;
+    padding: 1.25rem;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+:is([data-ui="admin"], [data-ui="agent"]) .statistics-page .stat-card::before {
+    position: absolute;
+    top: 1rem;
+    bottom: 1rem;
+    left: 0;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--stat-color);
+    content: "";
+}
+
+:is([data-ui="admin"], [data-ui="agent"]) .statistics-page .stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+:is([data-ui="admin"], [data-ui="agent"]) .statistics-page .stat-icon-wrapper {
+    display: inline-flex;
+    flex: 0 0 48px;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    color: var(--stat-color);
+    background: var(--stat-soft-color);
+    font-size: 1.25rem;
+}
+
+:is([data-ui="admin"], [data-ui="agent"]) .statistics-page .stat-card__content {
+    min-width: 0;
+}
+
+:is([data-ui="admin"], [data-ui="agent"]) .statistics-page .stat-card__label {
+    color: #6c757d;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+:is([data-ui="admin"], [data-ui="agent"]) .statistics-page .stat-card__value {
+    color: #191c24;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+:is([data-ui="admin"], [data-ui="agent"]) .statistics-page .stat-card--success {
+    --stat-color: #10b981;
+    --stat-soft-color: rgba(16, 185, 129, 0.13);
+}
+
+:is([data-ui="admin"], [data-ui="agent"]) .statistics-page .stat-card--primary {
+    --stat-color: #2563eb;
+    --stat-soft-color: rgba(37, 99, 235, 0.12);
+}
+
+:is([data-ui="admin"], [data-ui="agent"]) .statistics-page .stat-card--purple {
+    --stat-color: #8b5cf6;
+    --stat-soft-color: rgba(139, 92, 246, 0.13);
+}
+
+:is([data-ui="admin"], [data-ui="agent"]) .statistics-page .stat-card--warning {
+    --stat-color: #f59e0b;
+    --stat-soft-color: rgba(245, 158, 11, 0.14);
+}
+
+:is([data-ui="admin"], [data-ui="agent"]) .statistics-page .stat-card--danger {
+    --stat-color: #ef4444;
+    --stat-soft-color: rgba(239, 68, 68, 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :is([data-ui="admin"], [data-ui="agent"]) .statistics-page .stat-card {
+        transition: none;
+    }
+}
+
+[data-ui="agent"] .agent-navbar-avatar {
+    display: inline-flex; width: 38px; height: 38px; align-items: center; justify-content: center;
+    border-radius: 50%; background: #009cff; color: #fff; font-weight: 700;
+}
+[data-ui="agent"] .agent-sidebar-avatar { display:inline-flex; width:42px; height:42px; align-items:center; justify-content:center; border-radius:50%; background:#009cff; color:#fff; font-weight:700; box-shadow:0 4px 12px rgba(0,156,255,.25); }
+[data-ui="admin"] .admin-navbar-avatar { display:inline-flex; width:38px; height:38px; align-items:center; justify-content:center; border-radius:50%; background:#009cff; color:#fff; font-weight:700; }
+[data-ui="admin"] .admin-sidebar-avatar { display:inline-flex; width:42px; height:42px; align-items:center; justify-content:center; border-radius:50%; background:#009cff; color:#fff; font-weight:700; box-shadow:0 4px 12px rgba(0,156,255,.25); }
+[data-ui="agent"] .agent-list-row { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.9rem 0; border-bottom:1px solid #eef1f5; }
+[data-ui="agent"] .agent-list-row:last-child { border-bottom:0; }
+[data-ui="agent"] .agent-list-row strong, [data-ui="agent"] .agent-list-row small { display:block; }
+[data-ui="agent"] .agent-list-row small { margin-top:.2rem; color:#747d88; }
+[data-ui="agent"] .agent-empty-state { padding:2.5rem 1rem; text-align:center; color:#8c98a4; }
+[data-ui="agent"] .agent-empty-state i { margin-bottom:.75rem; font-size:2rem; }

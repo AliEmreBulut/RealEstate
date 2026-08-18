@@ -1,0 +1,23 @@
+<nav class="navbar navbar-expand bg-light navbar-light sticky-top px-4 py-0">
+    <a href="/EstateAgent/Dashboard/Index" class="navbar-brand d-flex d-lg-none me-4">
+        <h2 class="text-primary mb-0"><i class="fa fa-home"></i></h2>
+    </a>
+    <a href="javascript:void(0);" class="sidebar-toggler flex-shrink-0" aria-label="Menüyü aç veya kapat"><i class="fa fa-bars"></i></a>
+    <div class="d-none d-md-flex ms-4 align-items-center">
+        <strong>Danışman Paneli</strong>
+        <span class="text-muted small ms-2">Portföy ve müşteri talepleri</span>
+    </div>
+    <div class="navbar-nav align-items-center ms-auto">
+        <a href="/EstateAgent/AssignedRequests/Index" class="nav-link" title="Atanan talepler"><i class="fa fa-phone me-lg-2"></i><span class="d-none d-lg-inline-flex">Taleplerim</span></a>
+        <div class="nav-item dropdown">
+            <a href="javascript:void(0);" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                <span class="agent-navbar-avatar me-lg-2">@((User.Identity?.Name ?? "D").Substring(0, 1).ToUpperInvariant())</span>
+                <span class="d-none d-lg-inline-flex">@(User.Identity?.Name ?? "Danışman")</span>
+            </a>
+            <div class="dropdown-menu dropdown-menu-end bg-light border-0 rounded-bottom m-0">
+                <a href="/Default/Index" class="dropdown-item"><i class="fa fa-globe me-2"></i>Siteye Git</a>
+                <a href="/Login/LogOut" class="dropdown-item text-danger"><i class="fa fa-sign-out-alt me-2"></i>Çıkış Yap</a>
+            </div>
+        </div>
+    </div>
+</nav>

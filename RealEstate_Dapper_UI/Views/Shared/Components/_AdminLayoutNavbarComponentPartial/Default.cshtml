@@ -1,89 +1,24 @@
-﻿<nav class="navbar navbar-expand bg-light navbar-light sticky-top px-4 py-0">
-    <a href="/Statistics/Index" class="navbar-brand d-flex d-lg-none me-4">
-        <h2 class="text-primary mb-0"><i class="fa fa-hashtag"></i></h2>
-    </a>
-    <a href="javascript:void(0);" class="sidebar-toggler flex-shrink-0">
-        <i class="fa fa-bars"></i>
-    </a>
-    <form class="d-none d-md-flex ms-4">
-        <input class="form-control border-0" type="search" placeholder="Ara">
-    </form>
+@{
+    var displayName = string.IsNullOrWhiteSpace(User.Identity?.Name) ? "Yönetici" : User.Identity!.Name!;
+}
+<nav class="navbar navbar-expand bg-light navbar-light sticky-top px-4 py-0">
+    <a href="/Statistics/Index" class="navbar-brand d-flex d-lg-none me-4"><h2 class="text-primary mb-0"><i class="fa fa-home"></i></h2></a>
+    <a href="javascript:void(0);" class="sidebar-toggler flex-shrink-0" aria-label="Menüyü aç veya kapat"><i class="fa fa-bars"></i></a>
+    <div class="d-none d-md-flex ms-4 align-items-center"><strong>Yönetim Paneli</strong><span class="text-muted small ms-2">İlan, personel ve içerik yönetimi</span></div>
     <div class="navbar-nav align-items-center ms-auto">
+        <a href="/AdminPropertyRequest/Index" class="nav-link" title="İlan talepleri"><i class="fa fa-paper-plane me-lg-2"></i><span class="d-none d-lg-inline-flex">İlan Talepleri</span></a>
+        <a href="/Product/CreateProduct" class="nav-link" title="Yeni ilan"><i class="fa fa-plus-circle me-lg-2"></i><span class="d-none d-lg-inline-flex">Yeni İlan</span></a>
         <div class="nav-item dropdown">
             <a href="javascript:void(0);" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
-                <i class="fa fa-envelope me-lg-2"></i>
-                <span class="d-none d-lg-inline-flex">Mesajlar</span>
+                <span class="admin-navbar-avatar me-lg-2">@displayName.Substring(0, 1).ToUpperInvariant()</span>
+                <span class="d-none d-lg-inline-flex">@displayName</span>
             </a>
-            <div class="dropdown-menu dropdown-menu-end bg-light border-0 rounded-0 rounded-bottom m-0">
-                <a href="javascript:void(0);" class="dropdown-item">
-                    <div class="d-flex align-items-center">
-                        <img class="rounded-circle" src="~/dashmin-1.0.0/img/user.jpg" alt="" style="width: 40px; height: 40px;">
-                        <div class="ms-2">
-                            <h6 class="fw-normal mb-0">Jhon mesaj gönderdi..</h6>
-                            <small>15 minutes ago</small>
-                        </div>
-                    </div>
-                </a>
-                <hr class="dropdown-divider">
-                <a href="javascript:void(0);" class="dropdown-item">
-                    <div class="d-flex align-items-center">
-                        <img class="rounded-circle" src="~/dashmin-1.0.0/img/user.jpg" alt="" style="width: 40px; height: 40px;">
-                        <div class="ms-2">
-                            <h6 class="fw-normal mb-0">Jhon send you a message</h6>
-                            <small>15 minutes ago</small>
-                        </div>
-                    </div>
-                </a>
-                <hr class="dropdown-divider">
-                <a href="javascript:void(0);" class="dropdown-item">
-                    <div class="d-flex align-items-center">
-                        <img class="rounded-circle" src="~/dashmin-1.0.0/img/user.jpg" alt="" style="width: 40px; height: 40px;">
-                        <div class="ms-2">
-                            <h6 class="fw-normal mb-0">Jhon send you a message</h6>
-                            <small>15 minutes ago</small>
-                        </div>
-                    </div>
-                </a>
-                <hr class="dropdown-divider">
-                <a href="javascript:void(0);" class="dropdown-item text-center">Tüm Mesajlar</a>
-            </div>
-        </div>
-        <div class="nav-item dropdown">
-            <a href="javascript:void(0);" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
-                <i class="fa fa-bell me-lg-2"></i>
-                <span class="d-none d-lg-inline-flex">Bildirimler</span>
-            </a>
-            <div class="dropdown-menu dropdown-menu-end bg-light border-0 rounded-0 rounded-bottom m-0">
-                <a href="javascript:void(0);" class="dropdown-item">
-                    <h6 class="fw-normal mb-0">Profil Güncellendi</h6>
-                    <small>15 minutes ago</small>
-                </a>
-                <hr class="dropdown-divider">
-                <a href="javascript:void(0);" class="dropdown-item">
-                    <h6 class="fw-normal mb-0">Yeni Kullanıcı Eklendi</h6>
-                    <small>15 minutes ago</small>
-                </a>
-                <hr class="dropdown-divider">
-                <a href="javascript:void(0);" class="dropdown-item">
-                    <h6 class="fw-normal mb-0">Åifre Değişti</h6>
-                    <small>15 minutes ago</small>
-                </a>
-                <hr class="dropdown-divider">
-                <a href="javascript:void(0);" class="dropdown-item text-center">Tüm Bildirimler</a>
-            </div>
-        </div>
-        <div class="nav-item dropdown">
-            <a href="javascript:void(0);" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
-                <img class="rounded-circle me-lg-2" src="~/dashmin-1.0.0/img/user.jpg" alt="" style="width: 40px; height: 40px;">
-                <span class="d-none d-lg-inline-flex">Yonetici</span>
-            </a>
-            <div class="dropdown-menu dropdown-menu-end bg-light border-0 rounded-0 rounded-bottom m-0">
-                <a href="javascript:void(0);" class="dropdown-item">Profilim</a>
-                <a href="javascript:void(0);" class="dropdown-item">Ayarlar</a>
-                <a href="javascript:void(0);" class="dropdown-item">Çıkış Yap</a>
+            <div class="dropdown-menu dropdown-menu-end bg-light border-0 rounded-bottom m-0">
+                <a href="/Statistics/Index" class="dropdown-item"><i class="fa fa-tachometer-alt me-2"></i>Dashboard</a>
+                <a href="/Default/Index" class="dropdown-item"><i class="fa fa-globe me-2"></i>Siteye Git</a>
+                <div class="dropdown-divider"></div>
+                <a href="/Login/LogOut" class="dropdown-item text-danger"><i class="fas fa-sign-out-alt me-2"></i>Çıkış Yap</a>
             </div>
         </div>
     </div>
 </nav>
-
-

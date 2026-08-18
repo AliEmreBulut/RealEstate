@@ -1,32 +1,22 @@
+@{
+    var path = Context.Request.Path.Value ?? "";
+    string Active(string segment) => path.Contains(segment, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+}
 <div class="sidebar pe-4 pb-3">
     <nav class="navbar bg-light navbar-light">
-        <a href="/Default/Index" class="navbar-brand mx-4 mb-3">
-            <h3 class="text-primary"><i class="fa fa-hashtag me-2"></i>Real Estate</h3>
-        </a>
+        <a href="/EstateAgent/Dashboard/Index" class="navbar-brand mx-4 mb-3"><h3 class="text-primary"><i class="fa fa-home me-2"></i>Real Estate</h3></a>
         <div class="d-flex align-items-center ms-4 mb-4">
-            <div class="position-relative">
-                <img class="rounded-circle" src="~/dashmin-1.0.0/img/user.jpg" alt="" style="width: 40px; height: 40px;">
-                <div class="bg-success rounded-circle border border-2 border-white position-absolute end-0 bottom-0 p-1"></div>
-            </div>
-            <div class="ms-3">
-                <h6 class="mb-0">Kullanýcý Paneli</h6>
-                <span>Admin</span>
-            </div>
+            <span class="agent-sidebar-avatar">@((User.Identity?.Name ?? "D").Substring(0, 1).ToUpperInvariant())</span>
+            <div class="ms-3"><h6 class="mb-0">@(User.Identity?.Name ?? "DanÄ±ÅŸman")</h6><small class="text-muted">Gayrimenkul DanÄ±ÅŸmanÄ±</small></div>
         </div>
         <div class="navbar-nav w-100">
-            <a href="javascript:void(0);" class="nav-item nav-link"><i class="fa fa-tachometer-alt me-2"></i>Dashboard</a>
-            <a href="javascript:void(0);" class="nav-item nav-link"><i class="fa fa-globe me-2"></i>Siteye Git</a>
-            <a href="javascript:void(0);" class="nav-item nav-link"><i class="fa fa-th me-2"></i>Ýlanlarým</a>
-            <a href="javascript:void(0);" class="nav-item nav-link"><i class="fa  fa-user me-2"></i>Geçmiþ Ýlanlar</a>
-            <a href="javascript:void(0);" class="nav-item nav-link"><i class="fa fa-birthday-cake me-2"></i>Günün Fýrsatý</a>
-            <a href="javascript:void(0);" class="nav-item nav-link"><i class="fa fa-user me-2"></i>Profilim</a>
-            <a href="javascript:void(0);" class="nav-item nav-link"><i class="fa fa-sign-out me-2"></i>Gelen Mesajlar</a>
-            <a href="javascript:void(0);" class="nav-item nav-link"><i class="fa fa-th me-2"></i>Giden Mesajlar</a>
-            <a href="javascript:void(0);" class="nav-item nav-link"><i class="fa fa-th me-2"></i>Yeni Mesaj</a>
-            <a href="javascript:void(0);" class="nav-item nav-link"><i class="fa fa-cog me-2"></i>Ayarlar</a>
-            <a href="javascript:void(0);" class="nav-item nav-link"><i class="fa fa-th black-color me-2"></i>Çýkýþ Yap</a>
-
+            <a href="/EstateAgent/Dashboard/Index" class="nav-item nav-link @Active("/EstateAgent/Dashboard")"><i class="fa fa-tachometer-alt me-2"></i>Dashboard</a>
+            <a href="/EstateAgent/MyAdverts/Index" class="nav-item nav-link @Active("/EstateAgent/MyAdverts")"><i class="fa fa-building me-2"></i>Ä°lanlarÄ±m</a>
+            <a href="/EstateAgent/AssignedRequests/Index" class="nav-item nav-link @Active("/EstateAgent/AssignedRequests")"><i class="fa fa-phone me-2"></i>Atanan Taleplerim</a>
+            <a href="/Product/CreateProduct" class="nav-item nav-link @Active("/Product/CreateProduct")"><i class="fa fa-plus-circle me-2"></i>Yeni Ä°lan</a>
+            <hr class="mx-3 my-2" />
+            <a href="/Default/Index" class="nav-item nav-link"><i class="fa fa-globe me-2"></i>Siteye Git</a>
+            <a href="/Login/LogOut" class="nav-item nav-link text-danger"><i class="fa fa-sign-out-alt me-2"></i>Ã‡Ä±kÄ±ÅŸ Yap</a>
         </div>
     </nav>
 </div>
-

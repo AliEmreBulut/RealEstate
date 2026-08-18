@@ -1,36 +1,24 @@
-
 @{
     Layout = null;
 }
-
-<!--
-Author: W3layouts
-Author URL: http://w3layouts.com
--->
 <!doctype html>
-<html lang="en">
-@await Component.InvokeAsync("_HeaderViewComponentPartial")
-  <body>
+<html lang="tr">
+<head>
+    <partial name="_ClientHeadAssets" model="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body data-ui="client">
+    <div class="d-none" aria-hidden="true">
+        @Html.AntiForgeryToken()
+    </div>
 
-<!--header-->
-@await Component.InvokeAsync("_NavbarViewComponentPartial")
+    @await Component.InvokeAsync("_NavbarViewComponentPartial")
 
-<!--/header-->
+    @RenderBody()
 
-<!-- contacts -->
-@RenderBody()
-<!-- //contacts -->
- <!-- footers 20 -->
     @await Component.InvokeAsync("_DefaultFooterComponentPartial")
 
-
-<!-- jQuery and Bootstrap JS -->
-    @await Component.InvokeAsync("_DefaultScriptComponentPartial")
-
-<!-- //MENU-JS -->
-
-<!-- bootstrap -->
-
+    <partial name="_ClientScripts" />
+    @await RenderSectionAsync("Scripts", required: false)
 </body>
-
 </html>

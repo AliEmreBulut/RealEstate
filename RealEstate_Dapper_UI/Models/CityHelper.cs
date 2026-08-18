@@ -21,7 +21,7 @@ namespace RealEstate_Dapper_UI.Models
             };
         }
 
-        public static List<SelectListItem> GetCitySelectList(string selectedCity = null)
+        public static List<SelectListItem> GetCitySelectList(string? selectedCity = null)
         {
             var cities = GetCities();
             var list = new List<SelectListItem>();

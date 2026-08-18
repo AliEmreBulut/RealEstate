@@ -1,8 +1,11 @@
 @model RealEstate_Dapper_UI.Dtos.ProductDtos.ResultProductListWithCategoryDto
+@{
+    var canUseFavorites = User.Identity?.IsAuthenticated != true || User.IsInRole("Member");
+}
 
 <div class="d-flex flex-column h-100 property-card">
-    <a href="/Property/Index/@Model.ProductID" class="flex-shrink-0">
-        <div class="box16">
+    <div class="box16 flex-shrink-0">
+        <a href="/Property/Index/@Model.ProductID" class="d-block">
             
             <img class="img-fluid property-card__img" src="@(!string.IsNullOrEmpty(Model.CoverImage) ? Model.CoverImage : "/starter/assets/images/p1.jpg")" alt="">
             
@@ -31,18 +34,27 @@
                 }
             </div>
             
-            <!-- Favorites Button -->
-            <div class="property-card__fav-wrapper">
-                <button type="button" class="btn btn-light shadow-sm property-card__fav-btn">
-                    <i class="fa fa-heart-o text-danger property-card__fav-icon"></i>
-                </button>
-            </div>
-
             <div class="box-content">
                 <h3 class="title"> @Model.Price.ToString("N0") ₺ </h3>
             </div>
-        </div>
-    </a>
+        </a>
+
+        @if (canUseFavorites)
+        {
+            <!-- Favorites Button: yalnızca misafir ve Member rolleri -->
+            <div class="property-card__fav-wrapper">
+                <button type="button"
+                        class="btn btn-light shadow-sm property-card__fav-btn"
+                        data-favorite-product-id="@Model.ProductID"
+                        aria-label="@(Model.IsFavorite ? "Favorilerden çıkar" : "Favorilere ekle")"
+                        aria-pressed="@Model.IsFavorite.ToString().ToLowerInvariant()"
+                        title="@(Model.IsFavorite ? "Favorilerden çıkar" : "Favorilere ekle")"
+                        onclick="toggleFavorite(event, this, @Model.ProductID)">
+                    <i class="@(Model.IsFavorite ? "fas text-danger" : "far") fa-heart property-card__fav-icon" aria-hidden="true"></i>
+                </button>
+            </div>
+        }
+    </div>
 
     <div class="listing-details blog-details d-flex flex-column flex-grow-1 property-card__details">
         <div class="mb-2 d-flex property-card__badge-row">
