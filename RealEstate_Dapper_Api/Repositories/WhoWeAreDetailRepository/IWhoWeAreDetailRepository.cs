@@ -9,6 +9,6 @@ namespace RealEstate_Dapper_Api.Repositories.WhoWeAreRepository
         Task CreateWhoWeAreDetail(CreateWhoWeAreDetailDto createWhoWeAreDetailDto);
         Task DeleteWhoWeAreDetail(int id);
         Task UpdateWhoWeAreDetail(UpdateWhoWeAreDetailDto updateWhoWeAreDetailDto);
-        Task<GetByIdWhoWeAreDetailDto> GetWhoWeAreDetail(int id);
+        Task<GetByIdWhoWeAreDetailDto?> GetWhoWeAreDetail(int id);
     }
 }

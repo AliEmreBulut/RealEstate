@@ -4,6 +4,6 @@ namespace RealEstate_Dapper_Api.Dtos.ProductImageDtos
     {
         public int ProductImageID { get; set; }
         public int ProductID { get; set; }
-        public string ImageUrl { get; set; }
+        public string ImageUrl { get; set; } = string.Empty;
     }
 }

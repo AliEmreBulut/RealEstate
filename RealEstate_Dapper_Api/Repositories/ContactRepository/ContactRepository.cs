@@ -15,13 +15,12 @@ namespace RealEstate_Dapper_Api.Repositories.ContactRepository
 
         public async Task CreateContact(CreateContactDto createContactDto)
         {
-            string query = "Insert into Contact (Name,Email,Subject,Message,SendDate) values (@name,@email,@subject,@message,@sendDate)";
+            string query = "Insert into Contact (Name,Email,Subject,Message,SendDate) values (@name,@email,@subject,@message,SYSUTCDATETIME())";
             var parameters = new DynamicParameters();
             parameters.Add("@name", createContactDto.Name);
             parameters.Add("@email", createContactDto.Email);
             parameters.Add("@subject", createContactDto.Subject);
             parameters.Add("@message", createContactDto.Message);
-            parameters.Add("@sendDate", createContactDto.SendDate);
             using (var connection = _context.CreateConnection())
             {
                 await connection.ExecuteAsync(query, parameters);
@@ -49,7 +48,7 @@ namespace RealEstate_Dapper_Api.Repositories.ContactRepository
             }
         }
 
-        public async Task<GetByIdContactDto> GetContact(int id)
+        public async Task<GetByIdContactDto?> GetContact(int id)
         {
             string query = "Select ContactID, Name, Subject, Email, Message, SendDate From Contact Where ContactID=@contactID";
             var parameters = new DynamicParameters();

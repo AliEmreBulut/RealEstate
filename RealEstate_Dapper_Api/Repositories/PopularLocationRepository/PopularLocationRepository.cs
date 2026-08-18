@@ -59,7 +59,7 @@ namespace RealEstate_Dapper_Api.Repositories.PopularLocationRepository
             }
         }
 
-        public async Task<GetPopularLocationDto> GetPopularLocation(int id)
+        public async Task<GetPopularLocationDto?> GetPopularLocation(int id)
         {
             string query = "Select PopularLocationID as LocationID, CityName, ImageUrl From PopularLocation Where PopularLocationID=@locationID";
             var parameters = new DynamicParameters();

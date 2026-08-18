@@ -2,7 +2,7 @@ using Dapper;
 using RealEstate_Dapper_Api.Dtos.ProductImageDtos;
 using RealEstate_Dapper_Api.Models.DapperContext;
 
-namespace RealEstate_Dapper_Api.Repositories.ProductImageRepositories
+namespace RealEstate_Dapper_Api.Repositories.ProductImageRepository
 {
     public class ProductImageRepository : IProductImageRepository
     {
@@ -15,7 +15,12 @@ namespace RealEstate_Dapper_Api.Repositories.ProductImageRepositories
 
         public async Task<List<GetProductImageByProductIdDto>> GetProductImageByProductIdAsync(int id)
         {
-            string query = "Select ProductImageID, ImageUrl, ProductID From ProductImage Where ProductID=@productID";
+            string query = """
+                SELECT pi.ProductImageID, pi.ImageUrl, pi.ProductID
+                FROM ProductImage pi
+                INNER JOIN Product p ON p.ProductID = pi.ProductID
+                WHERE pi.ProductID=@productID AND p.IsApproved=1
+                """;
             var parameters = new DynamicParameters();
             parameters.Add("@productID", id);
             using (var connection = _context.CreateConnection())

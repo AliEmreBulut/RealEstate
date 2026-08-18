@@ -10,7 +10,7 @@ namespace RealEstate_Dapper_Api.Repositories.PopularLocationRepository
         Task CreatePopularLocation(CreatePopularLocationDto createPopularLocationDto);
         Task DeletePopularLocation(int id);
         Task UpdatePopularLocation(UpdatePopularLocationDto updatePopularLocationDto);
-        Task<GetPopularLocationDto> GetPopularLocation(int id);
+        Task<GetPopularLocationDto?> GetPopularLocation(int id);
 
     }
 }

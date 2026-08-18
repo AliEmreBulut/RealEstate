@@ -1,13 +1,15 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using RealEstate_Dapper_Api.Dtos.BottomGridDtos;
 using RealEstate_Dapper_Api.Dtos.CategoryDtos;
-using RealEstate_Dapper_Api.Repositories.BottomGridRepositories;
+using RealEstate_Dapper_Api.Repositories.BottomGridRepository;
 
 namespace RealEstate_Dapper_Api.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Roles = "Admin")]
     public class BottomGridsController : ControllerBase
     {
         private readonly IBottomGridRepository _bottomGridRepository;
@@ -18,6 +20,7 @@ namespace RealEstate_Dapper_Api.Controllers
         }
 
         [HttpGet]
+        [AllowAnonymous]
         public async Task<IActionResult> BottomGridList()
         {
             var values = await _bottomGridRepository.GetAllBottomGridAsync();   
@@ -49,6 +52,7 @@ namespace RealEstate_Dapper_Api.Controllers
             return Ok("Başarıyla güncellendi.");
         }
         [HttpGet("{id}")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetBottomGrid(int id)
         {
             var value = await _bottomGridRepository.GetBottomGrid(id);

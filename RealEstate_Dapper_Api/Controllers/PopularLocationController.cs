@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using RealEstate_Dapper_Api.Dtos.PopularLocationDtos;
@@ -7,6 +8,7 @@ namespace RealEstate_Dapper_Api.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Roles = "Admin")]
     public class PopularLocationController : ControllerBase
     {
         private readonly IPopularLocationRepository _popularLocationRepository;
@@ -17,6 +19,7 @@ namespace RealEstate_Dapper_Api.Controllers
         }
         
         [HttpGet]
+        [AllowAnonymous]
         public async Task<IActionResult> GetPopularLocationList()
         {
             var value = await _popularLocationRepository.GetAllPopularLocationAsync();
@@ -50,6 +53,7 @@ namespace RealEstate_Dapper_Api.Controllers
         }
         
         [HttpGet("{id}")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetPopularLocation(int id)
         {
             var value = await _popularLocationRepository.GetPopularLocation(id);

@@ -49,7 +49,7 @@ namespace RealEstate_Dapper_Api.Repositories.TestimonialRepository
                 }
             }
 
-            public async Task<GetByIdTestimonialDto> GetTestimonialById(int id)
+            public async Task<GetByIdTestimonialDto?> GetTestimonialById(int id)
             {
                 string query = "Select TestimonialID, NameSurname, Title, Comment, Status From Testimonial Where TestimonialID=@testimonialID";
                 var parameters = new DynamicParameters();

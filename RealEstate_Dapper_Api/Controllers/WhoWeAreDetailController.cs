@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using RealEstate_Dapper_Api.Dtos.WhoWeAreDtos;
@@ -7,6 +8,7 @@ namespace RealEstate_Dapper_Api.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Roles = "Admin")]
     public class WhoWeAreDetailController : ControllerBase
     {
         private readonly IWhoWeAreDetailRepository _whoWeAreDetailRepository;
@@ -17,6 +19,7 @@ namespace RealEstate_Dapper_Api.Controllers
         }
 
         [HttpGet]
+        [AllowAnonymous]
         public async Task<IActionResult> WhoWeAreDetailList()
         {
             var values = await _whoWeAreDetailRepository.GetAllWhoWeAreDetailAsync();
@@ -48,6 +51,7 @@ namespace RealEstate_Dapper_Api.Controllers
             return Ok("Başarıyla güncellendi.");
         }
         [HttpGet("{id}")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetWhoWeAreDetail(int id)
         {
             var value = await _whoWeAreDetailRepository.GetWhoWeAreDetail(id);

@@ -28,12 +28,18 @@ namespace RealEstate_Dapper_Api.Repositories.CategoryRepository
 
         public async Task DeleteCategory(int id)
         {
-            string query = "Update Category Set CategoryStatus=0 Where CategoryID=@categoryID";
-            var parameters = new DynamicParameters();
-            parameters.Add("@categoryID", id);   
             using (var connection = _context.CreateConnection())
             {
-                await connection.ExecuteAsync(query, parameters);
+                var parameters = new DynamicParameters();
+                parameters.Add("@categoryID", id);
+                try
+                {
+                    await connection.ExecuteAsync("DELETE FROM Category WHERE CategoryID=@categoryID", parameters);
+                }
+                catch
+                {
+                    await connection.ExecuteAsync("UPDATE Category SET CategoryStatus=0 WHERE CategoryID=@categoryID", parameters);
+                }
             }
         }
 
@@ -47,7 +53,7 @@ namespace RealEstate_Dapper_Api.Repositories.CategoryRepository
             }
         }
 
-        public async Task<GetByIdCategoryDto> GetCategory(int id)
+        public async Task<GetByIdCategoryDto?> GetCategory(int id)
         {
             string query = "Select CategoryID, CategoryName, CategoryStatus From Category Where CategoryID=@CategoryID";
             var parameters = new DynamicParameters();

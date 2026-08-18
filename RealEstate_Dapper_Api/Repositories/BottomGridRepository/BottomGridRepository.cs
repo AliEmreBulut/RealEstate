@@ -3,7 +3,7 @@ using RealEstate_Dapper_Api.Dtos.BottomGridDtos;
 using RealEstate_Dapper_Api.Dtos.CategoryDtos;
 using RealEstate_Dapper_Api.Models.DapperContext;
 
-namespace RealEstate_Dapper_Api.Repositories.BottomGridRepositories
+namespace RealEstate_Dapper_Api.Repositories.BottomGridRepository
 
 {
     public class BottomGridRepository : IBottomGridRepository
@@ -49,7 +49,7 @@ namespace RealEstate_Dapper_Api.Repositories.BottomGridRepositories
             }
         }
 
-        public async Task<GetBottomGridDto> GetBottomGrid(int id)
+        public async Task<GetBottomGridDto?> GetBottomGrid(int id)
         {
             string query = "Select BottomGridID, Icon, Title, Description From BottomGrid Where BottomGridID=@bottomGridID";
             var parameters = new DynamicParameters();

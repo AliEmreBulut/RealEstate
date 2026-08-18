@@ -8,6 +8,6 @@ namespace RealEstate_Dapper_Api.Repositories.ServiceRepository
         Task CreateService(CreateServiceDto createServiceDto);
         Task DeleteService(int id);
         Task UpdateService(UpdateServiceDto updateServiceDto);
-        Task<GetByIdServiceDto> GetService(int id);
+        Task<GetByIdServiceDto?> GetService(int id);
     }
 }

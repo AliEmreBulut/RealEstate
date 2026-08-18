@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using RealEstate_Dapper_Api.Dtos.TestimonialDtos;
@@ -7,6 +8,7 @@ namespace RealEstate_Dapper_Api.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Roles = "Admin")]
     public class TestimonialController : ControllerBase
     {
         private readonly ITestimonialRepository _testimonialRepository;
@@ -16,6 +18,7 @@ namespace RealEstate_Dapper_Api.Controllers
             _testimonialRepository = testimonialRepository;
         }
         [HttpGet]
+        [AllowAnonymous]
         public async Task<IActionResult> TestimonialList()
         {
             var values = await _testimonialRepository.GetAllTestimonialAsync();
@@ -49,6 +52,7 @@ namespace RealEstate_Dapper_Api.Controllers
         }
 
         [HttpGet("{id}")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetTestimonialById(int id)
         {
             var value = await _testimonialRepository.GetTestimonialById(id);

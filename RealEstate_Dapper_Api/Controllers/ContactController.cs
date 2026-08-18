@@ -1,7 +1,9 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using RealEstate_Dapper_Api.Dtos.ContactDtos;
 using RealEstate_Dapper_Api.Repositories.ContactRepository;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace RealEstate_Dapper_Api.Controllers
 {
@@ -17,6 +19,7 @@ namespace RealEstate_Dapper_Api.Controllers
         }
 
         [HttpGet]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> GetAllContact()
         {
             var values = await _contactRepository.GetAllContactAsync();
@@ -24,6 +27,7 @@ namespace RealEstate_Dapper_Api.Controllers
         }
 
         [HttpGet("GetLast4Contact")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> GetLast4Contact()
         {
             var values = await _contactRepository.GetLast4Contact();
@@ -31,6 +35,7 @@ namespace RealEstate_Dapper_Api.Controllers
         }
 
         [HttpGet("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> GetContact(int id)
         {
             var value = await _contactRepository.GetContact(id);
@@ -39,6 +44,8 @@ namespace RealEstate_Dapper_Api.Controllers
         }
 
         [HttpPost]
+        [AllowAnonymous]
+        [EnableRateLimiting("Contact")]
         public async Task<IActionResult> CreateContact(CreateContactDto createContactDto)
         {
             if (!ModelState.IsValid) return BadRequest(ModelState);
@@ -48,6 +55,7 @@ namespace RealEstate_Dapper_Api.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteContact(int id)
         {
             if (id <= 0) return BadRequest("Geçersiz ID değeri.");

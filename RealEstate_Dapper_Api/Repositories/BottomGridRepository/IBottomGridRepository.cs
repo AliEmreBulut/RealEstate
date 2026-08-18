@@ -1,7 +1,7 @@
 ﻿using RealEstate_Dapper_Api.Dtos.BottomGridDtos;
 using RealEstate_Dapper_Api.Dtos.CategoryDtos;
 
-namespace RealEstate_Dapper_Api.Repositories.BottomGridRepositories
+namespace RealEstate_Dapper_Api.Repositories.BottomGridRepository
 {
     public interface IBottomGridRepository
     {
@@ -9,6 +9,6 @@ namespace RealEstate_Dapper_Api.Repositories.BottomGridRepositories
         Task CreateBottomGrid(CreateBottomGridDto createBottomGridDto);
         Task DeleteBottomGrid(int id);
         Task UpdateBottomGrid(UpdateBottomGridDto updateBottomGridDto);
-        Task<GetBottomGridDto> GetBottomGrid(int id);
+        Task<GetBottomGridDto?> GetBottomGrid(int id);
     }
 }

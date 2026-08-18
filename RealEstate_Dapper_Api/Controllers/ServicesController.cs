@@ -1,4 +1,5 @@
 
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RealEstate_Dapper_Api.Dtos.ServiceDtos;
 using RealEstate_Dapper_Api.Repositories.ServiceRepository;
@@ -7,6 +8,7 @@ namespace RealEstate_Dapper_Api.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Roles = "Admin")]
     public class ServicesController : ControllerBase
     {
         private readonly IServiceRepository _serviceRepository;
@@ -16,6 +18,7 @@ namespace RealEstate_Dapper_Api.Controllers
             _serviceRepository = serviceRepository;
         }
         [HttpGet]
+        [AllowAnonymous]
         public async Task<IActionResult> GetServiceList()
         {
             var value =await _serviceRepository.GetAllServiceList();
@@ -48,6 +51,7 @@ namespace RealEstate_Dapper_Api.Controllers
             return Ok("Başarıyla güncellendi.");
         }
         [HttpGet("{id}")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetService(int id)
         {
             var value = await _serviceRepository.GetService(id);

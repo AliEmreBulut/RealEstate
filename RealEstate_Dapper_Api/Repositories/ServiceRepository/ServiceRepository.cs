@@ -52,7 +52,7 @@ namespace RealEstate_Dapper_Api.Repositories.ServiceRepository
             }
         }
 
-        public async Task<GetByIdServiceDto> GetService(int id)
+        public async Task<GetByIdServiceDto?> GetService(int id)
         {
             string query = "Select ServiceID, ServiceName, ServiceStatus From Service Where ServiceID=@serviceID";
             var parameters = new DynamicParameters();

@@ -50,7 +50,7 @@ namespace RealEstate_Dapper_Api.Repositories.WhoWeAreRepository
             }
         }
 
-        public  async Task<GetByIdWhoWeAreDetailDto> GetWhoWeAreDetail(int id)
+        public async Task<GetByIdWhoWeAreDetailDto?> GetWhoWeAreDetail(int id)
         {
             string query = "Select WhoWeAreDetailID, Title, Subtitle, Description1, Description2 From WhoWeAreDetail Where WhoWeAreDetailID=@whoWeAreDetailID";
             var parameters = new DynamicParameters();

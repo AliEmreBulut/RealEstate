@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
-using RealEstate_Dapper_Api.Repositories.ProductImageRepositories;
+using Microsoft.AspNetCore.Authorization;
+using RealEstate_Dapper_Api.Repositories.ProductImageRepository;
 
 namespace RealEstate_Dapper_Api.Controllers
 {
@@ -15,6 +16,7 @@ namespace RealEstate_Dapper_Api.Controllers
         }
 
         [HttpGet("{id}")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetProductImageByProductId(int id)
         {
             var values = await _productImageRepository.GetProductImageByProductIdAsync(id);

@@ -10,6 +10,6 @@ namespace RealEstate_Dapper_Api.Repositories.ContactRepository
 
         Task CreateContact(CreateContactDto createContactDto);
         Task DeleteContact(int id);
-        Task<GetByIdContactDto> GetContact(int id);
+        Task<GetByIdContactDto?> GetContact(int id);
     }
 }

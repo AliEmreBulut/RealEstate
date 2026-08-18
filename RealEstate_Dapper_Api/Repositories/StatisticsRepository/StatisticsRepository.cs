@@ -26,7 +26,7 @@ namespace RealEstate_Dapper_Api.Repositories.StatisticsRepository
 
         public async Task<int> ActiveEmployeeCount()
         {
-            string query = "Select Count(*) From Employee where Status=1";
+            string query = "Select Count(*) From AppUser Where RoleType = 3 AND IsActive = 1";
             using (var connection = _context.CreateConnection())
             {
                 var values = await connection.QueryFirstOrDefaultAsync<int>(query);
@@ -66,7 +66,7 @@ namespace RealEstate_Dapper_Api.Repositories.StatisticsRepository
 
         public async Task<int> AverageRoomCount()
         {
-            string query = "Select Avg(RoomCount) From ProductDetails ";
+            string query = "Select ISNULL(Avg(RoomCount), 0) From ProductDetails";
             using (var connection = _context.CreateConnection())
             {
                 var values = await connection.QueryFirstOrDefaultAsync<int>(query);
@@ -86,21 +86,21 @@ namespace RealEstate_Dapper_Api.Repositories.StatisticsRepository
 
         public async Task<string> CategoryNameByMaxProductCount()
         {
-            string query = "Select top(1) CategoryName,Count(*) From Product inner join Category on Product.CategoryID=Category.CategoryID Group By CategoryName order by Count(*) Desc ";
+            string query = "Select top(1) CategoryName From Product inner join Category on Product.CategoryID=Category.CategoryID Group By CategoryName order by Count(*) Desc ";
             using (var connection = _context.CreateConnection())
             {
                 var values = await connection.QueryFirstOrDefaultAsync<string>(query);
-                return values;
+                return values ?? "Yok";
             }
         }
 
         public async Task<string> CityNameByMaxProductCount()
         {
-            string query = "Select top(1) City,Count(*) as 'ilan_Sayisi' From Product Group By City order by ilan_Sayisi Desc ";
+            string query = "Select top(1) City From Product Group By City order by Count(*) Desc ";
             using (var connection = _context.CreateConnection())
             {
                 var values = await connection.QueryFirstOrDefaultAsync<string>(query);
-                return values;
+                return values ?? "Yok";
             }
         }
 
@@ -116,11 +116,11 @@ namespace RealEstate_Dapper_Api.Repositories.StatisticsRepository
 
         public async Task<string> EmployeeNameByMaxProductCount()
         {
-            string query = "Select Name,Count(*) 'product_count' From Product Inner Join Employee On Product.EmployeeID=Employee.EmployeeID Group By Name Order By product_count Desc ";
+            string query = "Select Top(1) COALESCE(NULLIF(AppUser.NameSurname, ''), AppUser.Username) From Product Inner Join AppUser On Product.AppUserId = AppUser.UserId Group By AppUser.NameSurname, AppUser.Username Order By Count(*) Desc";
             using (var connection = _context.CreateConnection())
             {
                 var values = await connection.QueryFirstOrDefaultAsync<string>(query);
-                return values;
+                return values ?? "Yok";
             }
         }
 
@@ -140,7 +140,7 @@ namespace RealEstate_Dapper_Api.Repositories.StatisticsRepository
             using (var connection = _context.CreateConnection())
             {
                 var values = await connection.QueryFirstOrDefaultAsync<string>(query);
-                return values;
+                return values ?? string.Empty;
             }
         }
 
@@ -150,7 +150,7 @@ namespace RealEstate_Dapper_Api.Repositories.StatisticsRepository
             using (var connection = _context.CreateConnection())
             {
                 var values = await connection.QueryFirstOrDefaultAsync<string>(query);
-                return values;
+                return values ?? string.Empty;
             }
         }
 

@@ -1,17 +1,18 @@
 using FluentValidation;
 using RealEstate_Dapper_Api.Dtos.EmployeeDtos;
 
-namespace RealEstate_Dapper_Api.Validators
+namespace RealEstate_Dapper_Api.Validators;
+
+public sealed class CreateEmployeeValidator : AbstractValidator<CreateEmployeeDto>
 {
-    public class CreateEmployeeValidator : AbstractValidator<CreateEmployeeDto>
+    public CreateEmployeeValidator()
     {
-        public CreateEmployeeValidator()
-        {
-            RuleFor(x => x.Name).NotEmpty().WithMessage("Name is required.").MinimumLength(2).WithMessage("Name must be at least 2 characters.");
-            RuleFor(x => x.Title).NotEmpty().WithMessage("Title is required.");
-            RuleFor(x => x.Mail).NotEmpty().WithMessage("Mail is required.").EmailAddress().WithMessage("Mail must be a valid email format.");
-            RuleFor(x => x.PhoneNumber).NotEmpty().WithMessage("Phone Number is required.").Matches(@"^\d{11}$").WithMessage("Phone Number must be exactly 11 digits.");
-            RuleFor(x => x.ImageUrl).NotEmpty().WithMessage("Image Url is required.");
-        }
+        RuleFor(x => x.Name).NotEmpty().Length(2, 100);
+        RuleFor(x => x.Title).NotEmpty().Length(2, 100);
+        RuleFor(x => x.Mail).NotEmpty().MaximumLength(100).EmailAddress();
+        RuleFor(x => x.PhoneNumber)
+            .NotEmpty().MaximumLength(20)
+            .Matches(@"^\+?[0-9\s()-]{10,20}$");
+        RuleFor(x => x.ImageUrl).MaximumLength(255);
     }
 }

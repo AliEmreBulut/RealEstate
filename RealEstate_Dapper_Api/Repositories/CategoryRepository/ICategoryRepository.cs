@@ -8,6 +8,6 @@ namespace RealEstate_Dapper_Api.Repositories.CategoryRepository
         Task CreateCategory(CreateCategoryDto categoryDto);
         Task DeleteCategory(int id);
         Task UpdateCategory(UpdateCategoryDto categoryDto);
-        Task<GetByIdCategoryDto> GetCategory(int id);
+        Task<GetByIdCategoryDto?> GetCategory(int id);
     }
 }
