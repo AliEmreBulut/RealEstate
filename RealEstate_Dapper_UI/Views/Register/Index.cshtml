@@ -1,94 +1,74 @@
 @model RealEstate_Dapper_UI.Dtos.RegisterDtos.CreateRegisterDto
 @{
     ViewData["Title"] = "Kayıt Ol";
-    Layout = "~/Views/Shared/_DefaultLayout.cshtml";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
 }
 
-@await Component.InvokeAsync("_DefaultPageHeaderComponentPartial", new { pageTitle = "Kayıt Ol", breadcrumbActive = "Hesap Oluştur" })
+<section class="auth-page auth-page--register">
+    <a href="/Default/Index" class="auth-page__logo">
+        <span class="fa fa-home"></span>
+        <span>Real Estate</span>
+    </a>
 
-<section class="login-section py-5">
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-lg-5 col-md-7 col-sm-10">
-                <div class="login-card">
-                    <div class="login-card-header">
-                        <div class="login-card-icon">
-                            <i class="fa fa-user-plus"></i>
-                        </div>
-                        <h3 class="login-card-title">Yeni Hesap Oluştur</h3>
-                        <p class="login-card-subtitle">Hayalinizdeki eve ulaşmak için hemen kaydolun</p>
-                    </div>
+    <div class="auth-page__wrapper">
+        <div class="auth-card">
+            <h1 class="auth-card__title">Üye Ol</h1>
 
-                    @if (ViewBag.ErrorMessage != null)
-                    {
-                        <div class="alert alert-danger mb-4" role="alert">
-                            <i class="fa fa-exclamation-triangle mr-2"></i> @ViewBag.ErrorMessage
-                        </div>
-                    }
+            @{
+                var registerError = ViewBag.ErrorMessage as string;
+            }
+            @if (!string.IsNullOrEmpty(registerError))
+            {
+                <div class="auth-alert auth-alert--error" role="alert">@registerError</div>
+            }
 
-                    <form method="post">
-                        <div class="login-form-group">
-                            <label for="Name">Ad Soyad</label>
-                            <div class="login-input-wrapper">
-                                <i class="fa fa-user"></i>
-                                <input type="text" class="form-control" id="Name" asp-for="Name" placeholder="Adınızı ve soyadınızı giriniz" required autocomplete="name">
-                            </div>
-                        </div>
-
-                        <div class="login-form-group">
-                            <label for="Email">E-Posta Adresi</label>
-                            <div class="login-input-wrapper">
-                                <i class="fa fa-envelope"></i>
-                                <input type="email" class="form-control" id="Email" asp-for="Email" placeholder="ornek@email.com" required autocomplete="email">
-                            </div>
-                        </div>
-
-                        <div class="login-form-group">
-                            <label for="PhoneNumber">Telefon Numarası</label>
-                            <div class="login-input-wrapper">
-                                <i class="fa fa-phone"></i>
-                                <input type="tel" class="form-control" id="PhoneNumber" asp-for="PhoneNumber" placeholder="05XX XXX XX XX" required autocomplete="tel">
-                            </div>
-                        </div>
-
-                        <div class="login-form-group">
-                            <label for="Password">Şifre</label>
-                            <div class="login-input-wrapper">
-                                <i class="fa fa-lock"></i>
-                                <input type="password" class="form-control" id="Password" asp-for="Password" placeholder="Şifrenizi giriniz" required autocomplete="new-password">
-                            </div>
-                        </div>
-
-                        <div class="login-form-group">
-                            <label for="ConfirmPassword">Şifre Tekrar</label>
-                            <div class="login-input-wrapper">
-                                <i class="fa fa-key"></i>
-                                <input type="password" class="form-control" id="ConfirmPassword" asp-for="ConfirmPassword" placeholder="Şifrenizi tekrar giriniz" required autocomplete="new-password">
-                            </div>
-                        </div>
-
-                        <div class="login-kvkk-wrapper">
-                            <input type="checkbox" id="IsKvkkAccepted" name="IsKvkkAccepted" value="true" class="login-checkbox" required>
-                            <label for="IsKvkkAccepted" class="login-kvkk-label">
-                                <a href="#" data-toggle="modal" data-target="#kvkkModal" class="login-kvkk-link">KVKK Aydınlatma Metnini</a> okudum ve kabul ediyorum.
-                            </label>
-                        </div>
-
-                        <button type="submit" class="btn btn-primary btn-style login-submit-btn">
-                            <i class="fa fa-user-plus"></i> Kayıt Ol
-                        </button>
-                    </form>
-
-                    <div class="login-card-footer">
-                        <p class="mb-0">Zaten hesabınız var mı? <a href="/Login/Index">Giriş Yapın</a></p>
-                    </div>
+            <form method="post" class="auth-form" novalidate>
+                <div class="auth-field">
+                    <input type="text" class="form-control auth-input" id="Name" asp-for="Name" placeholder="Ad Soyad" required autocomplete="name">
                 </div>
-            </div>
+
+                <div class="auth-field">
+                    <input type="email" class="form-control auth-input" id="Email" asp-for="Email" placeholder="E-posta adresi" required autocomplete="email">
+                </div>
+
+                <div class="auth-field">
+                    <input type="tel" class="form-control auth-input" id="PhoneNumber" asp-for="PhoneNumber" placeholder="Telefon numarası" required autocomplete="tel">
+                </div>
+
+                <div class="auth-field auth-field--password">
+                    <input type="password" class="form-control auth-input" id="Password" asp-for="Password" placeholder="Şifre" required autocomplete="new-password">
+                    <button type="button" class="auth-password-toggle" aria-label="Şifreyi göster" onclick="toggleAuthPassword(this)">
+                        <i class="fa fa-eye"></i>
+                    </button>
+                </div>
+                <p class="small text-muted">
+                    En az 12 karakter; büyük harf, küçük harf, rakam ve özel karakter kullanın.
+                </p>
+
+                <div class="auth-field auth-field--password">
+                    <input type="password" class="form-control auth-input" id="ConfirmPassword" asp-for="ConfirmPassword" placeholder="Şifre tekrar" required autocomplete="new-password">
+                    <button type="button" class="auth-password-toggle" aria-label="Şifreyi göster" onclick="toggleAuthPassword(this)">
+                        <i class="fa fa-eye"></i>
+                    </button>
+                </div>
+
+                <div class="auth-kvkk">
+                    <input type="checkbox" id="IsKvkkAccepted" name="IsKvkkAccepted" value="true" required>
+                    <label for="IsKvkkAccepted">
+                        <a href="#" data-toggle="modal" data-target="#kvkkModal">KVKK Aydınlatma Metnini</a> okudum ve kabul ediyorum.
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-style auth-submit-btn">Kayıt Ol</button>
+            </form>
+
+            <p class="auth-card__footer">
+                Zaten üye misiniz? <a href="/Login/Index">Giriş Yapın</a>
+            </p>
         </div>
     </div>
 </section>
 
-<!-- KVKK Modal -->
 <div class="modal fade" id="kvkkModal" tabindex="-1" role="dialog" aria-labelledby="kvkkModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
         <div class="modal-content listing-filter-modal__content">
@@ -109,3 +89,21 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        function toggleAuthPassword(btn) {
+            var input = btn.parentElement.querySelector('input');
+            var icon = btn.querySelector('i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+    </script>
+
+    @await Html.PartialAsync("_AuthToastScripts")
+}

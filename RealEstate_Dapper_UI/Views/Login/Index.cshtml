@@ -1,60 +1,67 @@
 @model RealEstate_Dapper_UI.Dtos.LoginDtos.CreateLoginDto
 @{
     ViewData["Title"] = "Giriş Yap";
-    Layout = "~/Views/Shared/_DefaultLayout.cshtml";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
 }
 
-@await Component.InvokeAsync("_DefaultPageHeaderComponentPartial", new { pageTitle = "Giriş Yap", breadcrumbActive = "Kullanıcı Girişi" })
+<section class="auth-page">
+    <a href="/Default/Index" class="auth-page__logo">
+        <span class="fa fa-home"></span>
+        <span>Real Estate</span>
+    </a>
 
-<section class="login-section py-5">
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-lg-5 col-md-7 col-sm-10">
-                <div class="login-card">
-                    <div class="login-card-header">
-                        <div class="login-card-icon">
-                            <i class="fa fa-user"></i>
-                        </div>
-                        <h3 class="login-card-title">Hoş Geldiniz</h3>
-                        <p class="login-card-subtitle">Hesabınıza erişmek için kullanıcı bilgilerinizi giriniz</p>
-                    </div>
+    <div class="auth-page__wrapper">
+        <div class="auth-card">
+            <h1 class="auth-card__title">Üye Girişi</h1>
 
-                    <form method="post">
-                        <div class="login-form-group">
-                            <label for="Username">Kullanıcı Adı</label>
-                            <div class="login-input-wrapper">
-                                <i class="fa fa-user"></i>
-                                <input type="text" class="form-control" id="Username" asp-for="Username" placeholder="Kullanıcı adınızı giriniz" required autocomplete="username">
-                            </div>
-                        </div>
+            @{
+                var loginError = ViewBag.ErrorMessage as string;
+            }
+            @if (!string.IsNullOrEmpty(loginError))
+            {
+                <div class="auth-alert auth-alert--error" role="alert">@loginError</div>
+            }
 
-                        <div class="login-form-group">
-                            <label for="Password">Şifre</label>
-                            <div class="login-input-wrapper">
-                                <i class="fa fa-lock"></i>
-                                <input type="password" class="form-control" id="Password" asp-for="Password" placeholder="Şifrenizi giriniz" required autocomplete="current-password">
-                            </div>
-                        </div>
-
-                        <div class="login-options">
-                            <label class="login-remember">
-                                <input type="checkbox" id="rememberMe">
-                                <span>Beni Hatırla</span>
-                            </label>
-                            <a href="#" class="login-forgot-link">Şifremi Unuttum?</a>
-                        </div>
-
-                        <button type="submit" class="btn btn-primary btn-style login-submit-btn">
-                            <i class="fa fa-sign-in"></i> Giriş Yap
-                        </button>
-                    </form>
-
-                    <div class="login-card-footer">
-                        <p class="mb-0">Hesabınız yok mu? <a href="/Register/Index">Hemen Kayıt Olun</a></p>
-                    </div>
+            <form method="post" class="auth-form" novalidate>
+                <div class="auth-field">
+                    <input type="text" class="form-control auth-input" id="Username" asp-for="Username" placeholder="Kullanıcı adı veya e-posta" required autocomplete="username">
                 </div>
-            </div>
+
+                <div class="auth-field auth-field--password">
+                    <input type="password" class="form-control auth-input" id="Password" asp-for="Password" placeholder="Şifre" required autocomplete="current-password">
+                    <button type="button" class="auth-password-toggle" aria-label="Şifreyi göster" onclick="toggleAuthPassword(this)">
+                        <i class="fa fa-eye"></i>
+                    </button>
+                </div>
+
+                <div class="auth-forgot">
+                    <a href="#">Şifremi Unuttum</a>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-style auth-submit-btn">Giriş Yap</button>
+            </form>
+
+            <p class="auth-card__footer">
+                Üye değil misiniz? <a href="/Register/Index">Hızlıca Üye Olun</a>
+            </p>
         </div>
     </div>
 </section>
 
+@section Scripts {
+    <script>
+        function toggleAuthPassword(btn) {
+            var input = btn.parentElement.querySelector('input');
+            var icon = btn.querySelector('i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+    </script>
+
+    @await Html.PartialAsync("_AuthToastScripts")
+}

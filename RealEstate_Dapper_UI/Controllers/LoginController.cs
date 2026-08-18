@@ -1,5 +1,5 @@
-﻿using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using RealEstate_Dapper_UI.Dtos.LoginDtos;
 using RealEstate_Dapper_UI.Models;
@@ -9,16 +9,17 @@ using System.Text;
 using System.Text.Json;
 using System.Net.Http;
 using System.Threading.Tasks;
+using RealEstate_Dapper_UI.Services;
 
 namespace RealEstate_Dapper_UI.Controllers
 {
     public class LoginController : Controller
     {
-        private readonly IHttpClientFactory _httpClientFactory;
+        private readonly IApiService _apiService;
 
-        public LoginController(IHttpClientFactory httpClientFactory)
+        public LoginController(IApiService apiService)
         {
-            _httpClientFactory = httpClientFactory;
+            _apiService = apiService;
         }
 
         [HttpGet]
@@ -30,40 +31,44 @@ namespace RealEstate_Dapper_UI.Controllers
         [HttpPost]
         public async Task<IActionResult> Index(CreateLoginDto createLoginDto)
         {
-            var client = _httpClientFactory.CreateClient();
-            var content = new StringContent(JsonSerializer.Serialize(createLoginDto), Encoding.UTF8, "application/json");
-            var response = await client.PostAsync("https://localhost:44310/api/Login", content);
+            var (tokenModel, errorMessage) = await _apiService.PostAsync<CreateLoginDto, JwtResponseModel>("Login", createLoginDto);
 
-            if (response.IsSuccessStatusCode)
+            if (tokenModel != null && tokenModel.Token != null)
             {
-                var jsonData = await response.Content.ReadAsStringAsync();
-                var tokenModel = JsonSerializer.Deserialize<JwtResponseModel>(jsonData, new JsonSerializerOptions
+                JwtSecurityTokenHandler handler = new JwtSecurityTokenHandler();
+                var token = handler.ReadJwtToken(tokenModel.Token);
+                var claims = token.Claims.ToList();
+
+                claims.Add(new Claim("realestatetoken", tokenModel.Token));
+                var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+                var authProps = new AuthenticationProperties
                 {
-                    PropertyNamingPolicy = JsonNamingPolicy.CamelCase
-                });
+                    ExpiresUtc = tokenModel.ExpireDate,
+                    IsPersistent = true
+                };
 
-                if (tokenModel != null)
+                await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(claimsIdentity), authProps);
+
+                var roleClaim = claims.FirstOrDefault(x => x.Type == ClaimTypes.Role);
+
+                return roleClaim?.Value switch
                 {
-                    JwtSecurityTokenHandler handler = new JwtSecurityTokenHandler();
-                    var token = handler.ReadJwtToken(tokenModel.Token);
-                    var claims = token.Claims.ToList();
-
-                    if (tokenModel.Token != null)
-                    {
-                        claims.Add(new Claim("realestatetoken", tokenModel.Token));
-                        var claimsIdentity = new ClaimsIdentity(claims, JwtBearerDefaults.AuthenticationScheme);
-                        var authProps = new AuthenticationProperties
-                        {
-                            ExpiresUtc = tokenModel.ExpireDate,
-                            IsPersistent = true
-                        };
-
-                        await HttpContext.SignInAsync(JwtBearerDefaults.AuthenticationScheme, new ClaimsPrincipal(claimsIdentity), authProps);
-                        return RedirectToAction("Index", "Employee");
-                    }
-                }
+                    "Admin" => RedirectToAction("Index", "Statistics"),
+                    "Agent" => RedirectToAction("Index", "Dashboard", new { area = "EstateAgent" }),
+                    _ => RedirectToAction("Index", "Default")
+                };
             }
-            return View();
+
+            ViewBag.ErrorMessage = !string.IsNullOrEmpty(errorMessage) ? errorMessage : "Geçersiz kullanıcı adı veya şifre.";
+            return View(createLoginDto);
+        }
+
+        public async Task<IActionResult> LogOut()
+        {
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            TempData["SuccessTitle"] = "Çıkış Başarılı!";
+            TempData["SuccessMessage"] = "Oturumunuz başarıyla kapatıldı.";
+            return RedirectToAction("Index", "Login");
         }
     }
 }

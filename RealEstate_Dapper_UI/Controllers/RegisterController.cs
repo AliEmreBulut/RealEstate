@@ -1,17 +1,16 @@
 using Microsoft.AspNetCore.Mvc;
 using RealEstate_Dapper_UI.Dtos.RegisterDtos;
-using System.Text;
-using System.Text.Json;
+using RealEstate_Dapper_UI.Services;
 
 namespace RealEstate_Dapper_UI.Controllers
 {
     public class RegisterController : Controller
     {
-        private readonly IHttpClientFactory _httpClientFactory;
+        private readonly IApiService _apiService;
 
-        public RegisterController(IHttpClientFactory httpClientFactory)
+        public RegisterController(IApiService apiService)
         {
-            _httpClientFactory = httpClientFactory;
+            _apiService = apiService;
         }
 
         [HttpGet]
@@ -40,17 +39,14 @@ namespace RealEstate_Dapper_UI.Controllers
                 return View(createRegisterDto);
             }
 
-            var client = _httpClientFactory.CreateClient();
-            var content = new StringContent(JsonSerializer.Serialize(createRegisterDto), Encoding.UTF8, "application/json");
-            var response = await client.PostAsync("https://localhost:44310/api/Register", content);
+            var isSuccess = await _apiService.PostAsync("Register", createRegisterDto);
 
-            if (response.IsSuccessStatusCode)
+            if (isSuccess)
             {
                 return RedirectToAction("Index", "Login");
             }
 
-            var responseBody = await response.Content.ReadAsStringAsync();
-            ViewBag.ErrorMessage = !string.IsNullOrEmpty(responseBody) ? responseBody : "Kayıt işlemi sırasında bir hata oluştu.";
+            ViewBag.ErrorMessage = "Kayıt işlemi sırasında bir hata oluştu. Kullanıcı adı veya e-posta kullanımda olabilir.";
             return View(createRegisterDto);
         }
     }

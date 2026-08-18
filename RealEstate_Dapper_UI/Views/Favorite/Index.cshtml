@@ -1,0 +1,39 @@
+@model List<RealEstate_Dapper_UI.Dtos.ProductDtos.ResultProductListWithCategoryDto>
+@{
+    ViewData["Title"] = "Favorilerim";
+    Layout = "~/Views/Shared/_DefaultLayout.cshtml";
+}
+
+@await Component.InvokeAsync("_DefaultPageHeaderComponentPartial", new { pageTitle = "Favorilerim", breadcrumbActive = "Kaydettiğim İlanlar" })
+
+<section class="locations-1 py-5 favorite-page">
+    <div class="locations py-lg-5 py-4">
+        <div class="container">
+            <div class="heading text-center mx-auto mb-5">
+                <h6 class="title-small">Kaydettiğiniz İlanlar</h6>
+                <h3 class="title-big">Favorilerim</h3>
+            </div>
+
+            @if (Model != null && Model.Count > 0)
+            {
+                <div class="row" id="favorite-page-list">
+                    @foreach (var item in Model)
+                    {
+                        <div class="col-lg-3 col-md-6 listing-img mb-4 favorite-page-item" data-favorite-card-id="@item.ProductID">
+                            @await Html.PartialAsync("~/Views/Shared/_SinglePropertyCardPartial.cshtml", item)
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="favorite-empty-state text-center mx-auto">
+                    <span class="fa fa-heart-o favorite-empty-state__icon" aria-hidden="true"></span>
+                    <h4>Henüz favori ilanınız yok</h4>
+                    <p class="text-muted">Beğendiğiniz ilanları kalp simgesine dokunarak burada biriktirebilirsiniz.</p>
+                    <a href="/Listing/Index" class="btn btn-style btn-primary mt-3">İlanları İncele</a>
+                </div>
+            }
+        </div>
+    </div>
+</section>

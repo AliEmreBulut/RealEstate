@@ -1,0 +1,50 @@
+@model RealEstate_Dapper_UI.Dtos.EmployeeDtos.AcceptEmployeeInvitationDto
+@{
+    ViewData["Title"] = "Danışman Hesabını Etkinleştir";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+}
+
+<section class="auth-page">
+    <a href="/Default/Index" class="auth-page__logo">
+        <span class="fa fa-home"></span>
+        <span>Real Estate</span>
+    </a>
+
+    <div class="auth-page__wrapper">
+        <div class="auth-card">
+            <h1 class="auth-card__title">Danışman hesabını etkinleştir</h1>
+            <p class="text-muted">Hesabınız için yalnızca sizin bildiğiniz güçlü bir şifre belirleyin.</p>
+
+            @if (ViewBag.ErrorMessage != null)
+            {
+                <div class="auth-alert auth-alert--error" role="alert">@ViewBag.ErrorMessage</div>
+            }
+
+            <form asp-action="Accept" method="post" class="auth-form">
+                <input asp-for="Token" type="hidden" />
+                <div asp-validation-summary="ModelOnly" class="auth-alert auth-alert--error"></div>
+
+                <div class="auth-field auth-field--password">
+                    <input asp-for="Password" type="password" class="form-control auth-input"
+                           placeholder="Güçlü şifre" autocomplete="new-password" />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+
+                <div class="auth-field auth-field--password">
+                    <input asp-for="ConfirmPassword" type="password" class="form-control auth-input"
+                           placeholder="Şifre tekrar" autocomplete="new-password" />
+                    <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                </div>
+
+                <p class="small text-muted">
+                    En az 12 karakter; büyük harf, küçük harf, rakam ve özel karakter kullanın.
+                </p>
+                <button type="submit" class="btn btn-primary btn-style auth-submit-btn">Hesabı Etkinleştir</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    @await Html.PartialAsync("_AuthToastScripts")
+}
