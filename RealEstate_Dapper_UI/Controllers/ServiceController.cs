@@ -1,9 +1,11 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RealEstate_Dapper_UI.Services;
 using RealEstate_Dapper_UI.Dtos.ServiceDtos;
 
 namespace RealEstate_Dapper_UI.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class ServiceController : Controller
     {
         private readonly IApiService _apiService;
@@ -98,3 +100,4 @@ namespace RealEstate_Dapper_UI.Controllers
         }
     }
 }
+

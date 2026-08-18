@@ -1,141 +1,176 @@
-﻿
 @{
-    ViewData["Title"] = "Index";
-    Layout = "~/Views/Admin/Index.cshtml";
+    ViewData["Title"] = "İstatistikler";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
 }
 
-<div class="container-fluid pt-4 px-4">
-    <div class="row g-4">
-        <div class="col-sm-6 col-xl-3">
-            <div class="bg-light rounded d-flex align-items-center h-100 p-4">
-                <i class="fa fa-briefcase fa-3x text-primary"></i>
-                <div class="ms-3">
-                    <p class="mb-2">Aktif Kategori</p>
-                    <h6 class="mb-0"> @ViewBag.activeCategoryCount</h6>
+<div class="container-fluid pt-4 px-4 statistics-page">
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3">
+        <div class="col">
+            <article class="stat-card stat-card--primary h-100">
+                <div class="stat-icon-wrapper rounded-3" aria-hidden="true">
+                    <i class="fa fa-briefcase"></i>
                 </div>
-            </div>
-        </div>
-        <div class="col-sm-6 col-xl-3">
-            <div class="bg-light rounded d-flex align-items-center h-100 p-4">
-                <i class="fa fa-user fa-3x text-primary"></i>
-                <div class="ms-3">
-                    <p class="mb-2">Aktif Personel</p>
-                    <h6 class="mb-0"> @ViewBag.activeEmployeeCount</h6>
+                <div class="stat-card__content">
+                    <p class="stat-card__label mb-1">Aktif Kategori</p>
+                    <h3 class="stat-card__value mb-0">@ViewBag.activeCategoryCount</h3>
                 </div>
-            </div>
-        </div>
-        <div class="col-sm-6 col-xl-3">
-            <div class="bg-light rounded d-flex align-items-center h-100 p-4">
-                <i class="fa fa-chart-pie fa-3x text-primary"></i>
-                <div class="ms-3">
-                    <p class="mb-2">Ortalama Kira Fiyatı</p>
-                    <h6 class="mb-0">@ViewBag.averageProductPriceByRent</h6>
-                </div>
-            </div>
+            </article>
         </div>
 
-        <div class="col-sm-6 col-xl-3">
-            <div class="bg-light rounded d-flex align-items-center h-100 p-4">
-                <i class="fa fa-chart-line fa-3x text-primary"></i>
-                <div class="ms-3">
-                    <p class="mb-2">Ortalama Satış Fiyatı</p>
-                    <h6 class="mb-0">@ViewBag.averageProductPriceBySale</h6>
+        <div class="col">
+            <article class="stat-card stat-card--purple h-100">
+                <div class="stat-icon-wrapper rounded-3" aria-hidden="true">
+                    <i class="fa fa-user"></i>
                 </div>
-            </div>
-        </div>
-        <div class="col-sm-6 col-xl-3">
-            <div class="bg-light rounded d-flex align-items-center h-100 p-4">
-                <i class="fa fa-home fa-3x text-primary"></i>
-                <div class="ms-3">
-                    <p class="mb-2">Ortalama Oda Sayısı</p>
-                    <h6 class="mb-0">@ViewBag.averageRoomCount</h6>
+                <div class="stat-card__content">
+                    <p class="stat-card__label mb-1">Aktif Personel</p>
+                    <h3 class="stat-card__value mb-0">@ViewBag.activeEmployeeCount</h3>
                 </div>
-            </div>
-        </div>
-        <div class="col-sm-6 col-xl-3">
-            <div class="bg-light rounded d-flex align-items-center h-100 p-4">
-                <i class="fa fa-chart-area fa-3x text-primary"></i>
-                <div class="ms-3">
-                    <p class="mb-2">En Popüler Kategori</p>
-                    <h6 class="mb-0">@ViewBag.categoryNameByMaxProductCount</h6>
-                </div>
-            </div>
-        </div>
-        <div class="col-sm-6 col-xl-3">
-            <div class="bg-light rounded d-flex align-items-center h-100 p-4">
-                <i class="fa fa-globe fa-3x text-primary"></i>
-                <div class="ms-3">
-                    <p class="mb-2">En Popüler Şehir</p>
-                    <h6 class="mb-0"> @ViewBag.cityNameByMaxProductCount</h6>
-                </div>
-            </div>
+            </article>
         </div>
 
-        <div class="col-sm-6 col-xl-3">
-            <div class="bg-light rounded d-flex align-items-center h-100 p-4">
-                <i class="fa fa-star fa-3x text-primary"></i>
-                <div class="ms-3">
-                    <p class="mb-2">Farklı Şehir Sayısı</p>
-                    <h6 class="mb-0">@ViewBag.defferentCityCount</h6>
+        <div class="col">
+            <article class="stat-card stat-card--success h-100">
+                <div class="stat-icon-wrapper rounded-3" aria-hidden="true">
+                    <i class="fa fa-key"></i>
                 </div>
-            </div>
-        </div>
-        <div class="col-sm-6 col-xl-3">
-            <div class="bg-light rounded d-flex align-items-center h-100 p-4">
-                <i class="fa fa-user fa-3x text-primary"></i>
-                <div class="ms-3">
-                    <p class="mb-2">En Başarılı Personel</p>
-                    <h6 class="mb-0">@ViewBag.employeeNameByMaxProductCount</h6>
+                <div class="stat-card__content">
+                    <p class="stat-card__label mb-1">Ortalama Kira Fiyatı</p>
+                    <h3 class="stat-card__value mb-0">@ViewBag.averageProductPriceByRent</h3>
                 </div>
-            </div>
-        </div>
-        <div class="col-sm-6 col-xl-3">
-            <div class="bg-light rounded d-flex align-items-center h-100 p-4">
-                <i class="fa fa-chart-area fa-3x text-primary"></i>
-                <div class="ms-3">
-                    <p class="mb-2">En Son İlan Fiyatı</p>
-                    <h6 class="mb-0">@ViewBag.lastProductPrice</h6>
-                </div>
-            </div>
-        </div>
-        <div class="col-sm-6 col-xl-3">
-            <div class="bg-light rounded d-flex align-items-center h-100 p-4">
-                <i class="fa fa-building fa-3x text-primary"></i>
-                <div class="ms-3">
-                    <p class="mb-2">En Yeni Bina Yılı</p>
-                    <h6 class="mb-0">@ViewBag.newestBuildingYear</h6>
-                </div>
-            </div>
+            </article>
         </div>
 
-        <div class="col-sm-6 col-xl-3">
-            <div class="bg-light rounded d-flex align-items-center h-100 p-4">
-                <i class="fa fa-chart-line fa-3x text-primary"></i>
-                <div class="ms-3">
-                    <p class="mb-2">En Eski Bina Yılı</p>
-                    <h6 class="mb-0">@ViewBag.oldestBuildingYear</h6>
+        <div class="col">
+            <article class="stat-card stat-card--success h-100">
+                <div class="stat-icon-wrapper rounded-3" aria-hidden="true">
+                    <i class="fa fa-chart-line"></i>
                 </div>
-            </div>
-        </div>
-        <div class="col-sm-6 col-xl-3">
-            <div class="bg-light rounded d-flex align-items-center h-100 p-4">
-                <i class="fa fa-chart-bar fa-3x text-primary"></i>
-                <div class="ms-3">
-                    <p class="mb-2">Pasif Kategoriler</p>
-                    <h6 class="mb-0">@ViewBag.passiveCategoryCount</h6>
+                <div class="stat-card__content">
+                    <p class="stat-card__label mb-1">Ortalama Satış Fiyatı</p>
+                    <h3 class="stat-card__value mb-0">@ViewBag.averageProductPriceBySale</h3>
                 </div>
-            </div>
+            </article>
         </div>
-        <div class="col-sm-6 col-xl-3">
-            <div class="bg-light rounded d-flex align-items-center h-100 p-4">
-                <i class="fa fa-chart-area fa-3x text-primary"></i>
-                <div class="ms-3">
-                    <p class="mb-2">Toplam İlan Sayısı</p>
-                    <h6 class="mb-0">@ViewBag.productCount</h6>
+
+        <div class="col">
+            <article class="stat-card stat-card--warning h-100">
+                <div class="stat-icon-wrapper rounded-3" aria-hidden="true">
+                    <i class="fa fa-home"></i>
                 </div>
-            </div>
+                <div class="stat-card__content">
+                    <p class="stat-card__label mb-1">Ortalama Oda Sayısı</p>
+                    <h3 class="stat-card__value mb-0">@ViewBag.averageRoomCount</h3>
+                </div>
+            </article>
         </div>
-        
+
+        <div class="col">
+            <article class="stat-card stat-card--primary h-100">
+                <div class="stat-icon-wrapper rounded-3" aria-hidden="true">
+                    <i class="fa fa-chart-area"></i>
+                </div>
+                <div class="stat-card__content">
+                    <p class="stat-card__label mb-1">En Popüler Kategori</p>
+                    <h3 class="stat-card__value mb-0">@ViewBag.categoryNameByMaxProductCount</h3>
+                </div>
+            </article>
+        </div>
+
+        <div class="col">
+            <article class="stat-card stat-card--warning h-100">
+                <div class="stat-icon-wrapper rounded-3" aria-hidden="true">
+                    <i class="fa fa-map-marker-alt"></i>
+                </div>
+                <div class="stat-card__content">
+                    <p class="stat-card__label mb-1">En Popüler Şehir</p>
+                    <h3 class="stat-card__value mb-0">@ViewBag.cityNameByMaxProductCount</h3>
+                </div>
+            </article>
+        </div>
+
+        <div class="col">
+            <article class="stat-card stat-card--warning h-100">
+                <div class="stat-icon-wrapper rounded-3" aria-hidden="true">
+                    <i class="fa fa-globe"></i>
+                </div>
+                <div class="stat-card__content">
+                    <p class="stat-card__label mb-1">Farklı Şehir Sayısı</p>
+                    <h3 class="stat-card__value mb-0">@ViewBag.defferentCityCount</h3>
+                </div>
+            </article>
+        </div>
+
+        <div class="col">
+            <article class="stat-card stat-card--purple h-100">
+                <div class="stat-icon-wrapper rounded-3" aria-hidden="true">
+                    <i class="fa fa-trophy"></i>
+                </div>
+                <div class="stat-card__content">
+                    <p class="stat-card__label mb-1">En Başarılı Personel</p>
+                    <h3 class="stat-card__value mb-0">@ViewBag.employeeNameByMaxProductCount</h3>
+                </div>
+            </article>
+        </div>
+
+        <div class="col">
+            <article class="stat-card stat-card--success h-100">
+                <div class="stat-icon-wrapper rounded-3" aria-hidden="true">
+                    <i class="fa fa-tag"></i>
+                </div>
+                <div class="stat-card__content">
+                    <p class="stat-card__label mb-1">En Son İlan Fiyatı</p>
+                    <h3 class="stat-card__value mb-0">@ViewBag.lastProductPrice</h3>
+                </div>
+            </article>
+        </div>
+
+        <div class="col">
+            <article class="stat-card stat-card--warning h-100">
+                <div class="stat-icon-wrapper rounded-3" aria-hidden="true">
+                    <i class="fa fa-building"></i>
+                </div>
+                <div class="stat-card__content">
+                    <p class="stat-card__label mb-1">En Yeni Bina Yılı</p>
+                    <h3 class="stat-card__value mb-0">@ViewBag.newestBuildingYear</h3>
+                </div>
+            </article>
+        </div>
+
+        <div class="col">
+            <article class="stat-card stat-card--warning h-100">
+                <div class="stat-icon-wrapper rounded-3" aria-hidden="true">
+                    <i class="fa fa-history"></i>
+                </div>
+                <div class="stat-card__content">
+                    <p class="stat-card__label mb-1">En Eski Bina Yılı</p>
+                    <h3 class="stat-card__value mb-0">@ViewBag.oldestBuildingYear</h3>
+                </div>
+            </article>
+        </div>
+
+        <div class="col">
+            <article class="stat-card stat-card--danger h-100">
+                <div class="stat-icon-wrapper rounded-3" aria-hidden="true">
+                    <i class="fa fa-ban"></i>
+                </div>
+                <div class="stat-card__content">
+                    <p class="stat-card__label mb-1">Pasif Kategoriler</p>
+                    <h3 class="stat-card__value mb-0">@ViewBag.passiveCategoryCount</h3>
+                </div>
+            </article>
+        </div>
+
+        <div class="col">
+            <article class="stat-card stat-card--primary h-100">
+                <div class="stat-icon-wrapper rounded-3" aria-hidden="true">
+                    <i class="fa fa-home"></i>
+                </div>
+                <div class="stat-card__content">
+                    <p class="stat-card__label mb-1">Toplam İlan Sayısı</p>
+                    <h3 class="stat-card__value mb-0">@ViewBag.productCount</h3>
+                </div>
+            </article>
+        </div>
     </div>
 </div>
-

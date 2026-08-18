@@ -1,18 +1,18 @@
 namespace RealEstate_Dapper_UI.Dtos.ProductDtos
 {
-    public class ResultProductDto
+    public class ResultProductDto : ProductDetailsResultDto
     {
         public int ProductID { get; set; }
-        public string Title { get; set; }
+        public string Title { get; set; } = string.Empty;
         public decimal Price {  get; set; }
-        public string City{ get; set; } 
-        public string District { get; set; }
+        public string City{ get; set; } = string.Empty; 
+        public string District { get; set; } = string.Empty;
         public int CategoryID { get; set; }
-        public string Coverimage { get; set; }
-        public string Description { get; set; }
-        public string Type { get; set; }
-        public string Address { get; set; }
-        public string CategoryName { get; set; }
+        public string Coverimage { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public string Type { get; set; } = string.Empty;
+        public string Address { get; set; } = string.Empty;
+        public string CategoryName { get; set; } = string.Empty;
 
         //public bool DealOfTheDay {  get; set; }
         public DateTime CreatedDate { get; set; }

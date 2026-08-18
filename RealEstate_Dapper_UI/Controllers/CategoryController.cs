@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using RealEstate_Dapper_UI.Dtos.CategoryDtos;
@@ -8,6 +9,7 @@ using RealEstate_Dapper_UI.Services;
 
 namespace RealEstate_Dapper_UI.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class CategoryController : Controller
     {
         private readonly IApiService _apiService;
@@ -98,6 +100,7 @@ namespace RealEstate_Dapper_UI.Controllers
         }
     }
 }
+
 
 
 

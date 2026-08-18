@@ -1,58 +1,31 @@
 using Microsoft.AspNetCore.Mvc;
+using RealEstate_Dapper_UI.Services;
+using System.Globalization;
 
 namespace RealEstate_Dapper_UI.ViewComponents.Dashboard
 {
-    
-    public class _DashboardStatisticComponentPartial:ViewComponent
+    public class _DashboardStatisticComponentPartial : ViewComponent
     {
-        private readonly IHttpClientFactory _httpClientFactory;
+        private readonly IApiService _apiService;
 
-        public _DashboardStatisticComponentPartial(IHttpClientFactory httpClientFactory)
+        public _DashboardStatisticComponentPartial(IApiService apiService)
         {
-            _httpClientFactory = httpClientFactory;
+            _apiService = apiService;
         }
 
         public async Task<IViewComponentResult> InvokeAsync()
         {
-            try
-            {
-                var client = _httpClientFactory.CreateClient("ApiClient");
+            var productCount = await _apiService.GetAsync<int>("Statistics/ProductCount");
+            ViewBag.productCount = productCount.ToString(CultureInfo.InvariantCulture);
 
-                #region Statistic1 - ToplamIlanSayisi
-                var responseMessage1 = await client.GetAsync("Statistics/ProductCount");
-                ViewBag.productCount = responseMessage1.IsSuccessStatusCode 
-                    ? await responseMessage1.Content.ReadAsStringAsync() 
-                    : "0";
-                #endregion
+            var employeeName = await _apiService.GetAsync<string>("Statistics/EmployeeNameByMaxProductCount");
+            ViewBag.employeeNameByMaxProductCount = string.IsNullOrWhiteSpace(employeeName) ? "-" : employeeName;
 
-                #region Statistic2 - EnBasariliPersonel
-                var responseMessage2 = await client.GetAsync("Statistics/EmployeeNameByMaxProductCount");
-                ViewBag.employeeNameByMaxProductCount = responseMessage2.IsSuccessStatusCode 
-                    ? await responseMessage2.Content.ReadAsStringAsync() 
-                    : "-";
-                #endregion
+            var cityCount = await _apiService.GetAsync<int>("Statistics/DefferentCityCount");
+            ViewBag.defferentCityCount = cityCount.ToString(CultureInfo.InvariantCulture);
 
-                #region Statistic3 - FarkliSehirSayisi
-                var responseMessage3 = await client.GetAsync("Statistics/DefferentCityCount");
-                ViewBag.defferentCityCount = responseMessage3.IsSuccessStatusCode 
-                    ? await responseMessage3.Content.ReadAsStringAsync() 
-                    : "0";
-                #endregion
-
-                #region Statistic4 - OrtalamaKiraFiyati
-                var responseMessage4 = await client.GetAsync("Statistics/AverageProductPriceByRent");
-                ViewBag.averageProductPriceByRent = responseMessage4.IsSuccessStatusCode 
-                    ? await responseMessage4.Content.ReadAsStringAsync() 
-                    : "0";
-                #endregion
-            }
-            catch (Exception)
-            {
-                ViewBag.productCount = "0";
-                ViewBag.employeeNameByMaxProductCount = "-";
-                ViewBag.defferentCityCount = "0";
-                ViewBag.averageProductPriceByRent = "0";
-            }
+            var avgRent = await _apiService.GetAsync<decimal>("Statistics/AverageProductPriceByRent");
+            ViewBag.averageProductPriceByRent = avgRent.ToString(CultureInfo.InvariantCulture);
 
             return View();
         }

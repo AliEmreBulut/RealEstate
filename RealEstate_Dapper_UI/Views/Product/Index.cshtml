@@ -2,7 +2,7 @@
 
 @{
     ViewData["Title"] = "İlan Listesi";
-    Layout = "~/Views/Admin/Index.cshtml";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
     int count = Model != null ? (Model.PageNumber - 1) * Model.PageSize : 0;
 }
 
@@ -30,6 +30,7 @@
                                 <th scope="col">Konum</th>
                                 <th scope="col">Fiyat</th>
                                 <th scope="col">Sorumlu Danışman</th>
+                                <th scope="col">Yayın Durumu</th>
                                 <th scope="col" class="text-end table-col-actions-lg">İşlemler</th>
                             </tr>
                         </thead>
@@ -37,7 +38,7 @@
                             @if (Model?.Items == null || !Model.Items.Any())
                             {
                                 <tr>
-                                    <td colspan="7" class="text-center text-muted py-5">
+                                    <td colspan="8" class="text-center text-muted py-5">
                                         <i class="fa fa-folder-open fa-2x mb-2 d-block text-muted-gray"></i>
                                         Henüz gösterilecek ilan kaydı bulunmuyor.
                                     </td>
@@ -94,6 +95,11 @@
                                                 </span>
                                             </div>
                                         </td>
+                                        <td>
+                                            <span class="badge @(item.IsApproved ? "badge-soft-success" : "badge-soft-secondary")">
+                                                @(item.IsApproved ? "Yayında" : "Onay bekliyor")
+                                            </span>
+                                        </td>
                                         <td class="text-end text-nowrap">
                                             <!-- Sadece Sade İkonlardan Oluşan İşlem Butonları -->
                                             <div class="d-inline-flex gap-1">
@@ -111,6 +117,17 @@
                                                    title="Düzenle">
                                                     <i class="fa fa-pen"></i>
                                                 </a>
+                                                <form asp-controller="Product" asp-action="SetApproval" method="post" class="d-inline"
+                                                      onsubmit="return confirm('@(item.IsApproved ? "İlanı yayından kaldırmak" : "İlanı yayına almak") istediğinize emin misiniz?');">
+                                                    <input type="hidden" name="id" value="@item.ProductID" />
+                                                    <input type="hidden" name="isApproved" value="@(!item.IsApproved ? "true" : "false")" />
+                                                    <input type="hidden" name="returnUrl" value="/Product/Index?page=@Model.PageNumber" />
+                                                    <button type="submit" class="btn btn-sm @(item.IsApproved ? "btn-outline-warning" : "btn-outline-success")"
+                                                            title="@(item.IsApproved ? "Yayından kaldır" : "Onayla ve yayınla")">
+                                                        <i class="fa @(item.IsApproved ? "fa-pause" : "fa-check") me-1"></i>
+                                                        @(item.IsApproved ? "Kaldır" : "Yayınla")
+                                                    </button>
+                                                </form>
                                                 <!-- Sil İkonu -->
                                                 <form action="/Product/DeleteProduct/@item.ProductID" method="post" class="d-inline" onsubmit="return confirmDelete(event, this)">
                                                     <button type="submit" 

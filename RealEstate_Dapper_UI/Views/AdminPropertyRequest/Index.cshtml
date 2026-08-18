@@ -1,9 +1,17 @@
 @model List<ResultPropertyRequestDto>
+@using RealEstate_Dapper_UI.Dtos.EmployeeDtos
 
 @{
     ViewData["Title"] = "Mülk Talepleri Yönetimi";
-    Layout = "~/Views/Admin/Index.cshtml";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
     int count = 0;
+    var agents = ViewBag.Agents as List<ResultEmployeeDto> ?? new();
+    string StatusText(string status) => status switch {
+        "Pending" => "Bekliyor", "Reviewing" => "İnceleniyor", "Assigned" => "Danışman atandı",
+        "ContactAttempted" => "Arama yapıldı", "Contacted" => "Görüşüldü",
+        "AppointmentScheduled" => "Randevu planlandı", "Preparing" => "Hazırlanıyor",
+        "Published" => "Yayında", "Rejected" => "Reddedildi", "Cancelled" => "İptal", _ => status
+    };
 }
 
 <div class="container-fluid pt-4 px-4">
@@ -36,14 +44,16 @@
                                 <th scope="col">Konum</th>
                                 <th scope="col">Kategori</th>
                                 <th scope="col">Tarih</th>
-                                <th scope="col" class="text-end" style="width: 80px;">İşlemler</th>
+                                <th scope="col">Durum</th>
+                                <th scope="col">Atanan danışman</th>
+                                <th scope="col" style="min-width: 310px;">İşlemler</th>
                             </tr>
                         </thead>
                         <tbody class="border-top-0">
                             @if (Model == null || !Model.Any())
                             {
                                 <tr>
-                                    <td colspan="7" class="text-center text-muted py-5">
+                                    <td colspan="9" class="text-center text-muted py-5">
                                         <i class="fa fa-inbox fa-2x mb-2 d-block text-muted-gray"></i>
                                         Henüz gösterilecek bir mülk talebi bulunmuyor.
                                     </td>
@@ -73,14 +83,117 @@
                                         <td>
                                             <span class="text-muted small">@item.RequestDate.ToString("dd.MM.yyyy HH:mm")</span>
                                         </td>
-                                        <td class="text-end text-nowrap">
-                                            <div class="d-inline-flex gap-1">
-                                                <form action="/AdminPropertyRequest/DeletePropertyRequest/@item.PropertyRequestId" method="post" class="d-inline" onsubmit="return confirmDelete(event, this)">
-                                                    <button type="submit" class="btn btn-action-icon text-danger" title="Talebi Sil">
-                                                        <i class="fa fa-trash"></i>
+                                        <td>
+                                            <span class="badge @(item.Status is "Rejected" or "Cancelled" ? "bg-danger" : item.Status == "Published" ? "bg-success" : "bg-warning text-dark")">@StatusText(item.Status)</span>
+                                        </td>
+                                        <td>
+                                            @if (item.AssignedAgentId.HasValue) { <strong class="small">@item.AssignedAgentName</strong> }
+                                            else { <span class="text-muted small">Henüz atanmadı</span> }
+                                        </td>
+                                        <td>
+                                            @if (item.Status is "Rejected" or "Cancelled")
+                                            {
+                                                <span class="text-muted small"><i class="fa fa-lock me-1"></i>İşlem kapatıldı</span>
+                                            }
+                                            else if (!item.AssignedAgentId.HasValue)
+                                            {
+                                                <form asp-action="Assign" method="post" class="row g-1">
+                                                    <input type="hidden" name="id" value="@item.PropertyRequestId" />
+                                                    <div class="col-7">
+                                                        <select name="AgentId" class="form-select form-select-sm" required>
+                                                        <option value="">Danışman seçin</option>
+                                                        @foreach (var agent in agents)
+                                                        {
+                                                            <option value="@agent.EmployeeID">@agent.Name</option>
+                                                        }
+                                                        </select>
+                                                    </div>
+                                                    <div class="col-5"><button class="btn btn-sm btn-primary w-100" type="submit">Ata</button></div>
+                                                    <div class="col-12 mt-1">
+                                                        <button class="btn btn-link btn-sm p-0 text-decoration-none" type="button"
+                                                                data-bs-toggle="collapse" data-bs-target="#assign-note-@item.PropertyRequestId">
+                                                            <i class="fa fa-plus me-1"></i>Müşteriye not ekle
+                                                        </button>
+                                                        <div class="collapse mt-1" id="assign-note-@item.PropertyRequestId">
+                                                            <input name="CustomerMessage" class="form-control form-control-sm" maxlength="500" placeholder="Müşterinin göreceği kısa bilgi" />
+                                                        </div>
+                                                    </div>
+                                                </form>
+                                                <form asp-controller="AdminPropertyRequest" asp-action="UpdateStatus" method="post" class="mt-2"
+                                                      onsubmit="return confirm('Bu ilan talebini reddetmek istediğinize emin misiniz?');">
+                                                    <input type="hidden" name="id" value="@item.PropertyRequestId" />
+                                                    <input type="hidden" name="status" value="Rejected" />
+                                                    <button type="submit" class="btn btn-link btn-sm p-0 text-danger text-decoration-none">
+                                                        <i class="fa fa-times me-1"></i>Talebi reddet
                                                     </button>
                                                 </form>
-                                            </div>
+                                            }
+                                            else
+                                            {
+                                                <div class="d-flex flex-wrap gap-2 align-items-center">
+                                                    @if (item.ConvertedProductId.HasValue)
+                                                    {
+                                                        <a class="btn btn-sm btn-outline-primary" href="/Product/UpdateProduct/@item.ConvertedProductId">
+                                                            <i class="fa fa-edit me-1"></i>Taslağı aç
+                                                        </a>
+                                                    <form asp-controller="Product" asp-action="SetApproval" method="post" class="d-inline"
+                                                          onsubmit="return confirm('@(item.Status == "Published" ? "İlanı yayından kaldırmak" : "Taslağı onaylayıp yayınlamak") istediğinize emin misiniz?');">
+                                                        <input type="hidden" name="id" value="@item.ConvertedProductId" />
+                                                        <input type="hidden" name="isApproved" value="@(item.Status == "Published" ? "false" : "true")" />
+                                                        <input type="hidden" name="returnUrl" value="/AdminPropertyRequest/Index" />
+                                                        <button type="submit" class="btn btn-sm @(item.Status == "Published" ? "btn-outline-warning" : "btn-success")"
+                                                                title="@(item.Status == "Published" ? "Yayından kaldır" : "Onayla ve yayınla")">
+                                                            <i class="fa @(item.Status == "Published" ? "fa-pause" : "fa-check") me-1"></i>
+                                                            @(item.Status == "Published" ? "Yayından kaldır" : "Onayla ve yayınla")
+                                                        </button>
+                                                    </form>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-light text-secondary border">Taslak hazırlanıyor</span>
+                                                    }
+
+                                                    @if (item.Status != "Published")
+                                                    {
+                                                        <button class="btn btn-sm btn-light border" type="button"
+                                                                data-bs-toggle="collapse" data-bs-target="#other-actions-@item.PropertyRequestId">
+                                                            Diğer <i class="fa fa-chevron-down ms-1"></i>
+                                                        </button>
+                                                    }
+                                                </div>
+
+                                                @if (item.Status != "Published")
+                                                {
+                                                    <div class="collapse mt-2" id="other-actions-@item.PropertyRequestId">
+                                                        <div class="border rounded bg-light p-2">
+                                                            <div class="small fw-semibold text-secondary mb-2">Danışmanı değiştir</div>
+                                                            <form asp-action="Assign" method="post" class="row g-1">
+                                                                <input type="hidden" name="id" value="@item.PropertyRequestId" />
+                                                                <div class="col-7">
+                                                                    <select name="AgentId" class="form-select form-select-sm" required>
+                                                                        @foreach (var agent in agents)
+                                                                        {
+                                                                            if (agent.EmployeeID == item.AssignedAgentId) { <option value="@agent.EmployeeID" selected>@agent.Name</option> }
+                                                                            else { <option value="@agent.EmployeeID">@agent.Name</option> }
+                                                                        }
+                                                                    </select>
+                                                                </div>
+                                                                <div class="col-5"><button class="btn btn-sm btn-outline-primary w-100" type="submit">Değiştir</button></div>
+                                                                <div class="col-12 mt-1"><input name="CustomerMessage" class="form-control form-control-sm" maxlength="500" placeholder="Müşteriye not (isteğe bağlı)" /></div>
+                                                            </form>
+                                                            <hr class="my-2" />
+                                                            <form asp-controller="AdminPropertyRequest" asp-action="UpdateStatus" method="post"
+                                                                  onsubmit="return confirm('Bu ilan talebini reddetmek istediğinize emin misiniz?');">
+                                                                <input type="hidden" name="id" value="@item.PropertyRequestId" />
+                                                                <input type="hidden" name="status" value="Rejected" />
+                                                                <button type="submit" class="btn btn-sm btn-outline-danger w-100">
+                                                                    <i class="fa fa-times me-1"></i>Talebi reddet
+                                                                </button>
+                                                            </form>
+                                                        </div>
+                                                    </div>
+                                                }
+                                            }
                                         </td>
                                     </tr>
                                 }

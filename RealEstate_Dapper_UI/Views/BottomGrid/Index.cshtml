@@ -1,7 +1,7 @@
 @model List<ResultBottomGridDto>
 @{
     ViewData["Title"] = "Öne Çıkanlar Yönetimi";
-    Layout = "~/Views/Admin/Index.cshtml";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
     int count = 0;
 }
 
@@ -9,7 +9,6 @@
     <div class="row g-4">
         <div class="col-12">
             <div class="bg-white rounded h-100 p-4 shadow-sm border">
-                <!-- SaaS Standart Sayfa Başlığı ve Yeni Ekle Butonu -->
                 <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
                     <div>
                         <h5 class="mb-1 text-dark fw-bold"><i class="fa fa-th-large text-muted-gray me-2"></i>Öne Çıkanlar Yönetimi</h5>

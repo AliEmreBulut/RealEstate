@@ -1,9 +1,12 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RealEstate_Dapper_UI.Dtos.PropertyRequestDtos;
+using RealEstate_Dapper_UI.Dtos.EmployeeDtos;
 using RealEstate_Dapper_UI.Services;
 
 namespace RealEstate_Dapper_UI.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class AdminPropertyRequestController : Controller
     {
         private readonly IApiService _apiService;
@@ -18,6 +21,7 @@ namespace RealEstate_Dapper_UI.Controllers
             try
             {
                 var values = await _apiService.GetAsync<List<ResultPropertyRequestDto>>("PropertyRequests");
+                ViewBag.Agents = await _apiService.GetAsync<List<ResultEmployeeDto>>("Employee") ?? new();
                 return View(values ?? new List<ResultPropertyRequestDto>());
             }
             catch (Exception ex)
@@ -25,6 +29,20 @@ namespace RealEstate_Dapper_UI.Controllers
                 ViewBag.ErrorMessage = $"Talepler yüklenirken hata oluştu: {ex.Message}";
             }
             return View(new List<ResultPropertyRequestDto>());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Assign(int id, AssignPropertyRequestDto dto)
+        {
+            try
+            {
+                var (data, error) = await _apiService.PostAsync<AssignPropertyRequestDto, string>($"PropertyRequests/{id}/assign", dto);
+                if (error == null) TempData["success"] = data ?? "Talep danışmana atandı.";
+                else TempData["error"] = error;
+            }
+            catch (Exception ex) { TempData["error"] = ex.Message; }
+            return RedirectToAction(nameof(Index));
         }
 
         [HttpPost]
@@ -49,5 +67,29 @@ namespace RealEstate_Dapper_UI.Controllers
             
             return RedirectToAction("Index");
         }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateStatus(int id, string status)
+        {
+            try
+            {
+                var isSuccess = await _apiService.PutAsync<object>($"PropertyRequests/UpdateStatus?id={id}&status={status}", new { });
+                if (isSuccess)
+                {
+                    TempData["success"] = "İlan talebi durumu başarıyla güncellendi.";
+                }
+                else
+                {
+                    TempData["error"] = "Durum güncelleme sırasında bir hata oluştu.";
+                }
+            }
+            catch (Exception ex)
+            {
+                TempData["error"] = $"Hata oluştu: {ex.Message}";
+            }
+            return RedirectToAction("Index");
+        }
     }
 }
+

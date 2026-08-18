@@ -7,7 +7,7 @@ using System.Text;
 
 namespace RealEstate_Dapper_UI.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     public class EmployeeController : Controller
     { 
         private readonly IApiService _apiService;
@@ -21,7 +21,7 @@ namespace RealEstate_Dapper_UI.Controllers
         {
             try
             {
-                var values = await _apiService.GetAsync<List<ResultEmployeeDto>>("Employee");
+                var values = await _apiService.GetAsync<List<ResultEmployeeDto>>("Employee/admin");
                 return View(values ?? new List<ResultEmployeeDto>());
             }
             catch (Exception)
@@ -39,34 +39,71 @@ namespace RealEstate_Dapper_UI.Controllers
         public async Task<IActionResult> CreateEmployee(CreateEmployeeDto createEmployeeDto)
         {
             if (!ModelState.IsValid) return View(createEmployeeDto);
-            var isSuccess = await _apiService.PostAsync("Employee", createEmployeeDto);
-            if (isSuccess)
+            var (invitation, error) = await _apiService.PostAsync<CreateEmployeeDto, EmployeeInvitationResultDto>(
+                "Employee",
+                createEmployeeDto);
+            if (invitation != null)
             {
-                TempData["success"] = "Personel başarıyla eklendi.";
+                StoreInvitation(invitation);
+                TempData["success"] = "Personel oluşturuldu. Davet bağlantısını güvenli bir kanaldan paylaşın.";
                 return RedirectToAction("Index");
             }
-            TempData["error"] = "Personel eklenirken bir hata oluştu.";
+            TempData["error"] = error ?? "Personel eklenirken bir hata oluştu.";
             return View(createEmployeeDto);
         }
         [HttpPost]
-        public async Task<IActionResult> DeleteEmployee(int id)
+        public async Task<IActionResult> RenewInvitation(int id)
+        {
+            var (invitation, error) = await _apiService.PostAsync<object, EmployeeInvitationResultDto>(
+                $"Employee/{id}/invitation",
+                new { });
+            if (invitation != null)
+            {
+                StoreInvitation(invitation);
+                TempData["success"] = "Davet bağlantısı yenilendi; önceki bağlantı artık geçersiz.";
+            }
+            else
+            {
+                TempData["error"] = error ?? "Davet bağlantısı yenilenemedi.";
+            }
+            return RedirectToAction("Index");
+        }
+        [HttpPost]
+        public async Task<IActionResult> DeactivateEmployee(int id, DeactivateEmployeeDto request)
         {
             try
             {
-                var isSuccess = await _apiService.DeleteAsync($"Employee/{id}");
-                if (isSuccess)
+                var (result, error) = await _apiService.PostAsync<DeactivateEmployeeDto, EmployeeLifecycleResultDto>(
+                    $"Employee/{id}/deactivate",
+                    request);
+                if (result != null)
                 {
-                    TempData["success"] = "Personel başarıyla silindi.";
+                    TempData["success"] = result.TransferredProductCount > 0
+                        ? $"Personel pasifleştirildi ve {result.TransferredProductCount} ilan devredildi."
+                        : "Personel başarıyla pasifleştirildi.";
                 }
                 else
                 {
-                    TempData["error"] = "Personel silinemedi! Bağlı verileri bulunuyor olabilir.";
+                    TempData["error"] = error ?? "Personel pasifleştirilemedi.";
                 }
             }
             catch (Exception ex)
             {
-                TempData["error"] = "Silme işlemi sırasında hata oluştu: " + ex.Message;
+                TempData["error"] = "Pasifleştirme sırasında hata oluştu: " + ex.Message;
             }
+            return RedirectToAction("Index");
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ReactivateEmployee(int id, string? reason)
+        {
+            var request = new DeactivateEmployeeDto { Reason = reason };
+            var (result, error) = await _apiService.PostAsync<DeactivateEmployeeDto, EmployeeLifecycleResultDto>(
+                $"Employee/{id}/reactivate",
+                request);
+            TempData[result != null ? "success" : "error"] = result != null
+                ? "Personel yeniden aktifleştirildi. Eski ilanlar otomatik olarak geri atanmadı."
+                : error ?? "Personel aktifleştirilemedi.";
             return RedirectToAction("Index");
         }
         [HttpGet]
@@ -93,8 +130,19 @@ namespace RealEstate_Dapper_UI.Controllers
             TempData["error"] = "Personel güncellenirken bir hata oluştu.";
             return View(updateEmployeeDto);
         }
+
+        private void StoreInvitation(EmployeeInvitationResultDto invitation)
+        {
+            TempData["invitationUrl"] = Url.Action(
+                "Accept",
+                "AgentInvitation",
+                new { token = invitation.Token },
+                Request.Scheme);
+            TempData["invitationExpiresAt"] = invitation.ExpiresAtUtc.ToString("u");
+        }
     }
 }
+
 
 
 

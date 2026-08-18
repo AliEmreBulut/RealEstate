@@ -3,7 +3,8 @@
 
 @{
     ViewData["Title"] = "Yeni İlan Ekle";
-    Layout = "~/Views/Admin/Index.cshtml";
+    Layout = User.IsInRole("Agent") ? "~/Areas/EstateAgent/Views/Shared/_EstateAgentLayout.cshtml" : "~/Views/Shared/_AdminLayout.cshtml";
+    var listUrl = User.IsInRole("Agent") ? "/EstateAgent/MyAdverts/Index" : "/Product/Index";
 }
 
 <div class="container-fluid pt-4 px-4">
@@ -16,7 +17,7 @@
                         <h5 class="mb-1 text-dark fw-bold"><i class="fa fa-plus-circle text-muted-gray me-2"></i>Yeni İlan Ekleme Sayfası</h5>
                         <small class="text-muted">Sisteme yeni bir portföy ve gayrimenkul ilanı kaydetmek için formu doldurun.</small>
                     </div>
-                    <a href="/Product/Index" class="btn btn-outline-secondary btn-sm px-3 rounded-2">
+                    <a href="@listUrl" class="btn btn-outline-secondary btn-sm px-3 rounded-2">
                         <i class="fa fa-arrow-left me-1"></i> İlan Listesine Dön
                     </a>
                 </div>
@@ -41,12 +42,12 @@
                                     <option value="">Lütfen Kategori Seçin</option>
                                 </select>
                             </div>
-                            <div class="col-md-3">
+                            @if (User.IsInRole("Admin")) { <div class="col-md-3">
                                 <label class="form-label small fw-semibold text-secondary">Sorumlu Danışman</label>
-                                <select asp-for="EmployeeID" asp-items="ViewBag.v2" class="form-select">
+                                <select asp-for="AppUserId" asp-items="ViewBag.v2" class="form-select">
                                     <option value="">Danışman Seçin</option>
                                 </select>
-                            </div>
+                            </div> }
                             <div class="col-md-3">
                                 <label class="form-label small fw-semibold text-secondary">Emlak Tipi *</label>
                                 <select asp-for="Type" class="form-select" required>

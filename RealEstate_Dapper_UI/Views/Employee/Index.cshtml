@@ -2,8 +2,9 @@
 
 @{
     ViewData["Title"] = "Personel Yönetimi";
-    Layout = "~/Views/Admin/Index.cshtml";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
     int count = 0;
+    var employees = Model ?? new List<ResultEmployeeDto>();
 }
 
 <div class="container-fluid pt-4 px-4">
@@ -13,7 +14,7 @@
                 <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
                     <div>
                         <h5 class="mb-1 text-dark fw-bold"><i class="fa fa-user-tie text-muted-gray me-2"></i>Personel & Danışman Yönetimi</h5>
-                        <small class="text-muted">Emlak danışmanları ve ekip üyeleri listesi</small>
+                        <small class="text-muted">Aktif ve pasif danışmanlar ile portföy devirlerini yönetin</small>
                     </div>
                     <a href="/Employee/CreateEmployee/" class="btn btn-primary btn-sm px-3 rounded-2">
                         <i class="fa fa-plus me-1"></i> Yeni Personel Ekle
@@ -28,6 +29,35 @@
                     </div>
                 }
 
+                @if (TempData["success"] != null)
+                {
+                    <div class="alert alert-success">@TempData["success"]</div>
+                }
+                @if (TempData["error"] != null)
+                {
+                    <div class="alert alert-danger">@TempData["error"]</div>
+                }
+                @if (TempData["invitationUrl"] is string invitationUrl)
+                {
+                    <div class="alert alert-warning">
+                        <strong>Tek kullanımlık davet bağlantısı</strong>
+                        <p class="mb-2">Bu bağlantı yalnızca şimdi gösterilir ve @TempData["invitationExpiresAt"] UTC tarihinde sona erer.</p>
+                        <div class="input-group">
+                            <input id="employeeInvitationUrl" class="form-control" value="@invitationUrl" readonly />
+                            <button type="button" class="btn btn-outline-secondary"
+                                    onclick="navigator.clipboard.writeText(document.getElementById('employeeInvitationUrl').value)">
+                                Kopyala
+                            </button>
+                        </div>
+                    </div>
+                }
+
+                <div class="btn-group btn-group-sm mb-3" role="group" aria-label="Personel durum filtresi">
+                    <button type="button" class="btn btn-primary employee-filter" data-filter="all">Tümü</button>
+                    <button type="button" class="btn btn-outline-primary employee-filter" data-filter="active">Aktif</button>
+                    <button type="button" class="btn btn-outline-primary employee-filter" data-filter="passive">Pasif</button>
+                </div>
+
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0">
                         <thead class="bg-light">
@@ -37,14 +67,15 @@
                                 <th scope="col">Ünvan / Görev</th>
                                 <th scope="col">İletişim Bilgileri</th>
                                 <th scope="col">Durum</th>
+                                <th scope="col">İlan</th>
                                 <th scope="col" class="text-end" style="width: 100px;">İşlemler</th>
                             </tr>
                         </thead>
                         <tbody class="border-top-0">
-                            @if (Model == null || !Model.Any())
+                            @if (!employees.Any())
                             {
                                 <tr>
-                                    <td colspan="6" class="text-center text-muted py-5">
+                                    <td colspan="7" class="text-center text-muted py-5">
                                         <i class="fa fa-user-slash fa-2x mb-2 d-block text-muted-gray"></i>
                                         Henüz kaydedilmiş bir personel bulunmuyor.
                                     </td>
@@ -52,10 +83,10 @@
                             }
                             else
                             {
-                                @foreach (var item in Model)
+                                @foreach (var item in employees)
                                 {
                                     count++;
-                                    <tr>
+                                    <tr class="employee-row" data-status="@(item.Status ? "active" : "passive")">
                                         <td class="text-center text-muted small">@count</td>
                                         <td>
                                             <div class="d-flex align-items-center">
@@ -91,21 +122,58 @@
                                             {
                                                 <span class="badge badge-soft-success"><i class="fa fa-check me-1"></i>Aktif</span>
                                             }
+                                            else if (item.InvitationPending)
+                                            {
+                                                <span class="badge badge-soft-warning"><i class="fa fa-envelope me-1"></i>Davet bekliyor</span>
+                                            }
                                             else
                                             {
                                                 <span class="badge badge-soft-secondary"><i class="fa fa-times me-1"></i>Pasif</span>
                                             }
                                         </td>
+                                        <td><span class="badge badge-soft-primary">@item.ListingCount</span></td>
                                         <td class="text-end text-nowrap">
                                             <div class="d-inline-flex gap-1">
                                                 <a href="/Employee/UpdateEmployee/@item.EmployeeID" class="btn btn-action-icon" title="Düzenle">
                                                     <i class="fa fa-pen"></i>
                                                 </a>
-                                                <form action="/Employee/DeleteEmployee/@item.EmployeeID" method="post" class="d-inline" onsubmit="return confirmDelete(event, this)">
-                                                    <button type="submit" class="btn btn-action-icon text-danger" title="Sil">
-                                                        <i class="fa fa-trash"></i>
+                                                @if (item.Status)
+                                                {
+                                                    <form asp-action="RenewInvitation" asp-route-id="@item.EmployeeID" method="post" class="d-inline">
+                                                        <button type="submit" class="btn btn-action-icon text-warning" title="Güvenli şifre daveti oluştur"
+                                                                onclick="return confirm('Danışmanın mevcut oturumu kapatılacak ve yeni şifre belirleyene kadar hesabı pasif olacaktır. Devam edilsin mi?');">
+                                                            <i class="fa fa-key"></i>
+                                                        </button>
+                                                    </form>
+                                                    <button type="button"
+                                                            class="btn btn-action-icon text-danger deactivate-employee"
+                                                            title="Pasifleştir ve portföyü devret"
+                                                            data-bs-toggle="modal"
+                                                            data-bs-target="#deactivateEmployeeModal"
+                                                            data-id="@item.EmployeeID"
+                                                            data-name="@item.Name"
+                                                            data-listing-count="@item.ListingCount">
+                                                        <i class="fa fa-user-minus"></i>
                                                     </button>
-                                                </form>
+                                                }
+                                                else if (item.InvitationPending)
+                                                {
+                                                    <form asp-action="RenewInvitation" asp-route-id="@item.EmployeeID" method="post" class="d-inline">
+                                                        <button type="submit" class="btn btn-action-icon text-warning" title="Davet bağlantısını yenile"
+                                                                onclick="return confirm('Önceki davet bağlantısı geçersiz kılınacak. Devam edilsin mi?');">
+                                                            <i class="fa fa-envelope"></i>
+                                                        </button>
+                                                    </form>
+                                                }
+                                                else
+                                                {
+                                                    <form asp-action="ReactivateEmployee" asp-route-id="@item.EmployeeID" method="post" class="d-inline">
+                                                        <button type="submit" class="btn btn-action-icon text-success" title="Yeniden aktifleştir"
+                                                                onclick="return confirm('Bu personel yeniden aktifleştirilsin mi? Eski ilanlar otomatik geri atanmayacaktır.');">
+                                                            <i class="fa fa-user-check"></i>
+                                                        </button>
+                                                    </form>
+                                                }
                                             </div>
                                         </td>
                                     </tr>
@@ -118,3 +186,81 @@
         </div>
     </div>
 </div>
+
+<div class="modal fade" id="deactivateEmployeeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="deactivateEmployeeForm" asp-action="DeactivateEmployee" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title">Personeli Pasifleştir</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-warning">
+                        <strong id="deactivateEmployeeName"></strong> sisteme artık giriş yapamayacak.
+                        <span id="deactivateListingSummary"></span>
+                    </div>
+                    <div class="mb-3" id="targetEmployeeGroup">
+                        <label for="targetEmployeeId" class="form-label">Devralacak aktif danışman</label>
+                        <select id="targetEmployeeId" name="TargetEmployeeId" class="form-select">
+                            <option value="">Danışman seçiniz</option>
+                            @foreach (var activeEmployee in employees.Where(employee => employee.Status))
+                            {
+                                <option value="@activeEmployee.EmployeeID">@activeEmployee.Name</option>
+                            }
+                        </select>
+                        <div class="form-text">Personelin tüm ilanları seçilen danışmana devredilir.</div>
+                    </div>
+                    <div>
+                        <label for="deactivationReason" class="form-label">Gerekçe / yönetici notu</label>
+                        <textarea id="deactivationReason" name="Reason" class="form-control" maxlength="500" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Vazgeç</button>
+                    <button type="submit" class="btn btn-danger">Pasifleştir ve Devret</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.employee-filter').forEach(function (button) {
+            button.addEventListener('click', function () {
+                document.querySelectorAll('.employee-filter').forEach(function (item) {
+                    item.classList.remove('btn-primary');
+                    item.classList.add('btn-outline-primary');
+                });
+                button.classList.remove('btn-outline-primary');
+                button.classList.add('btn-primary');
+                const filter = button.dataset.filter;
+                document.querySelectorAll('.employee-row').forEach(function (row) {
+                    row.classList.toggle('d-none', filter !== 'all' && row.dataset.status !== filter);
+                });
+            });
+        });
+
+        document.querySelectorAll('.deactivate-employee').forEach(function (button) {
+            button.addEventListener('click', function () {
+                const employeeId = button.dataset.id;
+                const listingCount = Number(button.dataset.listingCount || 0);
+                const form = document.getElementById('deactivateEmployeeForm');
+                const targetSelect = document.getElementById('targetEmployeeId');
+                form.action = '/Employee/DeactivateEmployee/' + employeeId;
+                document.getElementById('deactivateEmployeeName').textContent = button.dataset.name;
+                document.getElementById('deactivateListingSummary').textContent = listingCount > 0
+                    ? ' ' + listingCount + ' ilan başka bir danışmana devredilecektir.'
+                    : ' Bu personele bağlı ilan bulunmuyor.';
+
+                document.getElementById('targetEmployeeGroup').classList.toggle('d-none', listingCount === 0);
+                targetSelect.required = listingCount > 0;
+                targetSelect.value = '';
+                Array.from(targetSelect.options).forEach(function (option) {
+                    option.disabled = option.value === employeeId;
+                });
+            });
+        });
+    </script>
+}

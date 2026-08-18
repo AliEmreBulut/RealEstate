@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RealEstate_Dapper_UI.Services;
 using Newtonsoft.Json;
@@ -6,6 +7,7 @@ using System.Text;
 
 namespace RealEstate_Dapper_UI.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class BottomGridController : Controller
     {
         private readonly IApiService _apiService;
@@ -37,7 +39,7 @@ namespace RealEstate_Dapper_UI.Controllers
         public async Task<IActionResult> CreateBottomGrid(CreateBottomGridDto createBottomGridDto)
         {
             if (!ModelState.IsValid) return View(createBottomGridDto);
-            var isSuccess = await _apiService.PostAsync("BottomGrid", createBottomGridDto);
+            var isSuccess = await _apiService.PostAsync("BottomGrids", createBottomGridDto);
             if (isSuccess)
             {
                 TempData["success"] = "Alt Grid bilgisi başarıyla eklendi.";
@@ -52,7 +54,7 @@ namespace RealEstate_Dapper_UI.Controllers
         {
             try
             {
-                var isSuccess = await _apiService.DeleteAsync($"BottomGrid/{id}");
+                var isSuccess = await _apiService.DeleteAsync($"BottomGrids/{id}");
                 if (isSuccess)
                 {
                     TempData["success"] = "Kayıt başarıyla silindi.";
@@ -72,7 +74,7 @@ namespace RealEstate_Dapper_UI.Controllers
         [HttpGet]
         public async Task<IActionResult> UpdateBottomGrid(int id)
         {
-            var values = await _apiService.GetAsync<UpdateBottomGridDto>($"BottomGrid/{id}");
+            var values = await _apiService.GetAsync<UpdateBottomGridDto>($"BottomGrids/{id}");
             if (values != null)
             {
                 return View(values);
@@ -85,7 +87,7 @@ namespace RealEstate_Dapper_UI.Controllers
         public async Task<IActionResult> UpdateBottomGrid(UpdateBottomGridDto updateBottomGridDto)
         {
             if (!ModelState.IsValid) return View(updateBottomGridDto);
-            var isSuccess = await _apiService.PutAsync("BottomGrid", updateBottomGridDto);
+            var isSuccess = await _apiService.PutAsync("BottomGrids", updateBottomGridDto);
             if (isSuccess)
             {
                 TempData["success"] = "Alt Grid bilgisi başarıyla güncellendi.";
@@ -96,6 +98,7 @@ namespace RealEstate_Dapper_UI.Controllers
         }
     }
 }
+
 
 
 
