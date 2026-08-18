@@ -1,32 +1,34 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Newtonsoft.Json;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using RealEstate_Dapper_UI.Dtos.ProductDtos;
+using RealEstate_Dapper_UI.Services;
+using System.Security.Claims;
 
 namespace RealEstate_Dapper_UI.Areas.EstateAgent.Controllers
 {
     [Area("EstateAgent")]
+    [Authorize(Roles = "Agent")]
     public class MyAdvertsController : Controller
     {
-        private readonly IHttpClientFactory _httpClientFactory;
+        private readonly IApiService _apiService;
 
-        public MyAdvertsController(IHttpClientFactory httpClientFactory)
+        public MyAdvertsController(IApiService apiService)
         {
-            _httpClientFactory = httpClientFactory;
+            _apiService = apiService;
         }
 
-        public async Task<IActionResult> Index(int id)
+        public async Task<IActionResult> Index()
         {
-            id = 1;
-            var client = _httpClientFactory.CreateClient();
-            var responseMessage = await client.GetAsync("https://localhost:44310/api/Products/ProductAdvertsListByEmployee?id="+id);
-            if (responseMessage.IsSuccessStatusCode)
+            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userIdStr) || !int.TryParse(userIdStr, out int userId))
             {
-                
-                var jsonData = await responseMessage.Content.ReadAsStringAsync();
-                var values = JsonConvert.DeserializeObject<List<ResultProductAdvertListWithCategoryByEmployeeDto>>(jsonData);
-                return View(values);
+                return RedirectToAction("Index", "Login", new { area = "" });
             }
-            return View();
+
+            var values = await _apiService.GetAsync<List<ResultProductAdvertListWithCategoryByEmployeeDto>>(
+                "Products/Mine");
+
+            return View(values ?? new List<ResultProductAdvertListWithCategoryByEmployeeDto>());
         }
     }
 }

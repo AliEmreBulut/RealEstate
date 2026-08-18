@@ -1,0 +1,55 @@
+@model List<RealEstate_Dapper_UI.Dtos.PropertyRequestDtos.ResultPropertyRequestDto>
+@{
+    ViewData["Title"] = "Atanan İlan Talepleri";
+    Layout = "~/Areas/EstateAgent/Views/Shared/_EstateAgentLayout.cshtml";
+    string StatusText(string status) => status switch { "Assigned" => "Yeni atandı", "ContactAttempted" => "Arama yapıldı", "Contacted" => "Görüşüldü", "AppointmentScheduled" => "Randevu planlandı", "Preparing" => "İlan hazırlanıyor", "Published" => "Yayında", "Rejected" => "Reddedildi", "Cancelled" => "İptal", _ => status };
+}
+<div class="container-fluid pt-4 px-4">
+    <div class="bg-white rounded p-4 shadow-sm">
+        <div class="mb-4 border-bottom pb-3">
+            <h5 class="mb-1"><i class="fa fa-phone text-primary me-2"></i>Atanan İlan Talepleri</h5>
+            <small class="text-muted">Yalnızca size atanmış müşteri talepleri gösterilir.</small>
+        </div>
+        @if (TempData["success"] is string success) { <div class="alert alert-success">@success</div> }
+        @if (TempData["error"] is string error) { <div class="alert alert-danger">@error</div> }
+        @if (!Model.Any()) { <div class="alert alert-info">Şu anda size atanmış bir talep yok.</div> }
+        @foreach (var item in Model)
+        {
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body">
+                    <div class="row g-3 align-items-start">
+                        <div class="col-lg-5">
+                            <h6 class="mb-1">@item.Title</h6>
+                            <div class="text-muted small">@item.NameSurname · <a href="tel:@item.PhoneNumber">@item.PhoneNumber</a> · @item.Email</div>
+                            <div class="text-muted small mt-1">@item.District / @item.City · @item.CategoryName</div>
+                            <span class="badge badge-soft-primary mt-2">@StatusText(item.Status)</span>
+                            @if (item.ConvertedProductId.HasValue)
+                            {
+                                <a class="btn btn-sm btn-outline-primary mt-2 ms-2" href="/Product/UpdateProduct/@item.ConvertedProductId">Taslak ilanı düzenle</a>
+                            }
+                        </div>
+                        <div class="col-lg-7">
+                            @if (item.Status is not ("Published" or "Rejected" or "Cancelled"))
+                            {
+                            <form asp-action="UpdateProgress" method="post" class="row g-2">
+                                <input type="hidden" name="id" value="@item.PropertyRequestId" />
+                                <div class="col-md-5">
+                                    <select name="Status" class="form-select" required>
+                                        <option value="ContactAttempted">Arama yapıldı, ulaşılamadı</option>
+                                        <option value="Contacted">Telefon görüşmesi yapıldı</option>
+                                        <option value="AppointmentScheduled">Randevu planlandı</option>
+                                        <option value="Preparing">İlan hazırlanıyor</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-7"><input name="CustomerMessage" class="form-control" maxlength="500" placeholder="Müşterinin göreceği kısa bilgi" /></div>
+                                <div class="col-12 text-end"><button class="btn btn-primary btn-sm" type="submit">Süreci güncelle</button></div>
+                            </form>
+                            }
+                            else { <div class="alert alert-light border mb-0">Bu talep süreci tamamlanmış durumda.</div> }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

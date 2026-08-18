@@ -1,0 +1,35 @@
+@model RealEstate_Dapper_UI.Areas.EstateAgent.Models.AgentDashboardViewModel
+@{
+    ViewData["Title"] = "Danışman Dashboard";
+    Layout = "~/Areas/EstateAgent/Views/Shared/_EstateAgentLayout.cshtml";
+    string StatusText(string status) => status switch {
+        "Assigned" => "Yeni atandı", "ContactAttempted" => "Arama yapıldı", "Contacted" => "Görüşüldü",
+        "AppointmentScheduled" => "Randevu planlandı", "Preparing" => "İlan hazırlanıyor",
+        "Published" => "Yayında", "Rejected" => "Reddedildi", "Cancelled" => "İptal", _ => status
+    };
+}
+<div class="container-fluid pt-4 px-4 statistics-page agent-dashboard">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div><h4 class="mb-1">Hoş geldiniz, @(User.Identity?.Name ?? "Danışman")</h4><p class="text-muted mb-0">Portföyünüzü ve müşteri süreçlerinizi tek ekrandan takip edin.</p></div>
+        <div class="d-flex gap-2"><a href="/EstateAgent/AssignedRequests/Index" class="btn btn-outline-primary"><i class="fa fa-phone me-2"></i>Taleplerim</a><a href="/Product/CreateProduct" class="btn btn-primary"><i class="fa fa-plus me-2"></i>Yeni İlan</a></div>
+    </div>
+    @if (Model.ErrorMessage != null) { <div class="alert alert-danger"><i class="fa fa-exclamation-circle me-2"></i>@Model.ErrorMessage</div> }
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-3 mb-4">
+        <div class="col"><article class="stat-card stat-card--primary h-100"><div class="stat-icon-wrapper"><i class="fa fa-home"></i></div><div><p class="stat-card__label mb-1">Toplam İlanım</p><h3 class="stat-card__value mb-0">@Model.TotalProducts</h3></div></article></div>
+        <div class="col"><article class="stat-card stat-card--success h-100"><div class="stat-icon-wrapper"><i class="fa fa-check-circle"></i></div><div><p class="stat-card__label mb-1">Yayındaki İlanlarım</p><h3 class="stat-card__value mb-0">@Model.PublishedProducts</h3></div></article></div>
+        <div class="col"><article class="stat-card stat-card--warning h-100"><div class="stat-icon-wrapper"><i class="fa fa-edit"></i></div><div><p class="stat-card__label mb-1">Taslak / Onay Bekleyen</p><h3 class="stat-card__value mb-0">@Model.DraftProducts</h3></div></article></div>
+        <div class="col"><article class="stat-card stat-card--purple h-100"><div class="stat-icon-wrapper"><i class="fa fa-users"></i></div><div><p class="stat-card__label mb-1">Aktif Müşteri Talebi</p><h3 class="stat-card__value mb-0">@Model.ActiveRequests</h3></div></article></div>
+        <div class="col"><article class="stat-card stat-card--danger h-100"><div class="stat-icon-wrapper"><i class="fa fa-phone"></i></div><div><p class="stat-card__label mb-1">İletişim Bekleyen</p><h3 class="stat-card__value mb-0">@Model.AwaitingContact</h3></div></article></div>
+        <div class="col"><article class="stat-card stat-card--primary h-100"><div class="stat-icon-wrapper"><i class="fa fa-calendar-check"></i></div><div><p class="stat-card__label mb-1">Bugün Güncellenen</p><h3 class="stat-card__value mb-0">@Model.UpdatedToday</h3></div></article></div>
+    </div>
+    <div class="row g-4">
+        <div class="col-xl-7"><div class="bg-white rounded p-4 shadow-sm h-100"><div class="d-flex justify-content-between mb-3"><h6 class="mb-0">Son Atanan Talepler</h6><a href="/EstateAgent/AssignedRequests/Index" class="small">Tümünü gör</a></div>
+            @if (!Model.RecentRequests.Any()) { <div class="agent-empty-state"><i class="fa fa-inbox"></i><p>Henüz atanmış talep yok.</p></div> }
+            @foreach (var item in Model.RecentRequests) { <div class="agent-list-row"><div><strong>@item.Title</strong><small>@item.NameSurname · @item.District / @item.City</small></div><div class="text-end"><span class="badge badge-soft-primary">@StatusText(item.Status)</span><a href="/EstateAgent/AssignedRequests/Index" class="btn btn-sm btn-link d-block p-0 mt-1">Süreci aç</a></div></div> }
+        </div></div>
+        <div class="col-xl-5"><div class="bg-white rounded p-4 shadow-sm h-100"><div class="d-flex justify-content-between mb-3"><h6 class="mb-0">Son İlanlarım</h6><a href="/EstateAgent/MyAdverts/Index" class="small">Tümünü gör</a></div>
+            @if (!Model.RecentProducts.Any()) { <div class="agent-empty-state"><i class="fa fa-home"></i><p>Henüz ilanınız yok.</p></div> }
+            @foreach (var item in Model.RecentProducts) { <div class="agent-list-row"><div><strong>@item.Title</strong><small>@item.District / @item.City · @item.Price.ToString("N0") ₺</small></div><span class="badge @(item.IsApproved ? "badge-soft-success" : "badge-soft-secondary")">@(item.IsApproved ? "Yayında" : "Taslak")</span></div> }
+        </div></div>
+    </div>
+</div>
