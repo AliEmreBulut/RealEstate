@@ -2,6 +2,8 @@ using Dapper;
 using Microsoft.AspNetCore.Mvc;
 using RealEstate_Dapper_Api.Dtos.RegisterDtos;
 using RealEstate_Dapper_Api.Models.DapperContext;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.Authorization;
 
 namespace RealEstate_Dapper_Api.Controllers
 {
@@ -17,44 +19,39 @@ namespace RealEstate_Dapper_Api.Controllers
         }
 
         [HttpPost]
+        [AllowAnonymous]
+        [EnableRateLimiting("Register")]
         public async Task<IActionResult> CreateUser(CreateRegisterDto createRegisterDto)
         {
             if (!ModelState.IsValid) return BadRequest(ModelState);
-            if (string.IsNullOrWhiteSpace(createRegisterDto.Username) || string.IsNullOrWhiteSpace(createRegisterDto.Password))
-            {
-                return BadRequest("Kullanıcı adı veya şifre boş bırakılamaz.");
-            }
 
             using (var connection = _context.CreateConnection())
             {
-                string checkQuery = "SELECT COUNT(1) FROM AppUser WHERE Username = @username";
-                int existingCount = await connection.ExecuteScalarAsync<int>(checkQuery, new { username = createRegisterDto.Username });
+                string checkQuery = "SELECT COUNT(1) FROM AppUser WHERE Username = @username OR Email = @email";
+                int existingCount = await connection.ExecuteScalarAsync<int>(
+                    checkQuery,
+                    new
+                    {
+                        username = createRegisterDto.Username.Trim(),
+                        email = createRegisterDto.Email.Trim()
+                    }
+                );
                 if (existingCount > 0)
                 {
-                    return BadRequest("Bu kullanıcı adı zaten kullanılmaktadır.");
+                    return BadRequest("Bu kullanıcı adı veya e-posta adresi zaten kullanılmaktadır.");
                 }
 
-                try
+                const string insertQuery =
+                    "INSERT INTO AppUser (NameSurname, Username, Email, PhoneNumber, Password, RoleType, IsActive) "
+                    + "VALUES (@nameSurname, @username, @email, @phoneNumber, @password, 2, 1)";
+                await connection.ExecuteAsync(insertQuery, new
                 {
-                    string insertQuery = "INSERT INTO AppUser (Name, Username, Email, PhoneNumber, Password, UserRole) VALUES (@name, @username, @email, @phoneNumber, @password, 2)";
-                    await connection.ExecuteAsync(insertQuery, new
-                    {
-                        name = createRegisterDto.Name ?? createRegisterDto.Username,
-                        username = createRegisterDto.Username,
-                        email = createRegisterDto.Email ?? "",
-                        phoneNumber = createRegisterDto.PhoneNumber ?? "",
-                        password = createRegisterDto.Password
-                    });
-                }
-                catch
-                {
-                    string fallbackQuery = "INSERT INTO AppUser (Username, Password, UserRole) VALUES (@username, @password, 2)";
-                    await connection.ExecuteAsync(fallbackQuery, new
-                    {
-                        username = createRegisterDto.Username,
-                        password = createRegisterDto.Password
-                    });
-                }
+                    nameSurname = createRegisterDto.Name.Trim(),
+                    username = createRegisterDto.Username.Trim(),
+                    email = createRegisterDto.Email.Trim(),
+                    phoneNumber = createRegisterDto.PhoneNumber.Trim(),
+                    password = BCrypt.Net.BCrypt.HashPassword(createRegisterDto.Password)
+                });
 
                 return Ok("Kullanıcı kaydı başarıyla oluşturuldu.");
             }

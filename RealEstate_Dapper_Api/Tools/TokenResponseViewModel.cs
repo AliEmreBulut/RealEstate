@@ -1,4 +1,4 @@
-﻿namespace RealEstate_Dapper_Api.Tools
+namespace RealEstate_Dapper_Api.Tools
 {
     public class TokenResponseViewModel
     {
@@ -8,7 +8,7 @@
             ExpireDate = expireDate;
         }
 
-        public string Token { get; set; }
+        public string Token { get; set; } = string.Empty;
         public DateTime ExpireDate { get; set; }
     }
 }
