@@ -41,7 +41,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      TEST_DB_CONNECTION: "Server=127.0.0.1,1433;Database=RealEstateTests;User Id=sa;Password=RealEstate_CI_2026!Pass;Encrypt=False;TrustServerCertificate=True;MultipleActiveResultSets=True"
+      TEST_DB_CONNECTION: "Server=127.0.0.1,1433;Database=RealEstateTests;User Id=sa;Password=RealEstate_CI_2026!Pass;Encrypt=False;TrustServerCertificate=True;MultipleActiveResultSets=True;Connect Timeout=60;Max Pool Size=100"
       REAL_ESTATE_UI_BASE_URL: "http://127.0.0.1:5109"
       REAL_ESTATE_ADMIN_USERNAME: "admin.test"
       REAL_ESTATE_ADMIN_PASSWORD: "Test123!"

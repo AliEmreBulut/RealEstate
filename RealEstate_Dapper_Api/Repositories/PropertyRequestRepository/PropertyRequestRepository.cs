@@ -43,7 +43,7 @@ namespace RealEstate_Dapper_Api.Repositories.PropertyRequestRepository
             using (var connection = _context.CreateConnection())
             {
                 connection.Open();
-                using var transaction = connection.BeginTransaction();
+                using var transaction = connection.BeginTransaction(IsolationLevel.ReadCommitted);
                 try
                 {
                     var recentDuplicateExists = await connection.ExecuteScalarAsync<bool>(
@@ -63,7 +63,8 @@ namespace RealEstate_Dapper_Api.Repositories.PropertyRequestRepository
                         ) THEN CAST(1 AS BIT) ELSE CAST(0 AS BIT) END;
                         """,
                         parameters,
-                        transaction);
+                        transaction,
+                        commandTimeout: 60);
 
                     if (recentDuplicateExists)
                     {
@@ -71,14 +72,14 @@ namespace RealEstate_Dapper_Api.Repositories.PropertyRequestRepository
                         return false;
                     }
 
-                    var requestId = await connection.QuerySingleAsync<int>(query, parameters, transaction);
+                    var requestId = await connection.QuerySingleAsync<int>(query, parameters, transaction, commandTimeout: 60);
                     await connection.ExecuteAsync(
                         """
                            INSERT INTO PropertyRequestStatusHistory
                            (PropertyRequestId, OldStatus, NewStatus, ChangedByUserId, CustomerMessage)
                            VALUES (@requestId, NULL, 'Pending', @userId, N'Talebiniz sisteme alındı.');
                            """,
-                        new { requestId, userId = createPropertyRequestDto.AppUserId }, transaction);
+                        new { requestId, userId = createPropertyRequestDto.AppUserId }, transaction, commandTimeout: 60);
                     transaction.Commit();
                     return true;
                 }

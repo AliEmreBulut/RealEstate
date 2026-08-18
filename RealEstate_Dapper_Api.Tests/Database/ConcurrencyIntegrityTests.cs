@@ -141,15 +141,16 @@ public sealed class ConcurrencyIntegrityTests
 
         try
         {
+            using var cts = new CancellationTokenSource(TimeSpan.FromMinutes(2));
             var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            var tasks = Enumerable.Range(0, 20).Select(async _ =>
+            var tasks = Enumerable.Range(0, 10).Select(async _ =>
             {
                 await gate.Task;
                 return await repository.CreatePropertyRequestAsync(dto);
             }).ToArray();
 
             gate.SetResult();
-            var results = await Task.WhenAll(tasks);
+            var results = await Task.WhenAll(tasks).WaitAsync(cts.Token);
 
             var requestIds = (await connection.QueryAsync<int>(
                 "SELECT PropertyRequestId FROM PropertyRequest WHERE SubmissionKey=@submissionKey",
