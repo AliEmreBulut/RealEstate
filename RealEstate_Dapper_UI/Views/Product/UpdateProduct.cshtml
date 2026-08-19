@@ -24,7 +24,7 @@
 
                 <div asp-validation-summary="All" class="text-danger mb-3"></div>
 
-                <form method="post">
+                <form method="post" enctype="multipart/form-data">
                     <input type="hidden" asp-for="ProductID" />
                     <input type="hidden" asp-for="IsApproved" />
 
@@ -74,38 +74,51 @@
                                 <input type="text" asp-for="Address" class="form-control" placeholder="Örn: Caferağa Mah. Moda Cad. No: 12" />
                             </div>
                             <div class="col-md-12">
-                                <label class="form-label small fw-semibold text-secondary">Kapak Fotoğrafı URL</label>
-                                <input type="text" asp-for="CoverImage" class="form-control" placeholder="https://..." />
+                                <label class="form-label small fw-semibold text-secondary">Kapak Fotoğrafı</label>
+                                @if (!string.IsNullOrWhiteSpace(Model?.CoverImage))
+                                {
+                                    <div class="mb-2">
+                                        <span class="small text-muted d-block mb-1">Mevcut kapak:</span>
+                                        <div class="border rounded overflow-hidden d-inline-block" style="width:120px;height:120px;">
+                                            <img src="@Model.CoverImage" class="w-100 h-100" style="object-fit:cover;" />
+                                        </div>
+                                    </div>
+                                }
+                                <input type="file" name="CoverImageFile" id="CoverImageFile" class="form-control" accept="image/*" />
+                                <small class="text-muted mt-1 d-block">Yeni bir dosya seçerseniz mevcut kapak değiştirilir. Boş bırakırsanız mevcut kapak korunur.</small>
+                                <div id="cover-preview" class="mt-2"></div>
                             </div>
                         </div>
                     </div>
 
                     <div class="card border-0 bg-light p-3 mb-4 rounded-3">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <h6 class="text-dark fw-bold mb-0"><i class="fa fa-images text-primary me-2"></i>İlan Galeri Fotoğrafları</h6>
-                            <button type="button" class="btn btn-outline-primary btn-sm rounded-2" id="btn-add-image">
-                                <i class="fa fa-plus me-1"></i> Yeni Fotoğraf Ekle
-                            </button>
-                        </div>
-                        <div id="image-container">
-                            @if(images.Count > 0)
-                            {
-                                foreach(var img in images)
-                                {
-                                    <div class="input-group mb-2 image-row">
-                                        <input type="text" name="Images" class="form-control" value="@img" placeholder="Fotoğraf URL'si" />
-                                        <button type="button" class="btn btn-outline-danger btn-remove-image"><i class="fa fa-trash"></i> Sil</button>
-                                    </div>
-                                }
-                            }
-                            else
-                            {
-                                <div class="input-group mb-2 image-row">
-                                    <input type="text" name="Images" class="form-control" placeholder="Fotoğraf URL'si" />
-                                    <button type="button" class="btn btn-outline-danger btn-remove-image"><i class="fa fa-trash"></i> Sil</button>
+                        <h6 class="text-dark fw-bold mb-3"><i class="fa fa-images text-primary me-2"></i>İlan Galeri Fotoğrafları</h6>
+
+                        @if(images.Count > 0)
+                        {
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold text-secondary">Mevcut Fotoğraflar</label>
+                                <div id="existing-images-container" class="d-flex flex-wrap gap-2">
+                                    @foreach(var img in images)
+                                    {
+                                        <div class="position-relative border rounded overflow-hidden existing-image-card" style="width:110px;height:110px;">
+                                            <img src="@img" class="w-100 h-100" style="object-fit:cover;" />
+                                            <input type="hidden" name="ExistingImages" value="@img" />
+                                            <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-1 btn-remove-existing" style="line-height:1;padding:2px 5px;font-size:0.7rem;opacity:0.85;" title="Kaldır">
+                                                <i class="fa fa-times"></i>
+                                            </button>
+                                        </div>
+                                    }
                                 </div>
-                            }
+                            </div>
+                        }
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-secondary">Yeni Fotoğraf Ekle</label>
+                            <input type="file" name="GalleryImages" id="GalleryImages" class="form-control" multiple accept="image/*" />
+                            <small class="text-muted mt-1 d-block">Desteklenen formatlar: JPG, PNG, GIF, WebP. Maks. 10 MB/dosya.</small>
                         </div>
+                        <div id="gallery-preview-container" class="d-flex flex-wrap gap-2"></div>
                     </div>
 
                     <div class="card border-0 bg-light p-3 mb-4 rounded-3">
@@ -306,16 +319,47 @@
             $("#CategoryID").change(toggleFields);
             toggleFields();
 
-            $("#btn-add-image").click(function () {
-                var newRow = '<div class="input-group mb-2 image-row">' +
-                             '<input type="text" name="Images" class="form-control" placeholder="Fotoğraf URL\'si" />' +
-                             '<button type="button" class="btn btn-outline-danger btn-remove-image"><i class="fa fa-trash"></i> Sil</button>' +
-                             '</div>';
-                $("#image-container").append(newRow);
+            // Mevcut görseli kaldır
+            $(document).on("click", ".btn-remove-existing", function () {
+                $(this).closest(".existing-image-card").fadeOut(200, function () { $(this).remove(); });
             });
 
-            $(document).on("click", ".btn-remove-image", function () {
-                $(this).closest(".image-row").remove();
+            // Yeni galeri fotoğrafı önizleme
+            $("#GalleryImages").on("change", function () {
+                var container = $("#gallery-preview-container");
+                container.empty();
+                var files = this.files;
+                if (!files || files.length === 0) return;
+
+                for (var i = 0; i < files.length; i++) {
+                    (function (file, index) {
+                        if (!file.type.startsWith("image/")) return;
+                        var reader = new FileReader();
+                        reader.onload = function (e) {
+                            var card = $('<div class="position-relative border rounded overflow-hidden" style="width:100px;height:100px;">' +
+                                '<img src="' + e.target.result + '" class="w-100 h-100" style="object-fit:cover;" />' +
+                                '<span class="position-absolute bottom-0 start-0 end-0 bg-dark bg-opacity-50 text-white text-center small text-truncate px-1">' + file.name + '</span>' +
+                                '</div>');
+                            container.append(card);
+                        };
+                        reader.readAsDataURL(file);
+                    })(files[i], i);
+                }
+            });
+
+            // Kapak fotoğrafı önizleme
+            $("#CoverImageFile").on("change", function () {
+                var preview = $("#cover-preview");
+                preview.empty();
+                var file = this.files[0];
+                if (!file || !file.type.startsWith("image/")) return;
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    preview.html('<div class="border rounded overflow-hidden d-inline-block" style="width:120px;height:120px;">' +
+                        '<img src="' + e.target.result + '" class="w-100 h-100" style="object-fit:cover;" />' +
+                        '</div>');
+                };
+                reader.readAsDataURL(file);
             });
         });
     </script>

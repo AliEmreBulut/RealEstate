@@ -14,10 +14,12 @@ namespace RealEstate_Dapper_UI.Controllers
     public class ProductController : Controller
     {
         private readonly IApiService _apiService;
+        private readonly IWebHostEnvironment _env;
 
-        public ProductController(IApiService apiService)
+        public ProductController(IApiService apiService, IWebHostEnvironment env)
         {
             _apiService = apiService;
+            _env = env;
         }
 
         private async Task LoadDropdownsAsync()
@@ -40,6 +42,70 @@ namespace RealEstate_Dapper_UI.Controllers
             {
                 // Dropdown yükleme hatası oluşursa boş kalır
             }
+        }
+
+        /// <summary>
+        /// Yüklenen dosyaları wwwroot/uploads/properties/ altına GUID ile kaydeder,
+        /// göreli yol listesini döndürür.
+        /// </summary>
+        private async Task<List<string>> SaveGalleryImagesAsync(List<IFormFile>? files)
+        {
+            var savedPaths = new List<string>();
+            if (files == null || files.Count == 0) return savedPaths;
+
+            var uploadDir = Path.Combine(_env.WebRootPath, "uploads", "properties");
+            Directory.CreateDirectory(uploadDir);
+
+            var allowedExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+                { ".jpg", ".jpeg", ".png", ".gif", ".webp", ".bmp" };
+
+            foreach (var file in files)
+            {
+                if (file.Length == 0) continue;
+
+                var extension = Path.GetExtension(file.FileName);
+                if (!allowedExtensions.Contains(extension)) continue;
+
+                // Dosya boyutu kontrolü (max 10 MB)
+                if (file.Length > 10 * 1024 * 1024) continue;
+
+                var uniqueName = $"{Guid.NewGuid()}{extension}";
+                var filePath = Path.Combine(uploadDir, uniqueName);
+
+                using (var stream = new FileStream(filePath, FileMode.Create))
+                {
+                    await file.CopyToAsync(stream);
+                }
+
+                savedPaths.Add($"/uploads/properties/{uniqueName}");
+            }
+            return savedPaths;
+        }
+
+        /// <summary>
+        /// Tek bir dosyayı wwwroot/uploads/properties/ altına GUID ile kaydeder,
+        /// göreli yolu döndürür. Geçersizse null döner.
+        /// </summary>
+        private async Task<string?> SaveSingleImageAsync(IFormFile? file)
+        {
+            if (file == null || file.Length == 0) return null;
+
+            var allowedExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+                { ".jpg", ".jpeg", ".png", ".gif", ".webp", ".bmp" };
+            var extension = Path.GetExtension(file.FileName);
+            if (!allowedExtensions.Contains(extension)) return null;
+            if (file.Length > 10 * 1024 * 1024) return null;
+
+            var uploadDir = Path.Combine(_env.WebRootPath, "uploads", "properties");
+            Directory.CreateDirectory(uploadDir);
+
+            var uniqueName = $"{Guid.NewGuid()}{extension}";
+            var filePath = Path.Combine(uploadDir, uniqueName);
+            using (var stream = new FileStream(filePath, FileMode.Create))
+            {
+                await file.CopyToAsync(stream);
+            }
+            return $"/uploads/properties/{uniqueName}";
         }
 
         public async Task<IActionResult> Index(int page = 1)
@@ -73,12 +139,31 @@ namespace RealEstate_Dapper_UI.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateProduct(CreateProductDto createProductDtos)
+        public async Task<IActionResult> CreateProduct(CreateProductDto createProductDtos, IFormFile? CoverImageFile, List<IFormFile>? GalleryImages)
         {
             if (!ModelState.IsValid)
             {
                 await LoadDropdownsAsync();
                 return View(createProductDtos);
+            }
+
+            // Kapak fotoğrafını kaydet
+            var coverPath = await SaveSingleImageAsync(CoverImageFile);
+            if (coverPath != null)
+            {
+                createProductDtos.CoverImage = coverPath;
+            }
+
+            // Galeri görsellerini kaydet
+            var uploadedPaths = await SaveGalleryImagesAsync(GalleryImages);
+            if (uploadedPaths.Count > 0)
+            {
+                createProductDtos.Images = uploadedPaths;
+
+                if (string.IsNullOrWhiteSpace(createProductDtos.CoverImage))
+                {
+                    createProductDtos.CoverImage = uploadedPaths[0];
+                }
             }
             
             var isAgent = User.IsInRole("Agent");
@@ -121,26 +206,29 @@ namespace RealEstate_Dapper_UI.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> SetApproval(int id, bool isApproved, string? returnUrl = null)
         {
+            var isAjax = Request.Headers["X-Requested-With"] == "XMLHttpRequest"
+                      || Request.Headers.Accept.ToString().Contains("application/json");
+
             try
             {
-                var (message, error) = await _apiService.PutAsync<object, string>(
-                    $"Products/{id}/approval",
-                    new { isApproved });
+                var (message, error) = await _apiService.PutAsync<object, string>($"Products/{id}/approval", new { isApproved });
+                var text = message ?? (isApproved ? "İlan yayına alındı." : "İlan yayından kaldırıldı.");
 
-                if (string.IsNullOrWhiteSpace(error))
-                    TempData["success"] = message ?? (isApproved ? "İlan yayına alındı." : "İlan yayından kaldırıldı.");
-                else
-                    TempData["error"] = error;
+                if (isAjax)
+                    return Json(new { success = string.IsNullOrWhiteSpace(error), isApproved, message = error ?? text });
+
+                TempData[string.IsNullOrWhiteSpace(error) ? "success" : "error"] = error ?? text;
             }
             catch (Exception ex)
             {
-                TempData["error"] = $"Yayın durumu güncellenirken hata oluştu: {ex.Message}";
+                var errMsg = $"Yayın durumu güncellenirken hata oluştu: {ex.Message}";
+                if (isAjax) return Json(new { success = false, message = errMsg });
+                TempData["error"] = errMsg;
             }
 
-            if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl))
-                return Redirect(returnUrl);
-
-            return RedirectToAction(nameof(Index));
+            return !string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl)
+                ? Redirect(returnUrl)
+                : RedirectToAction(nameof(Index));
         }
 
         [HttpGet]
@@ -162,12 +250,37 @@ namespace RealEstate_Dapper_UI.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> UpdateProduct(UpdateProductDto updateProductDtos)
+        public async Task<IActionResult> UpdateProduct(UpdateProductDto updateProductDtos, IFormFile? CoverImageFile, List<IFormFile>? GalleryImages, List<string>? ExistingImages)
         {
             if (!ModelState.IsValid)
             {
                 await LoadDropdownsAsync();
                 return View(updateProductDtos);
+            }
+
+            // Kapak fotoğrafını kaydet
+            var coverPath = await SaveSingleImageAsync(CoverImageFile);
+            if (coverPath != null)
+            {
+                updateProductDtos.CoverImage = coverPath;
+            }
+
+            // Galeri görsellerini birleştir
+            var allImages = new List<string>();
+
+            if (ExistingImages != null)
+            {
+                allImages.AddRange(ExistingImages.Where(x => !string.IsNullOrWhiteSpace(x)));
+            }
+
+            var uploadedPaths = await SaveGalleryImagesAsync(GalleryImages);
+            allImages.AddRange(uploadedPaths);
+
+            updateProductDtos.Images = allImages.Count > 0 ? allImages : null;
+
+            if (string.IsNullOrWhiteSpace(updateProductDtos.CoverImage) && allImages.Count > 0)
+            {
+                updateProductDtos.CoverImage = allImages[0];
             }
             
             var isAgent = User.IsInRole("Agent");

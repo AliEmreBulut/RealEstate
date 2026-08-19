@@ -24,7 +24,7 @@
 
                 <div asp-validation-summary="All" class="text-danger mb-3"></div>
 
-                <form method="post">
+                <form method="post" enctype="multipart/form-data">
                     <div class="card border-0 bg-light p-3 mb-4 rounded-3">
                         <h6 class="text-dark fw-bold mb-3"><i class="fa fa-info-circle text-primary me-2"></i>Temel İlan Bilgileri</h6>
                         <div class="row g-3">
@@ -71,25 +71,22 @@
                                 <input type="text" asp-for="Address" class="form-control" placeholder="Örn: Caferağa Mah. Moda Cad. No: 12" />
                             </div>
                             <div class="col-md-12">
-                                <label class="form-label small fw-semibold text-secondary">Kapak Fotoğrafı URL</label>
-                                <input type="text" asp-for="CoverImage" class="form-control" placeholder="https://..." />
+                                <label class="form-label small fw-semibold text-secondary">Kapak Fotoğrafı</label>
+                                <input type="file" name="CoverImageFile" id="CoverImageFile" class="form-control" accept="image/*" />
+                                <small class="text-muted mt-1 d-block">Boş bırakırsanız galeri ilk görseli kapak olarak kullanılır.</small>
+                                <div id="cover-preview" class="mt-2"></div>
                             </div>
                         </div>
                     </div>
 
                     <div class="card border-0 bg-light p-3 mb-4 rounded-3">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <h6 class="text-dark fw-bold mb-0"><i class="fa fa-images text-primary me-2"></i>İlan Galeri Fotoğrafları (İsteğe Bağlı)</h6>
-                            <button type="button" class="btn btn-outline-primary btn-sm rounded-2" id="btn-add-image">
-                                <i class="fa fa-plus me-1"></i> Yeni Fotoğraf Ekle
-                            </button>
+                        <h6 class="text-dark fw-bold mb-3"><i class="fa fa-images text-primary me-2"></i>İlan Galeri Fotoğrafları (İsteğe Bağlı)</h6>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-secondary">Bilgisayarınızdan birden fazla fotoğraf seçebilirsiniz</label>
+                            <input type="file" name="GalleryImages" id="GalleryImages" class="form-control" multiple accept="image/*" />
+                            <small class="text-muted mt-1 d-block">Desteklenen formatlar: JPG, PNG, GIF, WebP. Maks. 10 MB/dosya.</small>
                         </div>
-                        <div id="image-container">
-                            <div class="input-group mb-2 image-row">
-                                <input type="text" name="Images" class="form-control" placeholder="Fotoğraf URL'si" />
-                                <button type="button" class="btn btn-outline-danger btn-remove-image"><i class="fa fa-trash"></i> Sil</button>
-                            </div>
-                        </div>
+                        <div id="gallery-preview-container" class="d-flex flex-wrap gap-2"></div>
                     </div>
 
                     <div class="card border-0 bg-light p-3 mb-4 rounded-3">
@@ -291,16 +288,42 @@
             $("#CategoryID").change(toggleFields);
             toggleFields();
 
-            $("#btn-add-image").click(function () {
-                var newRow = '<div class="input-group mb-2 image-row">' +
-                             '<input type="text" name="Images" class="form-control" placeholder="Fotoğraf URL\'si" />' +
-                             '<button type="button" class="btn btn-outline-danger btn-remove-image"><i class="fa fa-trash"></i> Sil</button>' +
-                             '</div>';
-                $("#image-container").append(newRow);
+            // Galeri fotoğrafı önizleme
+            $("#GalleryImages").on("change", function () {
+                var container = $("#gallery-preview-container");
+                container.empty();
+                var files = this.files;
+                if (!files || files.length === 0) return;
+
+                for (var i = 0; i < files.length; i++) {
+                    (function (file, index) {
+                        if (!file.type.startsWith("image/")) return;
+                        var reader = new FileReader();
+                        reader.onload = function (e) {
+                            var card = $('<div class="position-relative border rounded overflow-hidden" style="width:100px;height:100px;">' +
+                                '<img src="' + e.target.result + '" class="w-100 h-100" style="object-fit:cover;" />' +
+                                '<span class="position-absolute bottom-0 start-0 end-0 bg-dark bg-opacity-50 text-white text-center small text-truncate px-1">' + file.name + '</span>' +
+                                '</div>');
+                            container.append(card);
+                        };
+                        reader.readAsDataURL(file);
+                    })(files[i], i);
+                }
             });
 
-            $(document).on("click", ".btn-remove-image", function () {
-                $(this).closest(".image-row").remove();
+            // Kapak fotoğrafı önizleme
+            $("#CoverImageFile").on("change", function () {
+                var preview = $("#cover-preview");
+                preview.empty();
+                var file = this.files[0];
+                if (!file || !file.type.startsWith("image/")) return;
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    preview.html('<div class="border rounded overflow-hidden d-inline-block" style="width:120px;height:120px;">' +
+                        '<img src="' + e.target.result + '" class="w-100 h-100" style="object-fit:cover;" />' +
+                        '</div>');
+                };
+                reader.readAsDataURL(file);
             });
         });
     </script>
