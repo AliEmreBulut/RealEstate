@@ -8,13 +8,13 @@
                     <div class="most-searches">
                         <h4>Sık Arananlar</h4>
                         <ul>
-                            <li><a href="#link">Villa</a></li>
-                            <li><a href="#link">Daire</a></li>
-                            <li><a href="#link">Yazlık</a></li>
+                            <li><a href="javascript:void(0)" onclick="searchQuick('Villa')">Villa</a></li>
+                            <li><a href="javascript:void(0)" onclick="searchQuick('Daire')">Daire</a></li>
+                            <li><a href="javascript:void(0)" onclick="searchQuick('Yazlık')">Yazlık</a></li>
                         </ul>
                     </div>
-                    <form action="/Property/PropertyListWithSearch" class="w3l-cover-3-gd" method="GET">
-                        <input type="search" name="searchKeyValue" placeholder="Anahtar kelimeyi giriniz">
+                    <form action="/Property/PropertyListWithSearch" class="w3l-cover-3-gd" method="GET" id="search-form-quick">
+                        <input type="search" name="searchKeyValue" id="searchKeyValueInput" placeholder="Anahtar kelimeyi giriniz">
                         <span class="input-group-btn">
                             <select class="btn btn-default" name="propertyCategoryId" asp-items="@ViewBag.Categories">
                                 <option value="0" selected="">Tüm Kategoriler</option>
@@ -35,3 +35,10 @@
         </div>
     </div>
 </section>
+
+<script>
+    function searchQuick(term) {
+        document.getElementById('searchKeyValueInput').value = term;
+        document.getElementById('search-form-quick').submit();
+    }
+</script>
