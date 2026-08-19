@@ -1,10 +1,27 @@
 /* Real Estate admin uygulamasına ait stiller.
    Dashmin vendor dosyalarından sonra, yalnız admin/agent layoutlarında yüklenir. */
 
+
+html {
+    scrollbar-gutter: stable;
+    overflow-y: scroll;
+}
+
 [data-ui="admin"],
 [data-ui="agent"] {
     --admin-action-muted: #6c757d;
     --admin-action-border: #dee2e6;
+}
+
+:is([data-ui="admin"], [data-ui="agent"]) .container-xxl,
+:is([data-ui="admin"], [data-ui="agent"]) .container-fluid {
+    max-width: 100% !important;
+    width: 100% !important;
+}
+
+[data-ui="admin"] .content,
+[data-ui="agent"] .content {
+    min-width: 0;
 }
 
 .badge-soft-primary {
@@ -66,24 +83,48 @@
     border-color: #f5c2c7;
 }
 
-.text-muted-gray { color: #8c98a4 !important; }
-.table-col-num { width: 50px; }
-.table-col-actions { width: 100px; }
-.table-col-actions-lg { width: 130px; }
-.text-truncate-280 { max-width: 280px; }
-.text-truncate-400 { max-width: 400px; }
-.avatar-thumb-sm { width: 28px; height: 28px; object-fit: cover; }
-.avatar-thumb-md { width: 42px; height: 42px; object-fit: cover; }
-.avatar-thumb-lg { width: 48px; height: 48px; object-fit: cover; }
-.avatar-modal-sm { width: 24px; height: 24px; object-fit: cover; }
-.product-modal-img { max-height: 230px; object-fit: cover; }
-.badge-fixed-width { min-width: 75px; display: inline-block; text-align: center; }
+.text-muted-gray {
+    color: #8c98a4 !important;
+}
+
+.avatar-thumb-xs {
+    width: 24px;
+    height: 24px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.avatar-thumb-sm {
+    width: 32px;
+    height: 32px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.avatar-thumb-md {
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.avatar-thumb-lg {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.badge-fixed-width {
+    min-width: 70px;
+    display: inline-block;
+    text-align: center;
+}
 
 /* Statistics dashboard */
 :is([data-ui="admin"], [data-ui="agent"]) .statistics-page .stat-card {
     --stat-color: #2563eb;
     --stat-soft-color: rgba(37, 99, 235, 0.12);
-    position: relative;
     display: flex;
     align-items: center;
     gap: 1rem;
@@ -92,20 +133,10 @@
     overflow: hidden;
     background: #fff;
     border: 1px solid rgba(0, 0, 0, 0.05);
+    border-left: 4px solid var(--stat-color);
     border-radius: 12px;
     box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-:is([data-ui="admin"], [data-ui="agent"]) .statistics-page .stat-card::before {
-    position: absolute;
-    top: 1rem;
-    bottom: 1rem;
-    left: 0;
-    width: 3px;
-    border-radius: 0 3px 3px 0;
-    background: var(--stat-color);
-    content: "";
 }
 
 :is([data-ui="admin"], [data-ui="agent"]) .statistics-page .stat-card:hover {
@@ -169,22 +200,90 @@
     --stat-soft-color: rgba(239, 68, 68, 0.12);
 }
 
-@media (prefers-reduced-motion: reduce) {
-    :is([data-ui="admin"], [data-ui="agent"]) .statistics-page .stat-card {
-        transition: none;
-    }
+[data-ui="agent"] .agent-navbar-avatar {
+    display: inline-flex;
+    width: 38px;
+    height: 38px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #009cff;
+    color: #fff;
+    font-weight: 700;
 }
 
-[data-ui="agent"] .agent-navbar-avatar {
-    display: inline-flex; width: 38px; height: 38px; align-items: center; justify-content: center;
-    border-radius: 50%; background: #009cff; color: #fff; font-weight: 700;
+[data-ui="agent"] .agent-sidebar-avatar {
+    display: inline-flex;
+    width: 42px;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #009cff;
+    color: #fff;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(0, 156, 255, .25);
 }
-[data-ui="agent"] .agent-sidebar-avatar { display:inline-flex; width:42px; height:42px; align-items:center; justify-content:center; border-radius:50%; background:#009cff; color:#fff; font-weight:700; box-shadow:0 4px 12px rgba(0,156,255,.25); }
-[data-ui="admin"] .admin-navbar-avatar { display:inline-flex; width:38px; height:38px; align-items:center; justify-content:center; border-radius:50%; background:#009cff; color:#fff; font-weight:700; }
-[data-ui="admin"] .admin-sidebar-avatar { display:inline-flex; width:42px; height:42px; align-items:center; justify-content:center; border-radius:50%; background:#009cff; color:#fff; font-weight:700; box-shadow:0 4px 12px rgba(0,156,255,.25); }
-[data-ui="agent"] .agent-list-row { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.9rem 0; border-bottom:1px solid #eef1f5; }
-[data-ui="agent"] .agent-list-row:last-child { border-bottom:0; }
-[data-ui="agent"] .agent-list-row strong, [data-ui="agent"] .agent-list-row small { display:block; }
-[data-ui="agent"] .agent-list-row small { margin-top:.2rem; color:#747d88; }
-[data-ui="agent"] .agent-empty-state { padding:2.5rem 1rem; text-align:center; color:#8c98a4; }
-[data-ui="agent"] .agent-empty-state i { margin-bottom:.75rem; font-size:2rem; }
+
+[data-ui="admin"] .admin-navbar-avatar {
+    display: inline-flex;
+    width: 38px;
+    height: 38px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #009cff;
+    color: #fff;
+    font-weight: 700;
+}
+
+[data-ui="admin"] .admin-sidebar-avatar {
+    display: inline-flex;
+    width: 42px;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #009cff;
+    color: #fff;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(0, 156, 255, .25);
+}
+
+[data-ui="agent"] .agent-list-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .9rem 0;
+    border-bottom: 1px solid #eef1f5;
+}
+
+[data-ui="agent"] .agent-list-row:last-child {
+    border-bottom: 0;
+}
+
+[data-ui="agent"] .agent-list-row strong,
+[data-ui="agent"] .agent-list-row small {
+    display: block;
+}
+
+[data-ui="agent"] .agent-list-row small {
+    margin-top: .2rem;
+    color: #747d88;
+}
+
+[data-ui="agent"] .agent-empty-state {
+    padding: 2.5rem 1rem;
+    text-align: center;
+    color: #8c98a4;
+}
+
+[data-ui="agent"] .agent-empty-state i {
+    margin-bottom: .75rem;
+    font-size: 2rem;
+}
+@view-transition { navigation: auto; }
+.page-fade-in { animation: fadeInContent 0.22s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+@keyframes fadeInContent { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+

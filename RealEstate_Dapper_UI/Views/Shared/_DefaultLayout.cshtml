@@ -14,7 +14,9 @@
 
     @await Component.InvokeAsync("_NavbarViewComponentPartial")
 
-    @RenderBody()
+    <div class="page-fade-in">
+        @RenderBody()
+    </div>
 
     @await Component.InvokeAsync("_DefaultFooterComponentPartial")
 
