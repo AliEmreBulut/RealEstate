@@ -63,8 +63,19 @@ namespace RealEstate_Dapper_UI.Controllers
             return View(createLoginDto);
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> LogOut()
         {
+            try
+            {
+                await _apiService.PostAsync<object, object>("Session/logout", new { });
+            }
+            catch
+            {
+                // API hatası olsa dahi yerel cookie oturumu sonlandırılmalıdır
+            }
+
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
             TempData["SuccessTitle"] = "Çıkış Başarılı!";
             TempData["SuccessMessage"] = "Oturumunuz başarıyla kapatıldı.";

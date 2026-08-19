@@ -74,6 +74,12 @@ namespace RealEstate_Dapper_UI.Controllers
 
             if (isPasswordChange)
             {
+                if (string.IsNullOrEmpty(updateAppUserDto.CurrentPassword))
+                {
+                    TempData["ErrorMessage"] = "Mevcut şifrenizi girmeniz gerekmektedir.";
+                    return RedirectToAction("Index");
+                }
+
                 if (string.IsNullOrEmpty(updateAppUserDto.ConfirmNewPassword) || updateAppUserDto.NewPassword != updateAppUserDto.ConfirmNewPassword)
                 {
                     TempData["ErrorMessage"] = "Yeni şifreler birbiriyle eşleşmiyor.";
@@ -87,17 +93,18 @@ namespace RealEstate_Dapper_UI.Controllers
                 NameSurname = updateAppUserDto.NameSurname,
                 Email = updateAppUserDto.Email,
                 PhoneNumber = updateAppUserDto.PhoneNumber,
+                CurrentPassword = isPasswordChange ? updateAppUserDto.CurrentPassword : null,
                 Password = isPasswordChange ? updateAppUserDto.NewPassword : null
             };
 
-            var isSuccess = await _apiService.PutAsync("AppUsers", apiDto);
-            if (isSuccess)
+            var (result, errorMessage) = await _apiService.PutAsync<object, string>("AppUsers", apiDto);
+            if (string.IsNullOrEmpty(errorMessage))
             {
                 TempData["SuccessMessage"] = isPasswordChange ? "Şifreniz başarıyla güncellendi." : "Kişisel bilgileriniz başarıyla güncellendi.";
             }
             else
             {
-                TempData["ErrorMessage"] = "Bilgileriniz güncellenirken bir hata oluştu.";
+                TempData["ErrorMessage"] = errorMessage;
             }
 
             return RedirectToAction("Index");
