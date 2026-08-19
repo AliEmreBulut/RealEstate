@@ -35,18 +35,18 @@
                 }
 
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
+                    <table class="table table-hover align-middle mb-0 w-100">
                         <thead class="bg-light">
                             <tr class="text-secondary small text-uppercase">
-                                <th scope="col" class="text-center" style="width: 50px;">#</th>
+                                <th scope="col" class="text-center" style="width: 40px;">#</th>
                                 <th scope="col">Müşteri & İletişim</th>
                                 <th scope="col">Talep Edilen İlan</th>
-                                <th scope="col">Konum</th>
-                                <th scope="col">Kategori</th>
-                                <th scope="col">Tarih</th>
-                                <th scope="col">Durum</th>
-                                <th scope="col">Atanan danışman</th>
-                                <th scope="col" style="min-width: 310px;">İşlemler</th>
+                                <th scope="col" class="text-nowrap">Konum</th>
+                                <th scope="col" class="text-nowrap">Kategori</th>
+                                <th scope="col" class="text-nowrap">Tarih</th>
+                                <th scope="col" class="text-nowrap">Durum</th>
+                                <th scope="col" class="text-nowrap">Atanan Danışman</th>
+                                <th scope="col" class="text-end">İşlemler</th>
                             </tr>
                         </thead>
                         <tbody class="border-top-0">
@@ -73,90 +73,99 @@
                                         <td>
                                             <span class="fw-semibold text-dark d-block">@(item.Title ?? "Başlıksız Talep")</span>
                                         </td>
-                                        <td>
+                                        <td class="text-nowrap small text-dark">
                                             <i class="fa fa-map-marker-alt text-muted-gray me-1"></i>
-                                            <span class="text-dark small">@(item.City ?? "-") / @(item.District ?? "-")</span>
+                                            @(item.City ?? "-") / @(item.District ?? "-")
                                         </td>
-                                        <td>
+                                        <td class="text-nowrap">
                                             <span class="badge badge-soft-primary">@(item.CategoryName ?? "Genel")</span>
                                         </td>
-                                        <td>
+                                        <td class="text-nowrap">
                                             <span class="text-muted small">@item.RequestDate.ToString("dd.MM.yyyy HH:mm")</span>
                                         </td>
-                                        <td>
+                                        <td class="text-nowrap">
                                             <span class="badge @(item.Status is "Rejected" or "Cancelled" ? "bg-danger" : item.Status == "Published" ? "bg-success" : "bg-warning text-dark")">@StatusText(item.Status)</span>
                                         </td>
-                                        <td>
+                                        <td class="text-nowrap">
                                             @if (item.AssignedAgentId.HasValue) { <strong class="small">@item.AssignedAgentName</strong> }
                                             else { <span class="text-muted small">Henüz atanmadı</span> }
                                         </td>
-                                        <td>
+                                        <td class="text-end text-nowrap">
                                             @if (item.Status is "Rejected" or "Cancelled")
                                             {
                                                 <span class="text-muted small"><i class="fa fa-lock me-1"></i>İşlem kapatıldı</span>
                                             }
                                             else if (!item.AssignedAgentId.HasValue)
                                             {
-                                                <form asp-action="Assign" method="post" class="row g-1">
-                                                    <input type="hidden" name="id" value="@item.PropertyRequestId" />
-                                                    <div class="col-7">
-                                                        <select name="AgentId" class="form-select form-select-sm" required>
-                                                        <option value="">Danışman seçin</option>
-                                                        @foreach (var agent in agents)
-                                                        {
-                                                            <option value="@agent.EmployeeID">@agent.Name</option>
-                                                        }
+                                                <div class="d-inline-block text-start" style="min-width: 240px;">
+                                                    <form asp-action="Assign" method="post" class="d-flex align-items-center gap-1">
+                                                        <input type="hidden" name="id" value="@item.PropertyRequestId" />
+                                                        <select name="AgentId" class="form-select form-select-sm" required style="min-width: 150px;">
+                                                            <option value="">Danışman seçin</option>
+                                                            @foreach (var agent in agents)
+                                                            {
+                                                                <option value="@agent.EmployeeID">@agent.Name</option>
+                                                            }
                                                         </select>
-                                                    </div>
-                                                    <div class="col-5"><button class="btn btn-sm btn-primary w-100" type="submit">Ata</button></div>
-                                                    <div class="col-12 mt-1">
-                                                        <button class="btn btn-link btn-sm p-0 text-decoration-none" type="button"
+                                                        <button class="btn btn-sm btn-primary text-nowrap" type="submit" style="padding: 0.25rem 0.6rem; font-size: 0.8125rem;">Ata</button>
+                                                    </form>
+                                                    <div class="d-flex justify-content-between align-items-center mt-1">
+                                                        <button class="btn btn-link btn-sm p-0 text-decoration-none small text-muted" type="button"
                                                                 data-bs-toggle="collapse" data-bs-target="#assign-note-@item.PropertyRequestId">
-                                                            <i class="fa fa-plus me-1"></i>Müşteriye not ekle
+                                                            <i class="fa fa-plus me-1"></i>Not ekle
                                                         </button>
-                                                        <div class="collapse mt-1" id="assign-note-@item.PropertyRequestId">
-                                                            <input name="CustomerMessage" class="form-control form-control-sm" maxlength="500" placeholder="Müşterinin göreceği kısa bilgi" />
-                                                        </div>
+                                                        <form asp-controller="AdminPropertyRequest" asp-action="UpdateStatus" method="post" class="d-inline m-0"
+                                                              onsubmit="return confirmAction(event, this, 'Bu ilan talebini reddetmek istediğinize emin misiniz?');">
+                                                            @Html.AntiForgeryToken()
+                                                            <input type="hidden" name="id" value="@item.PropertyRequestId" />
+                                                            <input type="hidden" name="status" value="Rejected" />
+                                                            <button type="submit" class="btn btn-link btn-sm p-0 text-danger text-decoration-none small">
+                                                                <i class="fa fa-times me-1"></i>Reddet
+                                                            </button>
+                                                        </form>
                                                     </div>
-                                                </form>
-                                                <form asp-controller="AdminPropertyRequest" asp-action="UpdateStatus" method="post" class="mt-2"
-                                                      onsubmit="return confirm('Bu ilan talebini reddetmek istediğinize emin misiniz?');">
-                                                    <input type="hidden" name="id" value="@item.PropertyRequestId" />
-                                                    <input type="hidden" name="status" value="Rejected" />
-                                                    <button type="submit" class="btn btn-link btn-sm p-0 text-danger text-decoration-none">
-                                                        <i class="fa fa-times me-1"></i>Talebi reddet
-                                                    </button>
-                                                </form>
+                                                    <div class="collapse mt-1" id="assign-note-@item.PropertyRequestId">
+                                                        <input name="CustomerMessage" class="form-control form-control-sm" maxlength="500" placeholder="Müşterinin göreceği kısa bilgi" />
+                                                    </div>
+                                                </div>
                                             }
                                             else
                                             {
-                                                <div class="d-flex flex-wrap gap-2 align-items-center">
+                                                <div class="d-inline-flex align-items-center justify-content-end gap-1 flex-wrap">
                                                     @if (item.ConvertedProductId.HasValue)
                                                     {
-                                                        <a class="btn btn-sm btn-outline-primary" href="/Product/UpdateProduct/@item.ConvertedProductId">
-                                                            <i class="fa fa-edit me-1"></i>Taslağı aç
+                                                        <a class="btn btn-sm btn-outline-primary d-inline-flex align-items-center justify-content-center" 
+                                                           href="/Product/UpdateProduct/@item.ConvertedProductId"
+                                                           style="min-width: 135px; height: 32px; font-size: 0.8125rem;">
+                                                            <i class="fa fa-edit me-1"></i>Taslağı Aç
                                                         </a>
-                                                    <form asp-controller="Product" asp-action="SetApproval" method="post" class="d-inline"
-                                                          onsubmit="return confirm('@(item.Status == "Published" ? "İlanı yayından kaldırmak" : "Taslağı onaylayıp yayınlamak") istediğinize emin misiniz?');">
-                                                        <input type="hidden" name="id" value="@item.ConvertedProductId" />
-                                                        <input type="hidden" name="isApproved" value="@(item.Status == "Published" ? "false" : "true")" />
-                                                        <input type="hidden" name="returnUrl" value="/AdminPropertyRequest/Index" />
-                                                        <button type="submit" class="btn btn-sm @(item.Status == "Published" ? "btn-outline-warning" : "btn-success")"
-                                                                title="@(item.Status == "Published" ? "Yayından kaldır" : "Onayla ve yayınla")">
-                                                            <i class="fa @(item.Status == "Published" ? "fa-pause" : "fa-check") me-1"></i>
-                                                            @(item.Status == "Published" ? "Yayından kaldır" : "Onayla ve yayınla")
-                                                        </button>
-                                                    </form>
+                                                        <form asp-controller="Product" asp-action="SetApproval" method="post" class="d-inline m-0"
+                                                              onsubmit="return confirmAction(event, this, '@(item.Status == "Published" ? "İlanı yayından kaldırmak" : "Taslağı onaylayıp yayınlamak") istediğinize emin misiniz?');">
+                                                            @Html.AntiForgeryToken()
+                                                            <input type="hidden" name="id" value="@item.ConvertedProductId" />
+                                                            <input type="hidden" name="isApproved" value="@(item.Status == "Published" ? "false" : "true")" />
+                                                            <input type="hidden" name="returnUrl" value="/AdminPropertyRequest/Index" />
+                                                            <button type="submit" 
+                                                                    class="btn btn-sm @(item.Status == "Published" ? "btn-outline-warning" : "btn-success") d-inline-flex align-items-center justify-content-center"
+                                                                    style="min-width: 135px; height: 32px; font-size: 0.8125rem;"
+                                                                    title="@(item.Status == "Published" ? "Yayından kaldır" : "Onayla ve yayınla")">
+                                                                <i class="fa @(item.Status == "Published" ? "fa-pause" : "fa-check") me-1"></i>
+                                                                @(item.Status == "Published" ? "Yayından Kaldır" : "Yayınla")
+                                                            </button>
+                                                        </form>
                                                     }
                                                     else
                                                     {
-                                                        <span class="badge bg-light text-secondary border">Taslak hazırlanıyor</span>
+                                                        <span class="badge bg-light text-secondary border d-inline-flex align-items-center justify-content-center" style="min-width: 135px; height: 32px;">Taslak hazırlanıyor</span>
                                                     }
 
                                                     @if (item.Status != "Published")
                                                     {
-                                                        <button class="btn btn-sm btn-light border" type="button"
-                                                                data-bs-toggle="collapse" data-bs-target="#other-actions-@item.PropertyRequestId">
+                                                        <button class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center justify-content-center" 
+                                                                type="button"
+                                                                style="height: 32px; font-size: 0.8125rem; padding: 0 10px;"
+                                                                data-bs-toggle="collapse" 
+                                                                data-bs-target="#other-actions-@item.PropertyRequestId">
                                                             Diğer <i class="fa fa-chevron-down ms-1"></i>
                                                         </button>
                                                     }
@@ -164,10 +173,11 @@
 
                                                 @if (item.Status != "Published")
                                                 {
-                                                    <div class="collapse mt-2" id="other-actions-@item.PropertyRequestId">
+                                                    <div class="collapse mt-2 text-start" id="other-actions-@item.PropertyRequestId">
                                                         <div class="border rounded bg-light p-2">
                                                             <div class="small fw-semibold text-secondary mb-2">Danışmanı değiştir</div>
                                                             <form asp-action="Assign" method="post" class="row g-1">
+                                                                @Html.AntiForgeryToken()
                                                                 <input type="hidden" name="id" value="@item.PropertyRequestId" />
                                                                 <div class="col-7">
                                                                     <select name="AgentId" class="form-select form-select-sm" required>
@@ -183,7 +193,8 @@
                                                             </form>
                                                             <hr class="my-2" />
                                                             <form asp-controller="AdminPropertyRequest" asp-action="UpdateStatus" method="post"
-                                                                  onsubmit="return confirm('Bu ilan talebini reddetmek istediğinize emin misiniz?');">
+                                                                  onsubmit="return confirmAction(event, this, 'Bu ilan talebini reddetmek istediğinize emin misiniz?');">
+                                                                @Html.AntiForgeryToken()
                                                                 <input type="hidden" name="id" value="@item.PropertyRequestId" />
                                                                 <input type="hidden" name="status" value="Rejected" />
                                                                 <button type="submit" class="btn btn-sm btn-outline-danger w-100">

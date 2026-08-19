@@ -59,16 +59,16 @@
                 </div>
 
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
+                    <table class="table table-hover align-middle mb-0 employee-table">
                         <thead class="bg-light">
                             <tr class="text-secondary small text-uppercase">
-                                <th scope="col" class="text-center" style="width: 50px;">#</th>
-                                <th scope="col">Personel & Fotoğraf</th>
-                                <th scope="col">Ünvan / Görev</th>
-                                <th scope="col">İletişim Bilgileri</th>
-                                <th scope="col">Durum</th>
-                                <th scope="col">İlan</th>
-                                <th scope="col" class="text-end" style="width: 100px;">İşlemler</th>
+                                <th scope="col" class="text-center table-col-emp-num">#</th>
+                                <th scope="col" class="table-col-emp-name">Personel & Fotoğraf</th>
+                                <th scope="col" class="table-col-emp-title">Ünvan / Görev</th>
+                                <th scope="col" class="table-col-emp-contact">İletişim Bilgileri</th>
+                                <th scope="col" class="table-col-emp-status">Durum</th>
+                                <th scope="col" class="table-col-emp-listing">İlan</th>
+                                <th scope="col" class="text-end table-col-emp-actions">İşlemler</th>
                             </tr>
                         </thead>
                         <tbody class="border-top-0">
@@ -87,37 +87,38 @@
                                 {
                                     count++;
                                     <tr class="employee-row" data-status="@(item.Status ? "active" : "passive")">
-                                        <td class="text-center text-muted small">@count</td>
-                                        <td>
+                                        <td class="text-center text-muted small table-col-emp-num">@count</td>
+                                        <td class="table-col-emp-name">
                                             <div class="d-flex align-items-center">
                                                 @{
                                                     var adminEmpAvatar = !string.IsNullOrEmpty(item.ImageUrl) ? item.ImageUrl.Replace("~/", "/") : "/starter/assets/images/team1.jpg";
                                                 }
                                                 <img src="@adminEmpAvatar" 
                                                      alt="@item.Name" 
-                                                     class="rounded-circle me-3 border" 
-                                                     width="42" height="42" />
-                                                <div>
-                                                    <span class="fw-semibold text-dark d-block">@(item.Name ?? "İsimsiz")</span>
+                                                     class="rounded-circle me-3 border avatar-thumb-md" />
+                                                <div class="min-w-0">
+                                                    <span class="fw-semibold text-dark d-block text-truncate">@(item.Name ?? "İsimsiz")</span>
                                                 </div>
                                             </div>
                                         </td>
-                                        <td>
-                                            <span class="badge badge-soft-primary">@(item.Title ?? "Danışman")</span>
+                                        <td class="table-col-emp-title">
+                                            <span class="badge badge-soft-primary">
+                                                @(!string.IsNullOrWhiteSpace(item.Title) ? item.Title : "Danışman")
+                                            </span>
                                         </td>
-                                        <td>
+                                        <td class="table-col-emp-contact">
                                             <div class="small">
                                                 @if (!string.IsNullOrEmpty(item.Mail))
                                                 {
-                                                    <div class="text-muted"><i class="fa fa-envelope text-muted-gray me-1"></i>@item.Mail</div>
+                                                    <div class="text-muted text-truncate"><i class="fa fa-envelope text-muted-gray me-1"></i>@item.Mail</div>
                                                 }
                                                 @if (!string.IsNullOrEmpty(item.PhoneNumber))
                                                 {
-                                                    <div class="text-muted"><i class="fa fa-phone text-muted-gray me-1"></i>@item.PhoneNumber</div>
+                                                    <div class="text-muted text-truncate"><i class="fa fa-phone text-muted-gray me-1"></i>@item.PhoneNumber</div>
                                                 }
                                             </div>
                                         </td>
-                                        <td>
+                                        <td class="table-col-emp-status">
                                             @if (item.Status)
                                             {
                                                 <span class="badge badge-soft-success"><i class="fa fa-check me-1"></i>Aktif</span>
@@ -131,17 +132,18 @@
                                                 <span class="badge badge-soft-secondary"><i class="fa fa-times me-1"></i>Pasif</span>
                                             }
                                         </td>
-                                        <td><span class="badge badge-soft-primary">@item.ListingCount</span></td>
-                                        <td class="text-end text-nowrap">
-                                            <div class="d-inline-flex gap-1">
+                                        <td class="table-col-emp-listing"><span class="badge badge-soft-primary">@item.ListingCount</span></td>
+                                        <td class="text-end text-nowrap table-col-emp-actions">
+                                            <div class="employee-actions-group">
                                                 <a href="/Employee/UpdateEmployee/@item.EmployeeID" class="btn btn-action-icon" title="Düzenle">
                                                     <i class="fa fa-pen"></i>
                                                 </a>
                                                 @if (item.Status)
                                                 {
-                                                    <form asp-action="RenewInvitation" asp-route-id="@item.EmployeeID" method="post" class="d-inline">
-                                                        <button type="submit" class="btn btn-action-icon text-warning" title="Güvenli şifre daveti oluştur"
-                                                                onclick="return confirm('Danışmanın mevcut oturumu kapatılacak ve yeni şifre belirleyene kadar hesabı pasif olacaktır. Devam edilsin mi?');">
+                                                    <form asp-action="RenewInvitation" asp-route-id="@item.EmployeeID" method="post" class="d-inline"
+                                                          onsubmit="return confirmAction(event, this, 'Danışmanın mevcut oturumu kapatılacak ve yeni şifre belirleyene kadar hesabı pasif olacaktır. Devam edilsin mi?');">
+                                                        @Html.AntiForgeryToken()
+                                                        <button type="submit" class="btn btn-action-icon text-warning" title="Güvenli şifre daveti oluştur">
                                                             <i class="fa fa-key"></i>
                                                         </button>
                                                     </form>
@@ -158,18 +160,20 @@
                                                 }
                                                 else if (item.InvitationPending)
                                                 {
-                                                    <form asp-action="RenewInvitation" asp-route-id="@item.EmployeeID" method="post" class="d-inline">
-                                                        <button type="submit" class="btn btn-action-icon text-warning" title="Davet bağlantısını yenile"
-                                                                onclick="return confirm('Önceki davet bağlantısı geçersiz kılınacak. Devam edilsin mi?');">
+                                                    <form asp-action="RenewInvitation" asp-route-id="@item.EmployeeID" method="post" class="d-inline"
+                                                          onsubmit="return confirmAction(event, this, 'Önceki davet bağlantısı geçersiz kılınacak. Devam edilsin mi?');">
+                                                        @Html.AntiForgeryToken()
+                                                        <button type="submit" class="btn btn-action-icon text-warning" title="Davet bağlantısını yenile">
                                                             <i class="fa fa-envelope"></i>
                                                         </button>
                                                     </form>
                                                 }
                                                 else
                                                 {
-                                                    <form asp-action="ReactivateEmployee" asp-route-id="@item.EmployeeID" method="post" class="d-inline">
-                                                        <button type="submit" class="btn btn-action-icon text-success" title="Yeniden aktifleştir"
-                                                                onclick="return confirm('Bu personel yeniden aktifleştirilsin mi? Eski ilanlar otomatik geri atanmayacaktır.');">
+                                                    <form asp-action="ReactivateEmployee" asp-route-id="@item.EmployeeID" method="post" class="d-inline"
+                                                          onsubmit="return confirmAction(event, this, 'Bu personel yeniden aktifleştirilsin mi? Eski ilanlar otomatik geri atanmayacaktır.', '', 'question', 'Evet, Aktifleştir');">
+                                                        @Html.AntiForgeryToken()
+                                                        <button type="submit" class="btn btn-action-icon text-success" title="Yeniden aktifleştir">
                                                             <i class="fa fa-user-check"></i>
                                                         </button>
                                                     </form>
@@ -191,6 +195,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <form id="deactivateEmployeeForm" asp-action="DeactivateEmployee" method="post">
+                @Html.AntiForgeryToken()
                 <div class="modal-header">
                     <h5 class="modal-title">Personeli Pasifleştir</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
@@ -227,23 +232,21 @@
 
 @section Scripts {
     <script>
-        document.querySelectorAll('.employee-filter').forEach(function (button) {
-            button.addEventListener('click', function () {
-                document.querySelectorAll('.employee-filter').forEach(function (item) {
-                    item.classList.remove('btn-primary');
-                    item.classList.add('btn-outline-primary');
+        document.querySelectorAll('.employee-filter').forEach((button) => {
+            button.addEventListener('click', () => {
+                document.querySelectorAll('.employee-filter').forEach((item) => {
+                    item.classList.replace('btn-primary', 'btn-outline-primary');
                 });
-                button.classList.remove('btn-outline-primary');
-                button.classList.add('btn-primary');
+                button.classList.replace('btn-outline-primary', 'btn-primary');
                 const filter = button.dataset.filter;
-                document.querySelectorAll('.employee-row').forEach(function (row) {
+                document.querySelectorAll('.employee-row').forEach((row) => {
                     row.classList.toggle('d-none', filter !== 'all' && row.dataset.status !== filter);
                 });
             });
         });
 
-        document.querySelectorAll('.deactivate-employee').forEach(function (button) {
-            button.addEventListener('click', function () {
+        document.querySelectorAll('.deactivate-employee').forEach((button) => {
+            button.addEventListener('click', () => {
                 const employeeId = button.dataset.id;
                 const listingCount = Number(button.dataset.listingCount || 0);
                 const form = document.getElementById('deactivateEmployeeForm');
@@ -251,13 +254,13 @@
                 form.action = '/Employee/DeactivateEmployee/' + employeeId;
                 document.getElementById('deactivateEmployeeName').textContent = button.dataset.name;
                 document.getElementById('deactivateListingSummary').textContent = listingCount > 0
-                    ? ' ' + listingCount + ' ilan başka bir danışmana devredilecektir.'
+                    ? ` ${listingCount} ilan başka bir danışmana devredilecektir.`
                     : ' Bu personele bağlı ilan bulunmuyor.';
 
                 document.getElementById('targetEmployeeGroup').classList.toggle('d-none', listingCount === 0);
                 targetSelect.required = listingCount > 0;
                 targetSelect.value = '';
-                Array.from(targetSelect.options).forEach(function (option) {
+                Array.from(targetSelect.options).forEach((option) => {
                     option.disabled = option.value === employeeId;
                 });
             });

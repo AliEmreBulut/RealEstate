@@ -45,7 +45,7 @@
                                 {
                                     count++;
                                     <tr>
-                                        <td class="text-center text-muted small">@count</td>
+                                        <td class="text-center text-muted small table-col-num">@count</td>
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 <img src="@item.ImageUrl" 
@@ -57,7 +57,7 @@
                                         <td>
                                             <span class="badge badge-soft-primary">@item.ProductCount İlan</span>
                                         </td>
-                                        <td class="text-end text-nowrap">
+                                        <td class="text-end text-nowrap table-col-actions">
                                             <div class="d-inline-flex gap-1">
                                                 <form action="/PopularLocation/DeletePopularLocation/@item.LocationID" method="post" class="d-inline" onsubmit="return confirmDelete(event, this)">
                                                     <button type="submit" class="btn btn-action-icon text-danger" title="Sil">

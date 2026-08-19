@@ -16,7 +16,12 @@
             </a>
             <div class="dropdown-menu dropdown-menu-end bg-light border-0 rounded-bottom m-0">
                 <a href="/Default/Index" class="dropdown-item"><i class="fa fa-globe me-2"></i>Siteye Git</a>
-                <a href="/Login/LogOut" class="dropdown-item text-danger"><i class="fa fa-sign-out-alt me-2"></i>Çıkış Yap</a>
+                <form method="post" action="/Login/LogOut" class="m-0 p-0">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="dropdown-item text-danger btn-logout-inline">
+                        <i class="fa fa-sign-out-alt me-2"></i>Çıkış Yap
+                    </button>
+                </form>
             </div>
         </div>
     </div>

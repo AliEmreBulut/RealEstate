@@ -24,14 +24,14 @@
                     <table class="table table-hover align-middle mb-0">
                         <thead class="bg-light">
                             <tr class="text-secondary small text-uppercase">
-                                <th scope="col" class="text-center table-col-num">#</th>
+                                <th scope="col" class="text-center">#</th>
                                 <th scope="col">İlan & Görsel</th>
                                 <th scope="col">Kategori / Tür</th>
                                 <th scope="col">Konum</th>
                                 <th scope="col">Fiyat</th>
                                 <th scope="col">Sorumlu Danışman</th>
-                                <th scope="col">Yayın Durumu</th>
-                                <th scope="col" class="text-end table-col-actions-lg">İşlemler</th>
+                                <th scope="col" class="text-center">Yayın Durumu</th>
+                                <th scope="col" class="text-end">İşlemler</th>
                             </tr>
                         </thead>
                         <tbody class="border-top-0">
@@ -58,9 +58,10 @@
                                             <div class="d-flex align-items-center">
                                                 <img src="@(!string.IsNullOrEmpty(item.Coverimage) ? item.Coverimage : "/starter/assets/images/g1.jpg")" 
                                                      alt="@item.Title" 
-                                                     class="rounded me-3 border avatar-thumb-lg" />
-                                                <div>
-                                                    <span class="fw-semibold text-dark d-block text-truncate text-truncate-280" title="@item.Title">
+                                                     class="rounded me-2 border" 
+                                                     style="width: 40px; height: 40px; object-fit: cover;" />
+                                                <div class="min-w-0">
+                                                    <span class="fw-semibold text-dark d-block text-truncate" title="@item.Title">
                                                         @(item.Title ?? "Başlıksız İlan")
                                                     </span>
                                                     @if (!string.IsNullOrEmpty(item.PortfolioNo))
@@ -71,39 +72,34 @@
                                             </div>
                                         </td>
                                         <td>
-                                            <span class="badge badge-soft-primary mb-1 badge-fixed-width">@(item.CategoryName ?? "Genel")</span>
+                                            <span class="badge badge-soft-primary mb-1">@(item.CategoryName ?? "Genel")</span>
                                             <br />
-                                            <span class="badge badge-soft-secondary badge-fixed-width">@(item.Type ?? "Belirtilmedi")</span>
+                                            <span class="badge badge-soft-secondary">@(item.Type ?? "Belirtilmedi")</span>
+                                        </td>
+                                        <td class="text-nowrap small text-dark">
+                                            <i class="fa fa-map-marker-alt text-muted-gray me-1"></i>@(item.City ?? "-") / @(item.District ?? "-")
+                                        </td>
+                                        <td class="text-nowrap">
+                                            <span class="fw-semibold text-dark">@item.Price.ToString("N0") ₺</span>
                                         </td>
                                         <td>
-                                            <!-- Silik Gri Konum İkonu -->
-                                            <i class="fa fa-map-marker-alt text-muted-gray me-1"></i>
-                                            <span class="text-dark small">@(item.City ?? "-") / @(item.District ?? "-")</span>
-                                        </td>
-                                        <td>
-                                            <!-- Koyu Siyah / Gri Fiyat Metni -->
-                                            <span class="fw-semibold text-dark fs-6">@item.Price.ToString("N0") ₺</span>
-                                        </td>
-                                        <td>
-                                            <!-- Küçük Yuvarlak Avatar Görseli ve Danışman Adı -->
-                                            <div class="d-flex align-items-center">
+                                            <div class="d-flex align-items-center text-nowrap">
                                                 <img src="@empImg" 
                                                      alt="@item.EmployeeName" 
-                                                     class="rounded-circle me-2 border avatar-thumb-sm" />
+                                                     class="rounded-circle me-1 border" 
+                                                     style="width: 24px; height: 24px; object-fit: cover;" />
                                                 <span class="text-dark small fw-medium">
                                                     @(!string.IsNullOrEmpty(item.EmployeeName) ? item.EmployeeName : "Atanmamış")
                                                 </span>
                                             </div>
                                         </td>
-                                        <td>
+                                        <td class="text-center">
                                             <span class="badge @(item.IsApproved ? "badge-soft-success" : "badge-soft-secondary")">
                                                 @(item.IsApproved ? "Yayında" : "Onay bekliyor")
                                             </span>
                                         </td>
                                         <td class="text-end text-nowrap">
-                                            <!-- Sadece Sade İkonlardan Oluşan İşlem Butonları -->
-                                            <div class="d-inline-flex gap-1">
-                                                <!-- Detaylar İkonu -->
+                                            <div class="d-inline-flex align-items-center justify-content-end gap-1">
                                                 <button type="button" 
                                                         class="btn btn-action-icon" 
                                                         title="İlan Detayı" 
@@ -111,25 +107,26 @@
                                                         data-bs-target="#productModal-@item.ProductID">
                                                     <i class="fa fa-eye"></i>
                                                 </button>
-                                                <!-- Düzenle İkonu -->
                                                 <a href="/Product/UpdateProduct/@item.ProductID" 
-                                                   class="btn btn-action-icon" 
-                                                   title="Düzenle">
+                                                    class="btn btn-action-icon" 
+                                                    title="Düzenle">
                                                     <i class="fa fa-pen"></i>
                                                 </a>
-                                                <form asp-controller="Product" asp-action="SetApproval" method="post" class="d-inline"
-                                                      onsubmit="return confirm('@(item.IsApproved ? "İlanı yayından kaldırmak" : "İlanı yayına almak") istediğinize emin misiniz?');">
+                                                <form asp-controller="Product" asp-action="SetApproval" method="post" class="d-inline approval-form"
+                                                      onsubmit="return toggleProductApproval(event, this);">
+                                                    @Html.AntiForgeryToken()
                                                     <input type="hidden" name="id" value="@item.ProductID" />
                                                     <input type="hidden" name="isApproved" value="@(!item.IsApproved ? "true" : "false")" />
                                                     <input type="hidden" name="returnUrl" value="/Product/Index?page=@Model.PageNumber" />
                                                     <button type="submit" class="btn btn-sm @(item.IsApproved ? "btn-outline-warning" : "btn-outline-success")"
+                                                            style="padding: 2px 8px; font-size: 0.78rem;"
                                                             title="@(item.IsApproved ? "Yayından kaldır" : "Onayla ve yayınla")">
                                                         <i class="fa @(item.IsApproved ? "fa-pause" : "fa-check") me-1"></i>
-                                                        @(item.IsApproved ? "Kaldır" : "Yayınla")
+                                                        <span>@(item.IsApproved ? "Kaldır" : "Yayınla")</span>
                                                     </button>
                                                 </form>
-                                                <!-- Sil İkonu -->
-                                                <form action="/Product/DeleteProduct/@item.ProductID" method="post" class="d-inline" onsubmit="return confirmDelete(event, this)">
+                                                <form action="/Product/DeleteProduct/@item.ProductID" method="post" class="d-inline" onsubmit="return confirmDelete(event, this);">
+                                                    @Html.AntiForgeryToken()
                                                     <button type="submit" 
                                                             class="btn btn-action-icon text-danger" 
                                                             title="Sil">

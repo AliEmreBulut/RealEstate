@@ -16,7 +16,12 @@
             <a href="/Product/CreateProduct" class="nav-item nav-link @Active("/Product/CreateProduct")"><i class="fa fa-plus-circle me-2"></i>Yeni İlan</a>
             <hr class="mx-3 my-2" />
             <a href="/Default/Index" class="nav-item nav-link"><i class="fa fa-globe me-2"></i>Siteye Git</a>
-            <a href="/Login/LogOut" class="nav-item nav-link text-danger"><i class="fa fa-sign-out-alt me-2"></i>Çıkış Yap</a>
+            <form method="post" action="/Login/LogOut" class="m-0 p-0">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="nav-item nav-link text-danger btn-logout-inline">
+                    <i class="fa fa-sign-out-alt me-2"></i>Çıkış Yap
+                </button>
+            </form>
         </div>
     </nav>
 </div>

@@ -88,7 +88,12 @@
                                     <a href="/Profile/Index#v-pills-preferences" role="menuitem"><i class="fa fa-cog"></i> Hesap Ayarları</a>
                                 }
                                 <div class="header-profile-divider"></div>
-                                <a href="/Login/LogOut" class="header-profile-logout" role="menuitem"><i class="fa fa-sign-out"></i> Çıkış Yap</a>
+                                <form method="post" action="/Login/LogOut" class="m-0 p-0">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="header-profile-logout btn-logout-inline d-flex align-items-center" role="menuitem">
+                                        <i class="fa fa-sign-out"></i> Çıkış Yap
+                                    </button>
+                                </form>
                             </div>
                         </div>
                     }

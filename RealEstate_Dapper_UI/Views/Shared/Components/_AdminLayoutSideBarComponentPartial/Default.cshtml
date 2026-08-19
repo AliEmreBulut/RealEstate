@@ -22,7 +22,12 @@
             <a href="/BottomGrid/Index" class="nav-item nav-link @Active("/BottomGrid")"><i class="fa fa-th-large me-2"></i>Öne Çıkanlar</a>
             <hr class="mx-3 my-2" />
             <a href="/Default/Index" class="nav-item nav-link"><i class="fa fa-globe me-2"></i>Siteye Git</a>
-            <a href="/Login/LogOut" class="nav-item nav-link text-danger"><i class="fas fa-sign-out-alt me-2"></i>Çıkış Yap</a>
+            <form method="post" action="/Login/LogOut" class="m-0 p-0">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="nav-item nav-link text-danger btn-logout-inline">
+                    <i class="fas fa-sign-out-alt me-2"></i>Çıkış Yap
+                </button>
+            </form>
         </div>
     </nav>
 </div>

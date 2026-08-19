@@ -17,7 +17,12 @@
                 <a href="/Statistics/Index" class="dropdown-item"><i class="fa fa-tachometer-alt me-2"></i>Dashboard</a>
                 <a href="/Default/Index" class="dropdown-item"><i class="fa fa-globe me-2"></i>Siteye Git</a>
                 <div class="dropdown-divider"></div>
-                <a href="/Login/LogOut" class="dropdown-item text-danger"><i class="fas fa-sign-out-alt me-2"></i>Çıkış Yap</a>
+                <form method="post" action="/Login/LogOut" class="m-0 p-0">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="dropdown-item text-danger btn-logout-inline">
+                        <i class="fas fa-sign-out-alt me-2"></i>Çıkış Yap
+                    </button>
+                </form>
             </div>
         </div>
     </div>
