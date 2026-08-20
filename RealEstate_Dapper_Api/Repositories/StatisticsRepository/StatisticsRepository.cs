@@ -1,5 +1,6 @@
 using Dapper;
 using RealEstate_Dapper_Api.Dtos.CategoryDtos;
+using RealEstate_Dapper_Api.Enums;
 using RealEstate_Dapper_Api.Models.DapperContext;
 
 namespace RealEstate_Dapper_Api.Repositories.StatisticsRepository
@@ -44,22 +45,18 @@ namespace RealEstate_Dapper_Api.Repositories.StatisticsRepository
             }
         }
 
-        public async Task<decimal> AverageProductPriceByRent()
-        {
-            string query = "Select ISNULL(Avg(Price), 0) From Product inner join Category on Product.CategoryID=Category.CategoryID where Type='Kiralık'";
-            using (var connection = _context.CreateConnection())
-            {
-                var values = await connection.QueryFirstOrDefaultAsync<decimal>(query);
-                return values;
-            }
-        }
+        public Task<decimal> AverageProductPriceByRent() =>
+            AverageProductPriceByType(ProductType.Rent);
 
-        public async Task<decimal> AverageProductPriceBySale()
+        public Task<decimal> AverageProductPriceBySale() =>
+            AverageProductPriceByType(ProductType.Sale);
+
+        private async Task<decimal> AverageProductPriceByType(string type)
         {
-            string query = "Select ISNULL(Avg(Price), 0) From Product inner join Category on Product.CategoryID=Category.CategoryID where Type='Satılık'";
+            string query = "Select ISNULL(Avg(Price), 0) From Product inner join Category on Product.CategoryID=Category.CategoryID where Type=@type";
             using (var connection = _context.CreateConnection())
             {
-                var values = await connection.QueryFirstOrDefaultAsync<decimal>(query);
+                var values = await connection.QueryFirstOrDefaultAsync<decimal>(query, new { type });
                 return values;
             }
         }

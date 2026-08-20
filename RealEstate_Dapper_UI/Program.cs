@@ -31,16 +31,12 @@ Action<HttpClient> configureApiClient = client =>
 };
 
 builder.Services.AddHttpClient("ApiClient", configureApiClient);
-builder.Services.AddHttpClient("ApiClientResilient", configureApiClient)
-.AddStandardResilienceHandler(options =>
-{
-    options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(15);
-    options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(5);
-    options.Retry.MaxRetryAttempts = 2;
-    options.CircuitBreaker.SamplingDuration = TimeSpan.FromSeconds(30);
-    options.CircuitBreaker.BreakDuration = TimeSpan.FromSeconds(30);
-    options.CircuitBreaker.MinimumThroughput = 5;
-});
+
+builder.Services.AddHttpClient(ApiService.ReadClientName, configureApiClient)
+    .AddStandardResilienceHandler(ApiResilience.ConfigureRead);
+
+builder.Services.AddHttpClient(ApiService.WriteClientName, configureApiClient)
+    .AddStandardResilienceHandler(ApiResilience.ConfigureWrite);
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(opt =>
 {

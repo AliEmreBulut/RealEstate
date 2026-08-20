@@ -299,9 +299,11 @@ public sealed class ProductRepository : IProductRepository
             {
                 await connection.ExecuteAsync(
                     """
+                    -- 'Assigned' ve iletisim asamalari haric tutulur: atama aninda taslak ilan
+                    -- olustugu icin danismanin ilk kaydi sureci onaya gonderilmis gibi gostermemeli.
                     DECLARE @requestId INT, @oldStatus VARCHAR(50);
                     SELECT @requestId=PropertyRequestId, @oldStatus=Status FROM PropertyRequest WITH (UPDLOCK, HOLDLOCK)
-                    WHERE ConvertedProductId=@productId AND Status IN ('Published', 'Assigned', 'Preparing');
+                    WHERE ConvertedProductId=@productId AND Status IN ('Published', 'Preparing');
                     IF @requestId IS NOT NULL
                     BEGIN
                         UPDATE PropertyRequest SET Status='Reviewing', LastStatusAt=SYSUTCDATETIME()
@@ -420,6 +422,11 @@ public sealed class ProductRepository : IProductRepository
         try
         {
             var parameters = new { productId = id };
+            await connection.ExecuteAsync(
+                "DELETE FROM Favorites WHERE ProductId = @productId",
+                parameters,
+                transaction
+            );
             await connection.ExecuteAsync(
                 "DELETE FROM ProductImage WHERE ProductID = @productId",
                 parameters,

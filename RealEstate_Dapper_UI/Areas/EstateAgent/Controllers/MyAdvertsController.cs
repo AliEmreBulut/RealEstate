@@ -25,10 +25,10 @@ namespace RealEstate_Dapper_UI.Areas.EstateAgent.Controllers
                 return RedirectToAction("Index", "Login", new { area = "" });
             }
 
-            var values = await _apiService.GetAsync<List<ResultProductAdvertListWithCategoryByEmployeeDto>>(
+            var values = await _apiService.GetAsync<List<ResultProductListWithCategoryDto>>(
                 "Products/Mine");
 
-            return View(values ?? new List<ResultProductAdvertListWithCategoryByEmployeeDto>());
+            return View(values ?? new List<ResultProductListWithCategoryDto>());
         }
     }
 }

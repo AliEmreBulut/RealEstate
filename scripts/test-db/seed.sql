@@ -49,7 +49,7 @@ BEGIN TRY
         VALUES
             (N'Concurrency Test Ilani', 1000000, N'Istanbul', N'Kadikoy', N'/starter/assets/images/p1.jpg',
              N'Yalnizca otomatik testlerde kullanilir.', N'Test Adresi', 0,
-             @CategoryId, N'Satilik', N'Istanbul/Kadikoy', GETDATE(), 1, @AgentId, N'TEST-0001', @AgentId);
+             @CategoryId, N'Satılık', N'Istanbul/Kadikoy', GETDATE(), 1, @AgentId, N'TEST-0001', @AgentId);
 
         DECLARE @ProductId INT = CAST(SCOPE_IDENTITY() AS INT);
         INSERT INTO dbo.ProductDetails (ProductID, RoomCount, BathCount, BedRoomCount, ProductSize, LivingRoomCount)

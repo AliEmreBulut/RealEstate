@@ -1,6 +1,7 @@
 using Dapper;
 using RealEstate_Dapper_Api.Dtos;
 using RealEstate_Dapper_Api.Dtos.ProductDtos;
+using RealEstate_Dapper_Api.Enums;
 using RealEstate_Dapper_Api.Models.DapperContext;
 
 namespace RealEstate_Dapper_Api.Repositories.ProductRepository;
@@ -156,11 +157,11 @@ public sealed class ProductQueryService : IProductQueryService
                    pd.ProductSize
             FROM Product p
             LEFT JOIN ProductDetails pd ON pd.ProductID = p.ProductID
-            WHERE p.Type = 'Satilik' AND p.IsApproved = 1
+            WHERE p.Type = @type AND p.IsApproved = 1
             ORDER BY p.ProductID DESC;
             """;
         using var connection = _context.CreateConnection();
-        return (await connection.QueryAsync<ResultProductDto>(query)).ToList();
+        return (await connection.QueryAsync<ResultProductDto>(query, new { type = ProductType.Sale })).ToList();
     }
 
     public async Task<List<ResultProductListWithCategoryDto>> GetProductAdvertListByEmployeeAsync(

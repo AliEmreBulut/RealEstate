@@ -13,11 +13,16 @@ namespace RealEstate_Dapper_UI.Services
 {
     public class ApiService : IApiService
     {
+        public const string ReadClientName = "ApiClientResilient";
+        public const string WriteClientName = "ApiClientResilientWrite";
+
+        private const string TransportErrorMessage =
+            "API ile iletişim kurulamadı. Lütfen daha sonra tekrar deneyin.";
+
         private readonly IHttpClientFactory _httpClientFactory;
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly ILogger<ApiService> _logger;
         private readonly string _clientName = "ApiClient";
-        private readonly string _resilientClientName = "ApiClientResilient";
 
         public ApiService(
             IHttpClientFactory httpClientFactory,
@@ -44,7 +49,7 @@ namespace RealEstate_Dapper_UI.Services
         {
             try
             {
-                var client = CreateAuthorizedClient(_resilientClientName);
+                var client = CreateAuthorizedClient(ReadClientName);
                 using var response = await client.GetAsync(endpoint);
                 if (response.IsSuccessStatusCode)
                 {
@@ -108,38 +113,14 @@ namespace RealEstate_Dapper_UI.Services
 
         public async Task<bool> PostAsync<T>(string endpoint, T data)
         {
-            var client = CreateAuthorizedClient();
-            var jsonData = JsonConvert.SerializeObject(data);
-            var stringContent = new StringContent(jsonData, Encoding.UTF8, "application/json");
-            var response = await client.PostAsync(endpoint, stringContent);
-            if (!response.IsSuccessStatusCode)
-            {
-                _logger.LogWarning("API POST istegi basarisiz: {Endpoint} - StatusCode: {StatusCode}", endpoint, (int)response.StatusCode);
-            }
-            return response.IsSuccessStatusCode;
+            using var response = await SendWriteAsync(HttpMethod.Post, endpoint, JsonContent(data));
+            return IsSuccess(response, HttpMethod.Post, endpoint);
         }
 
         public async Task<(TResponse? Data, string? ErrorMessage)> PostAsync<TRequest, TResponse>(string endpoint, TRequest data)
         {
-            var client = CreateAuthorizedClient();
-            var jsonData = JsonConvert.SerializeObject(data);
-            var stringContent = new StringContent(jsonData, Encoding.UTF8, "application/json");
-            var response = await client.PostAsync(endpoint, stringContent);
-            if (!response.IsSuccessStatusCode)
-            {
-                var error = await response.Content.ReadAsStringAsync();
-                _logger.LogWarning("API POST istegi basarisiz: {Endpoint} - StatusCode: {StatusCode}", endpoint, (int)response.StatusCode);
-                return (default, ParseApiError(error));
-            }
-
-            var responseJson = await response.Content.ReadAsStringAsync();
-            if (typeof(TResponse) == typeof(string))
-            {
-                return ((TResponse)(object)ParseStringResponse(responseJson), null);
-            }
-
-            var result = JsonConvert.DeserializeObject<TResponse>(responseJson);
-            return (result, null);
+            using var response = await SendWriteAsync(HttpMethod.Post, endpoint, JsonContent(data));
+            return await ReadWriteResultAsync<TResponse>(response, HttpMethod.Post, endpoint);
         }
 
         private static string? ParseApiError(string? raw)
@@ -182,28 +163,86 @@ namespace RealEstate_Dapper_UI.Services
 
         public async Task<bool> PutAsync<T>(string endpoint, T data)
         {
-            var client = CreateAuthorizedClient();
-            var jsonData = JsonConvert.SerializeObject(data);
-            var stringContent = new StringContent(jsonData, Encoding.UTF8, "application/json");
-            var response = await client.PutAsync(endpoint, stringContent);
-            if (!response.IsSuccessStatusCode)
-            {
-                _logger.LogWarning("API PUT istegi basarisiz: {Endpoint} - StatusCode: {StatusCode}", endpoint, (int)response.StatusCode);
-            }
-            return response.IsSuccessStatusCode;
+            using var response = await SendWriteAsync(HttpMethod.Put, endpoint, JsonContent(data));
+            return IsSuccess(response, HttpMethod.Put, endpoint);
         }
 
         public async Task<(TResponse? Data, string? ErrorMessage)> PutAsync<TRequest, TResponse>(string endpoint, TRequest data)
         {
-            var client = CreateAuthorizedClient();
-            var jsonData = JsonConvert.SerializeObject(data);
-            var stringContent = new StringContent(jsonData, Encoding.UTF8, "application/json");
-            var response = await client.PutAsync(endpoint, stringContent);
-            var responseBody = await response.Content.ReadAsStringAsync();
+            using var response = await SendWriteAsync(HttpMethod.Put, endpoint, JsonContent(data));
+            return await ReadWriteResultAsync<TResponse>(response, HttpMethod.Put, endpoint);
+        }
+
+        public async Task<bool> DeleteAsync(string endpoint)
+        {
+            using var response = await SendWriteAsync(HttpMethod.Delete, endpoint, content: null);
+            return IsSuccess(response, HttpMethod.Delete, endpoint);
+        }
+
+        private static StringContent JsonContent<T>(T data) =>
+            new(JsonConvert.SerializeObject(data), Encoding.UTF8, "application/json");
+
+        // Yazma istekleri de dayanikli client uzerinden gider; retry kapali oldugu icin
+        // istek en fazla bir kez yurutulur, timeout ve devre kesici korumasi ise gecerlidir.
+        private async Task<HttpResponseMessage?> SendWriteAsync(
+            HttpMethod method,
+            string endpoint,
+            HttpContent? content)
+        {
+            var client = CreateAuthorizedClient(WriteClientName);
+            using var request = new HttpRequestMessage(method, endpoint) { Content = content };
+
+            try
+            {
+                return await client.SendAsync(request);
+            }
+            catch (HttpRequestException exception)
+            {
+                _logger.LogWarning(exception, "API {Method} isteginde baglanti hatasi: {Endpoint}", method, endpoint);
+            }
+            catch (TaskCanceledException exception)
+            {
+                _logger.LogWarning(exception, "API {Method} istegi zaman asimina ugradi: {Endpoint}", method, endpoint);
+            }
+            catch (TimeoutRejectedException exception)
+            {
+                _logger.LogWarning(exception, "API {Method} dayanıklılık zaman aşımına uğradı: {Endpoint}", method, endpoint);
+            }
+            catch (BrokenCircuitException exception)
+            {
+                _logger.LogWarning(exception, "API {Method} devre kesici açık olduğu için atlandı: {Endpoint}", method, endpoint);
+            }
+
+            return null;
+        }
+
+        private bool IsSuccess(HttpResponseMessage? response, HttpMethod method, string endpoint)
+        {
+            if (response is null)
+                return false;
 
             if (!response.IsSuccessStatusCode)
             {
-                _logger.LogWarning("API PUT istegi basarisiz: {Endpoint} - StatusCode: {StatusCode}", endpoint, (int)response.StatusCode);
+                _logger.LogWarning("API {Method} istegi basarisiz: {Endpoint} - StatusCode: {StatusCode}",
+                    method, endpoint, (int)response.StatusCode);
+            }
+
+            return response.IsSuccessStatusCode;
+        }
+
+        private async Task<(TResponse? Data, string? ErrorMessage)> ReadWriteResultAsync<TResponse>(
+            HttpResponseMessage? response,
+            HttpMethod method,
+            string endpoint)
+        {
+            if (response is null)
+                return (default, TransportErrorMessage);
+
+            var responseBody = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogWarning("API {Method} istegi basarisiz: {Endpoint} - StatusCode: {StatusCode}",
+                    method, endpoint, (int)response.StatusCode);
                 return (default, ParseApiError(responseBody));
             }
 
@@ -211,17 +250,6 @@ namespace RealEstate_Dapper_UI.Services
                 return ((TResponse)(object)ParseStringResponse(responseBody), null);
 
             return (JsonConvert.DeserializeObject<TResponse>(responseBody), null);
-        }
-
-        public async Task<bool> DeleteAsync(string endpoint)
-        {
-            var client = CreateAuthorizedClient();
-            var response = await client.DeleteAsync(endpoint);
-            if (!response.IsSuccessStatusCode)
-            {
-                _logger.LogWarning("API DELETE istegi basarisiz: {Endpoint} - StatusCode: {StatusCode}", endpoint, (int)response.StatusCode);
-            }
-            return response.IsSuccessStatusCode;
         }
     }
 }

@@ -41,6 +41,9 @@ ScaffoldingReadMe.txt
 *~
 CodeCoverage/
 
+# Runtime user uploads served from wwwroot
+RealEstate_Dapper_UI/wwwroot/uploads/
+
 # IDE and user-specific files
 .vs/
 .cursor/

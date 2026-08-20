@@ -19,7 +19,7 @@ public sealed class DashboardController : Controller
         var model = new AgentDashboardViewModel();
         try
         {
-            var productsTask = _apiService.GetAsync<List<ResultProductAdvertListWithCategoryByEmployeeDto>>("Products/Mine");
+            var productsTask = _apiService.GetAsync<List<ResultProductListWithCategoryDto>>("Products/Mine");
             var requestsTask = _apiService.GetAsync<List<ResultPropertyRequestDto>>("PropertyRequests/assigned-to-me");
             await Task.WhenAll(productsTask, requestsTask);
             model.Products = await productsTask ?? new();

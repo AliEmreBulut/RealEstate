@@ -59,7 +59,7 @@
     <div class="listing-details blog-details d-flex flex-column flex-grow-1 property-card__details">
         <div class="mb-2 d-flex property-card__badge-row">
             @{
-                string displayTypeBadge = Model.Type == "Satilik" ? "Satılık" : (Model.Type == "Kiralik" ? "Kiralık" : (Model.Type ?? "Belirtilmedi"));
+                string displayTypeBadge = string.IsNullOrWhiteSpace(Model.Type) ? "Belirtilmedi" : Model.Type;
             }
             <span class="badge shadow-sm property-card__type-badge">@displayTypeBadge</span>
             <span class="badge shadow-sm property-card__category-badge">@Model.CategoryName</span>
