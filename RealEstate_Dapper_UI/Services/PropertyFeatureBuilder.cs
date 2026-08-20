@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text;
 using RealEstate_Dapper_UI.Dtos.ProductDtos;
 
@@ -6,7 +5,6 @@ namespace RealEstate_Dapper_UI.Services
 {
     public class PropertyFeatureBuilder : IPropertyFeatureBuilder
     {
-        private static readonly CultureInfo TurkishCulture = CultureInfo.GetCultureInfo("tr-TR");
         private static readonly string[] ResidentialKeywords = { "daire", "konut", "villa", "mustakil" };
         private static readonly string[] LandKeywords = { "arsa" };
         private static readonly string[] CommercialKeywords = { "isyeri", "ticari" };
@@ -47,40 +45,33 @@ namespace RealEstate_Dapper_UI.Services
             var builder = new StringBuilder(value.Length);
             foreach (var ch in value.Normalize(NormalizationForm.FormC))
             {
-                var lower = char.ToLower(ch, TurkishCulture);
-                switch (lower)
+                var folded = FoldTurkishChar(ch);
+                switch (folded)
                 {
-                    case 'ı':
-                    case 'i':
-                        builder.Append('i');
-                        break;
-                    case 'ş':
-                        builder.Append('s');
-                        break;
-                    case 'ğ':
-                        builder.Append('g');
-                        break;
-                    case 'ü':
-                        builder.Append('u');
-                        break;
-                    case 'ö':
-                        builder.Append('o');
-                        break;
-                    case 'ç':
-                        builder.Append('c');
-                        break;
                     case ' ':
                     case '-':
                     case '_':
                         break;
                     default:
-                        builder.Append(lower);
+                        builder.Append(folded);
                         break;
                 }
             }
 
             return builder.ToString();
         }
+
+        private static char FoldTurkishChar(char ch) =>
+            ch switch
+            {
+                'İ' or 'ı' or 'I' or 'i' => 'i',
+                'Ş' or 'ş' => 's',
+                'Ğ' or 'ğ' => 'g',
+                'Ü' or 'ü' => 'u',
+                'Ö' or 'ö' => 'o',
+                'Ç' or 'ç' => 'c',
+                _ => char.ToLowerInvariant(ch)
+            };
 
         private static void AddCommonFeatures(List<PropertyFeature> features, ResultProductSingleDto product)
         {
@@ -132,9 +123,9 @@ namespace RealEstate_Dapper_UI.Services
 
         private static void AddCommercialFeatures(List<PropertyFeature> features, ResultProductSingleDto product)
         {
-            AddText(features, "İş Yeri Tipi", product.CommercialType, "fa-briefcase");
-            AddNumber(features, "Bölüm Sayısı", product.RoomCount, "fa-th-large");
-            AddText(features, "Isıtma", product.Heating, "fa-fire");
+            AddText(features, "\u0130\u015f Yeri Tipi", product.CommercialType, "fa-briefcase");
+            AddNumber(features, "B\u00f6l\u00fcm Say\u0131s\u0131", product.RoomCount, "fa-th-large");
+            AddText(features, "Is\u0131tma", product.Heating, "fa-fire");
         }
 
         private static void Add(List<PropertyFeature> features, string title, string value, string icon) =>

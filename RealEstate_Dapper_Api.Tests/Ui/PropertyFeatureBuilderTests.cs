@@ -123,8 +123,8 @@ public sealed class PropertyFeatureBuilderTests
     {
         var product = new ResultProductSingleDto
         {
-            CategoryName = "İş Yeri",
-            Type = "Kiralık",
+            CategoryName = "\u0130\u015f Yeri",
+            Type = "Kiral\u0131k",
             CreatedDate = DateTime.Now,
             CommercialType = "Ofis",
             RoomCount = 4,
@@ -134,10 +134,10 @@ public sealed class PropertyFeatureBuilderTests
 
         var features = _builder.Build(product);
 
-        Assert.Equal("Ofis", ValueOf(features, "İş Yeri Tipi"));
-        Assert.Equal("4", ValueOf(features, "Bölüm Sayısı"));
-        Assert.Equal("Merkezi", ValueOf(features, "Isıtma"));
-        Assert.DoesNotContain("Arsa (m²)", features.Select(x => x.Title));
+        Assert.Equal("Ofis", ValueOf(features, "\u0130\u015f Yeri Tipi"));
+        Assert.Equal("4", ValueOf(features, "B\u00f6l\u00fcm Say\u0131s\u0131"));
+        Assert.Equal("Merkezi", ValueOf(features, "Is\u0131tma"));
+        Assert.DoesNotContain("Arsa (m\u00b2)", features.Select(x => x.Title));
     }
 
     [Fact]
