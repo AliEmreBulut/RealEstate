@@ -5,7 +5,9 @@ using RealEstate_Dapper_Api.Dtos.EmployeeDtos;
 using RealEstate_Dapper_Api.Dtos.LoginDtos;
 using RealEstate_Dapper_Api.Controllers;
 using RealEstate_Dapper_Api.Models.DapperContext;
+using RealEstate_Dapper_Api.Repositories.AuthRepository;
 using RealEstate_Dapper_Api.Repositories.EmployeeRepository;
+using RealEstate_Dapper_Api.Repositories.NotificationRepository;
 using RealEstate_Dapper_Api.Repositories.ProductImageRepository;
 using RealEstate_Dapper_Api.Repositories.ProductRepository;
 using RealEstate_Dapper_Api.Tests.Infrastructure;
@@ -123,7 +125,9 @@ public sealed class StageZeroSecurityDatabaseTests
                 Key = "real-estate-tests-only-signing-key-32-bytes-minimum",
                 ExpireMinutes = 60
             };
-            var controller = new LoginController(CreateContext(), new JwtTokenGenerator(settings));
+            var controller = new LoginController(
+                new AuthRepository(CreateContext()),
+                new JwtTokenGenerator(settings));
             var response = await controller.SignIn(new CreateLoginDto
             {
                 Username = username,
@@ -165,7 +169,8 @@ public sealed class StageZeroSecurityDatabaseTests
         try
         {
             var queryService = new ProductQueryService(CreateContext());
-            var productRepository = new ProductRepository(CreateContext());
+            var productContext = CreateContext();
+            var productRepository = new ProductRepository(productContext, new NotificationRepository(productContext));
             var imageRepository = new ProductImageRepository(CreateContext());
 
             var publicList = await queryService.GetAllProductAsync(1, 1000, approvedOnly: true);

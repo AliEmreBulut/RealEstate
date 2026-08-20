@@ -1,5 +1,4 @@
-﻿using RealEstate_Dapper_Api.Dtos.CategoryDtos;
-using RealEstate_Dapper_Api.Dtos.WhoWeAreDtos;
+﻿using RealEstate_Dapper_Api.Dtos.WhoWeAreDtos;
 
 namespace RealEstate_Dapper_Api.Repositories.WhoWeAreRepository
 {

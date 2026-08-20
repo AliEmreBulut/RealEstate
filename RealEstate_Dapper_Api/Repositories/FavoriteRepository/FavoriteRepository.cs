@@ -68,7 +68,7 @@ namespace RealEstate_Dapper_Api.Repositories.FavoriteRepository
                 SELECT p.ProductID, p.Title, p.Price, p.City, p.District, p.CoverImage,
                        p.Description, p.Type, p.Address, p.CreatedDate, pd.LivingRoomCount,
                        c.CategoryName, pd.ProductSize, pd.LandArea, pd.BedRoomCount,
-                       pd.RoomCount, pd.BathCount, u.NameSurname AS Name, u.Title AS Gorev,
+                       pd.RoomCount, pd.BathCount, u.NameSurname AS Name, u.Title AS AgentTitle,
                        u.ImageUrl AS EmployeeImageUrl, CAST(1 AS bit) AS IsFavorite
                 FROM Favorites f
                 INNER JOIN Product p ON p.ProductID = f.ProductId

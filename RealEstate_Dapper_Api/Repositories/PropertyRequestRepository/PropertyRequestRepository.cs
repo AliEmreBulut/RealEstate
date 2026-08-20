@@ -14,11 +14,6 @@ namespace RealEstate_Dapper_Api.Repositories.PropertyRequestRepository
         private readonly Context _context;
         private readonly INotificationRepository _notificationRepository;
 
-        public PropertyRequestRepository(Context context)
-            : this(context, new NotificationRepository.NotificationRepository(context))
-        {
-        }
-
         public PropertyRequestRepository(Context context, INotificationRepository notificationRepository)
         {
             _context = context;

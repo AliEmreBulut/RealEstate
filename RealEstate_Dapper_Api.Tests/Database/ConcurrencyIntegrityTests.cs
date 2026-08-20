@@ -4,6 +4,7 @@ using Microsoft.Extensions.Configuration;
 using RealEstate_Dapper_Api.Dtos.PropertyRequestDtos;
 using RealEstate_Dapper_Api.Models.DapperContext;
 using RealEstate_Dapper_Api.Repositories.FavoriteRepository;
+using RealEstate_Dapper_Api.Repositories.NotificationRepository;
 using RealEstate_Dapper_Api.Repositories.PropertyRequestRepository;
 using RealEstate_Dapper_Api.Tests.Infrastructure;
 
@@ -138,7 +139,8 @@ public sealed class ConcurrencyIntegrityTests
             City = "Test",
             District = "Test"
         };
-        var repository = new PropertyRequestRepository(CreateContext());
+        var requestContext = CreateContext();
+        var repository = new PropertyRequestRepository(requestContext, new NotificationRepository(requestContext));
 
         try
         {

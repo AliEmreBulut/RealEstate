@@ -1,10 +1,8 @@
 using Dapper;
 using RealEstate_Dapper_Api.Dtos.BottomGridDtos;
-using RealEstate_Dapper_Api.Dtos.CategoryDtos;
 using RealEstate_Dapper_Api.Models.DapperContext;
 
 namespace RealEstate_Dapper_Api.Repositories.BottomGridRepository
-
 {
     public class BottomGridRepository : IBottomGridRepository
     {
@@ -17,63 +15,59 @@ namespace RealEstate_Dapper_Api.Repositories.BottomGridRepository
 
         public async Task CreateBottomGrid(CreateBottomGridDto createBottomGridDto)
         {
-            string query = "Insert into BottomGrid (Icon,Title,Description) values (@icon,@title,@description)";
-            var parameters = new DynamicParameters();
-            parameters.Add("@icon", createBottomGridDto.Icon);
-            parameters.Add("@title", createBottomGridDto.Title);
-            parameters.Add("@description", createBottomGridDto.Description);
-            using (var connection = _context.CreateConnection())
+            const string query = "INSERT INTO BottomGrid (Icon, Title, Description) VALUES (@icon, @title, @description)";
+
+            using var connection = _context.CreateConnection();
+            await connection.ExecuteAsync(query, new
             {
-                await connection.ExecuteAsync(query, parameters);
-            }
+                icon = createBottomGridDto.Icon,
+                title = createBottomGridDto.Title,
+                description = createBottomGridDto.Description
+            });
         }
 
-        public  async Task DeleteBottomGrid(int id)
+        public async Task DeleteBottomGrid(int id)
         {
-            string query = "Delete From BottomGrid Where BottomGridID=@bottomGridID";
-            var parameters = new DynamicParameters();
-            parameters.Add("@bottomGridID", id);
-            using (var connection = _context.CreateConnection())
-            {
-                await connection.ExecuteAsync(query, parameters);
-            }
+            const string query = "DELETE FROM BottomGrid WHERE BottomGridID = @bottomGridID";
+
+            using var connection = _context.CreateConnection();
+            await connection.ExecuteAsync(query, new { bottomGridID = id });
         }
 
         public async Task<List<ResultBottomGridDto>> GetAllBottomGridAsync()
         {
-            string query = "Select BottomGridID, Icon, Title, Description From BottomGrid";
-            using (var connection = _context.CreateConnection())
-            {
-                var values = await connection.QueryAsync<ResultBottomGridDto>(query);
-                return values.ToList();
-            }
+            const string query = "SELECT BottomGridID, Icon, Title, Description FROM BottomGrid";
+
+            using var connection = _context.CreateConnection();
+            var values = await connection.QueryAsync<ResultBottomGridDto>(query);
+            return values.ToList();
         }
 
         public async Task<GetBottomGridDto?> GetBottomGrid(int id)
         {
-            string query = "Select BottomGridID, Icon, Title, Description From BottomGrid Where BottomGridID=@bottomGridID";
-            var parameters = new DynamicParameters();
-            parameters.Add("BottomGridID", id);
-            using (var connection = _context.CreateConnection())
-            {
-                var values = await connection.QueryFirstOrDefaultAsync<GetBottomGridDto>(query, parameters);
-                return values;
-            }
+            const string query =
+                "SELECT BottomGridID, Icon, Title, Description FROM BottomGrid WHERE BottomGridID = @bottomGridID";
+
+            using var connection = _context.CreateConnection();
+            return await connection.QueryFirstOrDefaultAsync<GetBottomGridDto>(query, new { bottomGridID = id });
         }
 
         public async Task UpdateBottomGrid(UpdateBottomGridDto updateBottomGridDto)
         {
-            string query = "Update BottomGrid Set Icon=@icon,Title=@title,Description=@description  where BottomGridID=@bottomGridID";
-            var parameters = new DynamicParameters();
-            parameters.Add("@icon", updateBottomGridDto.Icon);
-            parameters.Add("@title", updateBottomGridDto.Title);
-            parameters.Add("@description", updateBottomGridDto.Description);
-            parameters.Add("@bottomGridID", updateBottomGridDto.BottomGridID);
-            using (var connection = _context.CreateConnection())
+            const string query = """
+                UPDATE BottomGrid
+                SET Icon = @icon, Title = @title, Description = @description
+                WHERE BottomGridID = @bottomGridID
+                """;
+
+            using var connection = _context.CreateConnection();
+            await connection.ExecuteAsync(query, new
             {
-                await connection.ExecuteAsync(query, parameters);
-            }
+                icon = updateBottomGridDto.Icon,
+                title = updateBottomGridDto.Title,
+                description = updateBottomGridDto.Description,
+                bottomGridID = updateBottomGridDto.BottomGridID
+            });
         }
     }
 }
-

@@ -68,10 +68,11 @@ namespace RealEstate_Dapper_Api.Controllers
             return Ok(await _statisticsRepository.CityNameByMaxProductCount());
         }
 
+        // Route adı istemci sözleşmesi olduğu için yazım hatasıyla korunur; iç adlar düzeltildi.
         [HttpGet("DefferentCityCount")]
-        public async Task<IActionResult> DefferentCityCount()
+        public async Task<IActionResult> DifferentCityCount()
         {
-            return Ok(await _statisticsRepository.DefferentCityCount());
+            return Ok(await _statisticsRepository.DifferentCityCount());
         }
 
         [HttpGet("EmployeeNameByMaxProductCount")]

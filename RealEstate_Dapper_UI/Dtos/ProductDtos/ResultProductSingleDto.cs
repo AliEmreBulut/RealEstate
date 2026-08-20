@@ -1,5 +1,10 @@
 namespace RealEstate_Dapper_UI.Dtos.ProductDtos
 {
+    /// <summary>
+    /// Detay görünümü sözleşmesi: tek ilan sayfası, galeri ve danışman iletişim bilgileri.
+    /// API tarafındaki eşleniği GetByIdProductDto ile alan alan aynı kalmalıdır
+    /// (bkz. ProductDtoContractTests).
+    /// </summary>
     public class ResultProductSingleDto : ProductDetailsResultDto
     {
         public int ProductID { get; set; }

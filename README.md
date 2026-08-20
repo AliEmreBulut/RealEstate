@@ -12,6 +12,15 @@ dotnet user-secrets set "JwtSettings:Key" "<en-az-32-bayt-rastgele-deger>" --pro
 
 Production ortamında aynı değer `JwtSettings__Key` ortam değişkeni veya bir secret store üzerinden verilmelidir. UI için API adresini `ApiSettings__BaseUrl` ortam değişkeniyle tanımlayın.
 
+## Repository ve Dapper kuralları
+
+- Veri erişimi yalnızca `Repositories/` altındaki repository sınıflarında yapılır; controller'lar `Context` ile doğrudan sorgu çalıştırmaz. Kimlik doğrulama ve kayıt akışı `IAuthRepository` üzerinden gider.
+- Repository'ler ve `Context` DI'da `Scoped` olarak kaydedilir. Bir repository başka bir repository'ye ihtiyaç duyuyorsa arayüzünü constructor'dan alır; `new` ile örneklenmez.
+- Dapper parametreleri için tek standart: **parametre seti sabitse anonim nesne**, **koşullu/dinamik `WHERE` üretiliyorsa `DynamicParameters`** kullanılır. Sabit sorgularda satır satır `parameters.Add` yazılmaz.
+- SQL metinleri `const string` olarak tanımlanır; çok satırlı sorgular raw string literal (`"""`) ile yazılır.
+- Ürün yanıtları üç role indirgenmiştir: liste (`ResultProductDto`), kart (`ResultProductListWithCategoryDto`), detay (`GetByIdProductDto` / UI'da `ResultProductSingleDto`). API ve UI kopyaları alan alan aynı kalmalıdır; `ProductDtoContractTests` bu kaymayı yakalar.
+- Route ve veritabanı kolon adları sözleşmedir; yazım hatası içerseler bile korunur (örn. `Statistics/DefferentCityCount` route'u kalır, iç metot adı `DifferentCityCount`'tur).
+
 ## Veritabanı migration sırası
 
 Migration dosyalarını veritabanı yedeği aldıktan sonra sırasıyla çalıştırın:

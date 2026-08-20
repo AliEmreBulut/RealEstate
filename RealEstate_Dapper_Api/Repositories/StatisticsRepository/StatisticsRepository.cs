@@ -101,7 +101,7 @@ namespace RealEstate_Dapper_Api.Repositories.StatisticsRepository
             }
         }
 
-        public async Task<int> DefferentCityCount()
+        public async Task<int> DifferentCityCount()
         {
             string query = "Select Count(Distinct(City)) From Product ";
             using (var connection = _context.CreateConnection())

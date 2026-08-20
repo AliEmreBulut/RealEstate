@@ -12,7 +12,7 @@ namespace RealEstate_Dapper_Api.Repositories.StatisticsRepository
         Task<decimal> AverageProductPriceByRent();
         Task<decimal> AverageProductPriceBySale();
         Task<string> CityNameByMaxProductCount();
-        Task<int> DefferentCityCount();
+        Task<int> DifferentCityCount();
         Task<decimal> LastProductPrice();
         Task<string> NewestBuildingYear();
         Task<string> OldestBuildingYear();

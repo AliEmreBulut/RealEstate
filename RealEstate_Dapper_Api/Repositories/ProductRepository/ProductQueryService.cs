@@ -91,7 +91,7 @@ public sealed class ProductQueryService : IProductQueryService
             {whereClause};
 
             SELECT p.ProductID, p.Price, p.City, p.District, p.Title, p.CoverImage,
-                   u.Title AS Gorev, p.Description, p.Type, p.Address, pd.ProductSize,
+                   u.Title AS AgentTitle, p.Description, p.Type, p.Address, pd.ProductSize,
                    pd.LandArea, pd.BedRoomCount, pd.RoomCount, pd.LivingRoomCount,
                    pd.BathCount, u.NameSurname AS Name, c.CategoryName,
                    u.ImageUrl AS EmployeeImageUrl, p.CreatedDate, p.PortfolioNo
@@ -131,20 +131,23 @@ public sealed class ProductQueryService : IProductQueryService
         return (await connection.QueryAsync<string>(query)).ToList();
     }
 
-    public async Task<List<ResultProductWithCategoryDto>> GetAllProductWithCategoryAsync()
+    public async Task<List<ResultProductDto>> GetAllProductWithCategoryAsync()
     {
         const string query = """
-            SELECT p.ProductID, p.Title, p.Price, p.City, p.District, c.CategoryName,
-                   p.CoverImage, p.Description, p.Address, p.DealOfTheDay, p.CreatedDate,
-                   p.IsApproved, p.AppUserId, p.PortfolioNo, pd.RoomCount,
-                   pd.LivingRoomCount, pd.BathCount, pd.BedRoomCount, pd.ProductSize
+            SELECT p.ProductID, p.Title, p.Price, p.City, p.District, p.CoverImage,
+                   p.Type, p.Address, p.Description, p.CategoryID, p.CreatedDate,
+                   p.IsApproved, p.AppUserId, p.PortfolioNo, c.CategoryName,
+                   u.NameSurname AS EmployeeName, u.ImageUrl AS EmployeeImageUrl,
+                   pd.RoomCount, pd.LivingRoomCount, pd.BathCount, pd.BedRoomCount,
+                   pd.ProductSize
             FROM Product p
             INNER JOIN Category c ON p.CategoryID = c.CategoryID
+            LEFT JOIN AppUser u ON u.UserId = p.AppUserId
             LEFT JOIN ProductDetails pd ON pd.ProductID = p.ProductID
             WHERE p.IsApproved = 1
             """;
         using var connection = _context.CreateConnection();
-        return (await connection.QueryAsync<ResultProductWithCategoryDto>(query)).ToList();
+        return (await connection.QueryAsync<ResultProductDto>(query)).ToList();
     }
 
     public async Task<List<ResultProductDto>> GetLast5ProductAsync()
@@ -173,7 +176,7 @@ public sealed class ProductQueryService : IProductQueryService
                    p.Description, p.Type, p.Address, p.CreatedDate, p.IsApproved, p.AppUserId,
                    c.CategoryName, pd.BedRoomCount,
                    pd.BathCount, pd.ProductSize, pd.RoomCount, pd.LivingRoomCount,
-                   u.NameSurname AS Name, u.Title AS Gorev, u.ImageUrl AS EmployeeImageUrl
+                   u.NameSurname AS Name, u.Title AS AgentTitle, u.ImageUrl AS EmployeeImageUrl
             FROM Product p
             LEFT JOIN Category c ON p.CategoryID = c.CategoryID
             LEFT JOIN ProductDetails pd ON p.ProductID = pd.ProductID
@@ -193,7 +196,7 @@ public sealed class ProductQueryService : IProductQueryService
     {
         const string query = """
             SELECT p.ProductID, p.Price, p.City, p.District, p.Title, p.CoverImage,
-                   u.Title AS Gorev, p.Description, p.Type, p.Address, pd.ProductSize,
+                   u.Title AS AgentTitle, p.Description, p.Type, p.Address, pd.ProductSize,
                    pd.LandArea, pd.BedRoomCount, pd.RoomCount, pd.LivingRoomCount,
                    pd.BathCount, u.NameSurname AS Name, c.CategoryName,
                    u.ImageUrl AS EmployeeImageUrl, p.CreatedDate, p.PortfolioNo
@@ -254,7 +257,7 @@ public sealed class ProductQueryService : IProductQueryService
 
         var query = $"""
             SELECT p.ProductID, p.Price, p.City, p.District, p.Title, p.CoverImage,
-                   u.Title AS Gorev, p.Description, p.Type, p.Address, pd.ProductSize,
+                   u.Title AS AgentTitle, p.Description, p.Type, p.Address, pd.ProductSize,
                    pd.LandArea, pd.BedRoomCount, pd.RoomCount, pd.LivingRoomCount,
                    pd.BathCount, u.NameSurname AS Name, c.CategoryName,
                    u.ImageUrl AS EmployeeImageUrl, p.CreatedDate, p.PortfolioNo

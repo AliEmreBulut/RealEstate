@@ -1,5 +1,9 @@
 namespace RealEstate_Dapper_Api.Dtos.ProductDtos
 {
+    /// <summary>
+    /// Kart görünümü sözleşmesi: arama, filtre, favori, ana sayfa ve danışman portföy kartları.
+    /// UI tarafındaki eşleniği ile alan alan aynı kalmalıdır (bkz. ProductDtoContractTests).
+    /// </summary>
     public class ResultProductListWithCategoryDto : ProductDetailsResultDto
     {
         public int ProductID { get; set; }
@@ -13,7 +17,7 @@ namespace RealEstate_Dapper_Api.Dtos.ProductDtos
         public string CategoryName { get; set; } = string.Empty;
         public string Address { get; set; } = string.Empty;
         public string Name { get; set; } = string.Empty;
-        public string Gorev { get; set; } = string.Empty;
+        public string AgentTitle { get; set; } = string.Empty;
         public string EmployeeImageUrl { get; set; } = string.Empty;
         public DateTime CreatedDate { get; set; }
         public bool IsApproved { get; set; }

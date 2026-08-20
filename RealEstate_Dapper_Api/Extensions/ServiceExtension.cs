@@ -1,4 +1,5 @@
 using RealEstate_Dapper_Api.Models.DapperContext;
+using RealEstate_Dapper_Api.Repositories.AuthRepository;
 using RealEstate_Dapper_Api.Repositories.BottomGridRepository;
 using RealEstate_Dapper_Api.Repositories.CategoryRepository;
 using RealEstate_Dapper_Api.Repositories.ContactRepository;
@@ -23,22 +24,23 @@ namespace RealEstate_Dapper_Api.Extensions
         {
             services.AddScoped<Context>();
 
-            services.AddTransient<ICategoryRepository, CategoryRepository>();
-            services.AddTransient<IProductRepository, ProductRepository>();
-            services.AddTransient<IProductQueryService, ProductQueryService>();
-            services.AddTransient<IWhoWeAreDetailRepository, WhoWeAreDetailRepository>();
-            services.AddTransient<IServiceRepository, ServiceRepository>();
-            services.AddTransient<IBottomGridRepository, BottomGridRepository>();
-            services.AddTransient<IPopularLocationRepository, PopularLocationRepository>();
-            services.AddTransient<ITestimonialRepository, TestimonialRepository>();
-            services.AddTransient<IEmployeeRepository, EmployeeRepository>();
-            services.AddTransient<IStatisticsRepository, StatisticsRepository>();
-            services.AddTransient<IContactRepository, ContactRepository>();
-            services.AddTransient<IProductImageRepository, ProductImageRepository>();
-            services.AddTransient<IPropertyRequestRepository, PropertyRequestRepository>();
-            services.AddTransient<IFavoriteRepository, FavoriteRepository>();
-            services.AddTransient<IAppUserRepository, AppUserRepository>();
-            services.AddTransient<INotificationRepository, NotificationRepository>();
+            services.AddScoped<ICategoryRepository, CategoryRepository>();
+            services.AddScoped<IProductRepository, ProductRepository>();
+            services.AddScoped<IProductQueryService, ProductQueryService>();
+            services.AddScoped<IWhoWeAreDetailRepository, WhoWeAreDetailRepository>();
+            services.AddScoped<IServiceRepository, ServiceRepository>();
+            services.AddScoped<IBottomGridRepository, BottomGridRepository>();
+            services.AddScoped<IPopularLocationRepository, PopularLocationRepository>();
+            services.AddScoped<ITestimonialRepository, TestimonialRepository>();
+            services.AddScoped<IEmployeeRepository, EmployeeRepository>();
+            services.AddScoped<IStatisticsRepository, StatisticsRepository>();
+            services.AddScoped<IContactRepository, ContactRepository>();
+            services.AddScoped<IProductImageRepository, ProductImageRepository>();
+            services.AddScoped<IPropertyRequestRepository, PropertyRequestRepository>();
+            services.AddScoped<IFavoriteRepository, FavoriteRepository>();
+            services.AddScoped<IAppUserRepository, AppUserRepository>();
+            services.AddScoped<INotificationRepository, NotificationRepository>();
+            services.AddScoped<IAuthRepository, AuthRepository>();
         }
     }
 }

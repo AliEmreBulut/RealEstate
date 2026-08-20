@@ -29,11 +29,6 @@ public sealed class ProductRepository : IProductRepository
     private readonly Context _context;
     private readonly INotificationRepository _notificationRepository;
 
-    public ProductRepository(Context context)
-        : this(context, new NotificationRepository.NotificationRepository(context))
-    {
-    }
-
     public ProductRepository(Context context, INotificationRepository notificationRepository)
     {
         _context = context;

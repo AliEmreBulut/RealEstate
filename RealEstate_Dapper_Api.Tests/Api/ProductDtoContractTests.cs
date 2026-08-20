@@ -3,12 +3,13 @@ using RealEstate_Dapper_Api.Repositories.ProductRepository;
 
 namespace RealEstate_Dapper_Api.Tests.Api;
 
-// Products/Mine yaniti API tarafinda ResultProductListWithCategoryDto olarak uretilir; UI ayni
-// sozlesmeyi kullanmazsa alanlar sessizce bos kalir. Bu testler o kaymayi derleme sonrasi yakalar.
+// Urun yanitlari API tarafinda uretilir; UI ayni sozlesmeyi kullanmazsa alanlar sessizce bos
+// kalir. Bu testler o kaymayi derleme sonrasi yakalar. Faz 4'ten sonra yalnizca uc rol vardir:
+// liste (ResultProductDto), kart (ResultProductListWithCategoryDto), detay (GetByIdProductDto).
 public sealed class ProductDtoContractTests
 {
     [Fact]
-    public void MineEndpointDto_HasIdenticalShapeOnApiAndUi()
+    public void CardDto_HasIdenticalShapeOnApiAndUi()
     {
         var apiShape = Shape(typeof(RealEstate_Dapper_Api.Dtos.ProductDtos.ResultProductListWithCategoryDto));
         var uiShape = Shape(typeof(RealEstate_Dapper_UI.Dtos.ProductDtos.ResultProductListWithCategoryDto));
@@ -17,7 +18,25 @@ public sealed class ProductDtoContractTests
     }
 
     [Fact]
-    public void MineEndpoint_ProducesResultProductListWithCategoryDto()
+    public void ListDto_HasIdenticalShapeOnApiAndUi()
+    {
+        var apiShape = Shape(typeof(RealEstate_Dapper_Api.Dtos.ProductDtos.ResultProductDto));
+        var uiShape = Shape(typeof(RealEstate_Dapper_UI.Dtos.ProductDtos.ResultProductDto));
+
+        Assert.Equal(apiShape, uiShape);
+    }
+
+    [Fact]
+    public void DetailDto_HasIdenticalShapeOnApiAndUi()
+    {
+        var apiShape = Shape(typeof(RealEstate_Dapper_Api.Dtos.ProductDtos.GetByIdProductDto));
+        var uiShape = Shape(typeof(RealEstate_Dapper_UI.Dtos.ProductDtos.ResultProductSingleDto));
+
+        Assert.Equal(apiShape, uiShape);
+    }
+
+    [Fact]
+    public void MineEndpoint_ProducesCardDto()
     {
         var method = typeof(IProductQueryService)
             .GetMethod(nameof(IProductQueryService.GetProductAdvertListByEmployeeAsync))!;
@@ -28,7 +47,23 @@ public sealed class ProductDtoContractTests
     }
 
     [Fact]
-    public void RetiredEmployeeAdvertDto_IsNotReintroduced()
+    public void CardDto_ExposesAgentTitleInsteadOfGorev()
+    {
+        foreach (var type in new[]
+                 {
+                     typeof(RealEstate_Dapper_Api.Dtos.ProductDtos.ResultProductListWithCategoryDto),
+                     typeof(RealEstate_Dapper_UI.Dtos.ProductDtos.ResultProductListWithCategoryDto)
+                 })
+        {
+            Assert.NotNull(type.GetProperty("AgentTitle"));
+            Assert.Null(type.GetProperty("Gorev"));
+        }
+    }
+
+    [Theory]
+    [InlineData("ResultProductAdvertListWithCategoryByEmployeeDto")]
+    [InlineData("ResultProductWithCategoryDto")]
+    public void RetiredProductDto_IsNotReintroduced(string retiredTypeName)
     {
         var assemblies = new[]
         {
@@ -38,11 +73,29 @@ public sealed class ProductDtoContractTests
 
         var reintroduced = assemblies
             .SelectMany(assembly => assembly.GetTypes())
-            .Where(type => type.Name == "ResultProductAdvertListWithCategoryByEmployeeDto")
+            .Where(type => type.Name == retiredTypeName)
             .Select(type => type.FullName!)
             .ToArray();
 
         Assert.Empty(reintroduced);
+    }
+
+    [Fact]
+    public void ProductResultDtos_AreLimitedToThreeRoles()
+    {
+        var resultDtoNames = typeof(RealEstate_Dapper_Api.Dtos.ProductDtos.ProductDetailsResultDto).Assembly
+            .GetTypes()
+            .Where(type => type.Namespace == "RealEstate_Dapper_Api.Dtos.ProductDtos")
+            .Where(type => type.IsClass && !type.IsAbstract)
+            .Where(type => typeof(RealEstate_Dapper_Api.Dtos.ProductDtos.ProductDetailsResultDto)
+                .IsAssignableFrom(type) && type != typeof(RealEstate_Dapper_Api.Dtos.ProductDtos.ProductDetailsResultDto))
+            .Select(type => type.Name)
+            .OrderBy(name => name, StringComparer.Ordinal)
+            .ToArray();
+
+        Assert.Equal(
+            new[] { "GetByIdProductDto", "ResultProductDto", "ResultProductListWithCategoryDto" },
+            resultDtoNames);
     }
 
     private static string[] Shape(Type type) => type

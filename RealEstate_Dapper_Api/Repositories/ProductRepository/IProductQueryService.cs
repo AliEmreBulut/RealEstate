@@ -10,7 +10,7 @@ public interface IProductQueryService
         int pageSize = 10,
         bool approvedOnly = true);
     Task<List<ResultProductListWithCategoryDto>> GetProductAdvertListByEmployeeAsync(int id, bool approvedOnly = true);
-    Task<List<ResultProductWithCategoryDto>> GetAllProductWithCategoryAsync();
+    Task<List<ResultProductDto>> GetAllProductWithCategoryAsync();
     Task<PagedResult<ResultProductListWithCategoryDto>> ResultProductWithSearchList(
         string searchKeyValue,
         int propertyCategoryId,
