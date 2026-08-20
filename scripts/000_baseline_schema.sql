@@ -277,12 +277,20 @@ CREATE UNIQUE NONCLUSTERED INDEX UX_AppUser_PasswordSetupTokenHash
 
 CREATE NONCLUSTERED INDEX IX_Favorites_AppUserId
     ON dbo.Favorites(AppUserId) INCLUDE (ProductId);
+CREATE NONCLUSTERED INDEX IX_Favorites_ProductId
+    ON dbo.Favorites(ProductId);
 
 CREATE UNIQUE NONCLUSTERED INDEX UX_Notification_DeduplicationKey
     ON dbo.Notification(DeduplicationKey);
 CREATE NONCLUSTERED INDEX IX_Notification_Recipient_IsRead_CreatedAt
     ON dbo.Notification(RecipientUserId, IsRead, CreatedAt DESC)
     INCLUDE (Title, Message, ActionUrl, Type, EntityType, EntityId, ReadAt);
+CREATE NONCLUSTERED INDEX IX_Notification_ReadRetention
+    ON dbo.Notification(CreatedAt, ReadAt)
+    WHERE IsRead = 1;
+CREATE NONCLUSTERED INDEX IX_Notification_UnreadRetention
+    ON dbo.Notification(CreatedAt)
+    WHERE IsRead = 0;
 
 CREATE NONCLUSTERED INDEX IX_Product_CategoryID ON dbo.Product(CategoryID);
 CREATE NONCLUSTERED INDEX IX_Product_AppUserId ON dbo.Product(AppUserId);

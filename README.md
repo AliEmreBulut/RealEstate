@@ -23,7 +23,9 @@ Production ortamında aynı değer `JwtSettings__Key` ortam değişkeni veya bir
 
 ## Veritabanı migration sırası
 
-Migration dosyalarını veritabanı yedeği aldıktan sonra sırasıyla çalıştırın:
+### Production ve geliştirme veritabanları
+
+Mevcut bir `RealEstate` veritabanını güncellerken migration dosyalarını **veritabanı yedeği aldıktan sonra** sırasıyla çalıştırın:
 
 1. `migrations/001_unify_appuser.sql`
 2. `migrations/002_add_product_detail_columns.sql`
@@ -34,6 +36,9 @@ Migration dosyalarını veritabanı yedeği aldıktan sonra sırasıyla çalış
 7. `migrations/007_property_request_idempotency.sql`
 8. `migrations/008_concurrency_integrity.sql`
 9. `migrations/009_secure_employee_invitations.sql`
+10. `migrations/010_in_app_notifications.sql`
+11. `migrations/011_normalize_product_type.sql`
+12. `migrations/012_add_favorites_and_notification_indexes.sql`
 
 Üçüncü migration, UNIQUE constraint oluşturmadan önce yinelenen `ProductDetails.ProductID` ve aktif kullanıcı adı kayıtlarını kontrol eder; veri çakışması varsa hiçbir değişiklik yapmadan hata verir.
 Dördüncü migration, `LivingRoomCount` verisini doğrulayarak `ProductDetails` tablosuna taşır ve eski `Product` kolonunu kaldırır. Script idempotenttir.
@@ -42,6 +47,17 @@ Altıncı migration, ilan taleplerine danışman atama, taslak ilana dönüştü
 Yedinci migration, aynı ilan talebi formunun tekrar gönderilmesini `SubmissionKey` ile engeller.
 Sekizinci migration, eşzamanlı favori ve kullanıcı kayıtlarında benzersizliği veritabanı seviyesinde korur.
 Dokuzuncu migration, Danışman hesapları için hashlenmiş, süreli ve tek kullanımlık güvenli şifre daveti alanlarını ekler.
+Onuncu migration, uygulama içi bildirim tablosunu, `Product.LastPublishedPrice` alanını ve bildirim listeleme indekslerini ekler.
+On birinci migration, `Product.Type` değerlerindeki aksansız eski yazımları (`Satilik`/`Kiralik`) kanonik Türkçe karşılıklarına taşır.
+On ikinci migration, fiyat düşüşü bildirimi ve ürün silme için `Favorites(ProductId)` ile bildirim saklama/temizlik için filtrelenmiş `Notification` indekslerini ekler.
+
+### Test veritabanı (baseline)
+
+Otomatik testler mevcut production şemasını migration zinciriyle kurmaz. Bunun yerine [000_baseline_schema.sql](scripts/000_baseline_schema.sql) dosyası **001–012 migration'larının birleşik, idempotent olmayan anlık görüntüsüdür**; yalnızca `*Tests` adlı izole veritabanları için kullanılır (`scripts/setup-test-database.ps1`). Yeni bir migration eklendiğinde baseline dosyası da güncellenmelidir.
+
+`scripts/legacy/` altındaki eski SQL dosyaları tarihsel referans içindir; **çalıştırmayın** (bkz. [scripts/legacy/README.md](scripts/legacy/README.md)).
+
+Katman sınırları, HTTP ve Dapper kuralları için [docs/architecture.md](docs/architecture.md) dosyasına bakın.
 
 ## Otomatik testler
 
