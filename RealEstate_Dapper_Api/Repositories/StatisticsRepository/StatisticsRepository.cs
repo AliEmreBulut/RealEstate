@@ -1,5 +1,5 @@
 using Dapper;
-using RealEstate_Dapper_Api.Dtos.CategoryDtos;
+using RealEstate_Dapper_Api.Dtos.StatisticsDtos;
 using RealEstate_Dapper_Api.Enums;
 using RealEstate_Dapper_Api.Models.DapperContext;
 
@@ -13,6 +13,49 @@ namespace RealEstate_Dapper_Api.Repositories.StatisticsRepository
         public StatisticsRepository(Context context)
         {
             _context = context;
+        }
+
+        public async Task<DashboardStatisticsDto> GetDashboardStatisticsAsync()
+        {
+            const string query = """
+                SELECT Count(*) FROM Category WHERE CategoryStatus = 1;
+                SELECT Count(*) FROM AppUser WHERE RoleType = 3 AND IsActive = 1;
+                SELECT ISNULL(Avg(Price), 0) FROM Product INNER JOIN Category ON Product.CategoryID = Category.CategoryID WHERE Type = @rentType;
+                SELECT ISNULL(Avg(Price), 0) FROM Product INNER JOIN Category ON Product.CategoryID = Category.CategoryID WHERE Type = @saleType;
+                SELECT ISNULL(Avg(RoomCount), 0) FROM ProductDetails;
+                SELECT TOP(1) CategoryName FROM Product INNER JOIN Category ON Product.CategoryID = Category.CategoryID GROUP BY CategoryName ORDER BY Count(*) DESC;
+                SELECT TOP(1) City FROM Product GROUP BY City ORDER BY Count(*) DESC;
+                SELECT Count(DISTINCT(City)) FROM Product;
+                SELECT TOP(1) COALESCE(NULLIF(AppUser.NameSurname, ''), AppUser.Username) FROM Product INNER JOIN AppUser ON Product.AppUserId = AppUser.UserId GROUP BY AppUser.NameSurname, AppUser.Username ORDER BY Count(*) DESC;
+                SELECT TOP(1) Price FROM Product ORDER BY ProductID DESC;
+                SELECT TOP(1) BuiltYear FROM ProductDetails ORDER BY BuiltYear DESC;
+                SELECT TOP(1) BuiltYear FROM ProductDetails WHERE BuiltYear <> 0 ORDER BY BuiltYear ASC;
+                SELECT Count(*) FROM Category WHERE CategoryStatus = 0;
+                SELECT Count(*) FROM Product;
+                """;
+
+            using var connection = _context.CreateConnection();
+            using var multi = await connection.QueryMultipleAsync(
+                query,
+                new { rentType = ProductType.Rent, saleType = ProductType.Sale });
+
+            return new DashboardStatisticsDto
+            {
+                ActiveCategoryCount = await multi.ReadFirstAsync<int>(),
+                ActiveEmployeeCount = await multi.ReadFirstAsync<int>(),
+                AverageProductPriceByRent = await multi.ReadFirstAsync<decimal>(),
+                AverageProductPriceBySale = await multi.ReadFirstAsync<decimal>(),
+                AverageRoomCount = await multi.ReadFirstAsync<int>(),
+                CategoryNameByMaxProductCount = await multi.ReadFirstAsync<string>() ?? "Yok",
+                CityNameByMaxProductCount = await multi.ReadFirstAsync<string>() ?? "Yok",
+                DifferentCityCount = await multi.ReadFirstAsync<int>(),
+                EmployeeNameByMaxProductCount = await multi.ReadFirstAsync<string>() ?? "Yok",
+                LastProductPrice = await multi.ReadFirstAsync<decimal>(),
+                NewestBuildingYear = await multi.ReadFirstAsync<string>() ?? string.Empty,
+                OldestBuildingYear = await multi.ReadFirstAsync<string>() ?? string.Empty,
+                PassiveCategoryCount = await multi.ReadFirstAsync<int>(),
+                ProductCount = await multi.ReadFirstAsync<int>()
+            };
         }
 
         public async Task<int> ActiveCategoryCount()

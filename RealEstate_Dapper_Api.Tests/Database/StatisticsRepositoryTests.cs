@@ -12,6 +12,30 @@ namespace RealEstate_Dapper_Api.Tests.Database;
 public sealed class StatisticsRepositoryTests
 {
     [IsolatedSqlServerFact]
+    public async Task GetDashboardStatisticsAsync_MatchesIndividualQueries()
+    {
+        await using var connection = await OpenConnectionAsync();
+        var repository = new StatisticsRepository(CreateContext());
+
+        var dashboard = await repository.GetDashboardStatisticsAsync();
+
+        Assert.Equal(await repository.ActiveCategoryCount(), dashboard.ActiveCategoryCount);
+        Assert.Equal(await repository.ActiveEmployeeCount(), dashboard.ActiveEmployeeCount);
+        Assert.Equal(await repository.AverageProductPriceByRent(), dashboard.AverageProductPriceByRent);
+        Assert.Equal(await repository.AverageProductPriceBySale(), dashboard.AverageProductPriceBySale);
+        Assert.Equal(await repository.AverageRoomCount(), dashboard.AverageRoomCount);
+        Assert.Equal(await repository.CategoryNameByMaxProductCount(), dashboard.CategoryNameByMaxProductCount);
+        Assert.Equal(await repository.CityNameByMaxProductCount(), dashboard.CityNameByMaxProductCount);
+        Assert.Equal(await repository.DifferentCityCount(), dashboard.DifferentCityCount);
+        Assert.Equal(await repository.EmployeeNameByMaxProductCount(), dashboard.EmployeeNameByMaxProductCount);
+        Assert.Equal(await repository.LastProductPrice(), dashboard.LastProductPrice);
+        Assert.Equal(await repository.NewestBuildingYear(), dashboard.NewestBuildingYear);
+        Assert.Equal(await repository.OldestBuildingYear(), dashboard.OldestBuildingYear);
+        Assert.Equal(await repository.PassiveCategoryCount(), dashboard.PassiveCategoryCount);
+        Assert.Equal(await repository.ProductCount(), dashboard.ProductCount);
+    }
+
+    [IsolatedSqlServerFact]
     public async Task AverageProductPrice_MatchesCanonicalProductTypes()
     {
         await using var connection = await OpenConnectionAsync();

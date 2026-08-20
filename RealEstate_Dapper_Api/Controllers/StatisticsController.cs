@@ -17,6 +17,11 @@ namespace RealEstate_Dapper_Api.Controllers
             _statisticsRepository = statisticsRepository;
         }
 
+        [HttpGet("Dashboard")]
+        public async Task<IActionResult> Dashboard()
+        {
+            return Ok(await _statisticsRepository.GetDashboardStatisticsAsync());
+        }
 
         [HttpGet("ActiveCategoryCount")]
         public async Task<IActionResult> ActiveCategoryCount()

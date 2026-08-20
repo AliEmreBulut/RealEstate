@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using RealEstate_Dapper_UI.Dtos.StatisticsDtos;
 using RealEstate_Dapper_UI.Services;
 using System.Globalization;
 
@@ -15,17 +16,14 @@ namespace RealEstate_Dapper_UI.ViewComponents.Dashboard
 
         public async Task<IViewComponentResult> InvokeAsync()
         {
-            var productCount = await _apiService.GetAsync<int>("Statistics/ProductCount");
-            ViewBag.productCount = productCount.ToString(CultureInfo.InvariantCulture);
+            var stats = await _apiService.GetAsync<DashboardStatisticsDto>("Statistics/Dashboard");
 
-            var employeeName = await _apiService.GetAsync<string>("Statistics/EmployeeNameByMaxProductCount");
-            ViewBag.employeeNameByMaxProductCount = string.IsNullOrWhiteSpace(employeeName) ? "-" : employeeName;
-
-            var cityCount = await _apiService.GetAsync<int>("Statistics/DefferentCityCount");
-            ViewBag.defferentCityCount = cityCount.ToString(CultureInfo.InvariantCulture);
-
-            var avgRent = await _apiService.GetAsync<decimal>("Statistics/AverageProductPriceByRent");
-            ViewBag.averageProductPriceByRent = avgRent.ToString(CultureInfo.InvariantCulture);
+            ViewBag.productCount = stats.ProductCount.ToString(CultureInfo.InvariantCulture);
+            ViewBag.employeeNameByMaxProductCount = string.IsNullOrWhiteSpace(stats.EmployeeNameByMaxProductCount)
+                ? "-"
+                : stats.EmployeeNameByMaxProductCount;
+            ViewBag.defferentCityCount = stats.DifferentCityCount.ToString(CultureInfo.InvariantCulture);
+            ViewBag.averageProductPriceByRent = stats.AverageProductPriceByRent.ToString(CultureInfo.InvariantCulture);
 
             return View();
         }

@@ -1,7 +1,10 @@
+using RealEstate_Dapper_Api.Dtos.StatisticsDtos;
+
 namespace RealEstate_Dapper_Api.Repositories.StatisticsRepository
 {
     public interface IStatisticsRepository
     {
+        Task<DashboardStatisticsDto> GetDashboardStatisticsAsync();
         Task<int> CategoryCount();
         Task<int> ActiveCategoryCount();
         Task<int> PassiveCategoryCount();
