@@ -119,6 +119,7 @@ CREATE TABLE dbo.Product (
     AppUserId INT NULL,
     PortfolioNo NVARCHAR(20) NULL,
     InitialAgentId INT NULL,
+    LastPublishedPrice DECIMAL(18,2) NULL,
     CONSTRAINT FK_Product_Category FOREIGN KEY (CategoryID) REFERENCES dbo.Category(CategoryID),
     CONSTRAINT FK_Product_AppUser FOREIGN KEY (AppUserId) REFERENCES dbo.AppUser(UserId),
     CONSTRAINT FK_Product_InitialAgent FOREIGN KEY (InitialAgentId) REFERENCES dbo.AppUser(UserId)
@@ -247,6 +248,24 @@ CREATE TABLE dbo.UserStatusHistory (
     CONSTRAINT FK_UserStatusHistory_User FOREIGN KEY (AppUserId) REFERENCES dbo.AppUser(UserId),
     CONSTRAINT FK_UserStatusHistory_ChangedBy FOREIGN KEY (ChangedByUserId) REFERENCES dbo.AppUser(UserId)
 );
+
+CREATE TABLE dbo.Notification (
+    NotificationId BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Notification PRIMARY KEY,
+    RecipientUserId INT NOT NULL,
+    Type NVARCHAR(50) NOT NULL,
+    Title NVARCHAR(200) NOT NULL,
+    Message NVARCHAR(1000) NOT NULL,
+    EntityType NVARCHAR(50) NULL,
+    EntityId INT NULL,
+    ActionUrl NVARCHAR(500) NOT NULL,
+    IsRead BIT NOT NULL CONSTRAINT DF_Notification_IsRead DEFAULT (0),
+    ReadAt DATETIME2(0) NULL,
+    CreatedAt DATETIME2(0) NOT NULL CONSTRAINT DF_Notification_CreatedAt DEFAULT (SYSUTCDATETIME()),
+    DeduplicationKey NVARCHAR(150) NOT NULL,
+    PayloadJson NVARCHAR(MAX) NULL,
+    CONSTRAINT FK_Notification_AppUser FOREIGN KEY (RecipientUserId)
+        REFERENCES dbo.AppUser(UserId) ON DELETE CASCADE
+);
 GO
 
 CREATE UNIQUE NONCLUSTERED INDEX UX_AppUser_Username
@@ -258,6 +277,12 @@ CREATE UNIQUE NONCLUSTERED INDEX UX_AppUser_PasswordSetupTokenHash
 
 CREATE NONCLUSTERED INDEX IX_Favorites_AppUserId
     ON dbo.Favorites(AppUserId) INCLUDE (ProductId);
+
+CREATE UNIQUE NONCLUSTERED INDEX UX_Notification_DeduplicationKey
+    ON dbo.Notification(DeduplicationKey);
+CREATE NONCLUSTERED INDEX IX_Notification_Recipient_IsRead_CreatedAt
+    ON dbo.Notification(RecipientUserId, IsRead, CreatedAt DESC)
+    INCLUDE (Title, Message, ActionUrl, Type, EntityType, EntityId, ReadAt);
 
 CREATE NONCLUSTERED INDEX IX_Product_CategoryID ON dbo.Product(CategoryID);
 CREATE NONCLUSTERED INDEX IX_Product_AppUserId ON dbo.Product(AppUserId);

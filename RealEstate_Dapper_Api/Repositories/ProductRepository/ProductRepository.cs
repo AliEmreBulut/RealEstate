@@ -1,8 +1,11 @@
 using System.Data;
 using System.Security.Cryptography;
 using Dapper;
+using RealEstate_Dapper_Api.Dtos.NotificationDtos;
 using RealEstate_Dapper_Api.Dtos.ProductDtos;
+using RealEstate_Dapper_Api.Enums;
 using RealEstate_Dapper_Api.Models.DapperContext;
+using RealEstate_Dapper_Api.Repositories.NotificationRepository;
 
 namespace RealEstate_Dapper_Api.Repositories.ProductRepository;
 
@@ -24,10 +27,17 @@ public sealed class ProductRepository : IProductRepository
         """;
 
     private readonly Context _context;
+    private readonly INotificationRepository _notificationRepository;
 
     public ProductRepository(Context context)
+        : this(context, new NotificationRepository.NotificationRepository(context))
+    {
+    }
+
+    public ProductRepository(Context context, INotificationRepository notificationRepository)
     {
         _context = context;
+        _notificationRepository = notificationRepository;
     }
 
     public async Task CreateProduct(CreateProductDto dto)
@@ -35,11 +45,11 @@ public sealed class ProductRepository : IProductRepository
         const string insertProductSql = """
             INSERT INTO Product
             (Title, Price, City, District, CoverImage, Description, Type, CategoryID,
-             AppUserId, InitialAgentId, Address, Location, CreatedDate, IsApproved, PortfolioNo)
+             AppUserId, InitialAgentId, Address, Location, CreatedDate, IsApproved, PortfolioNo, LastPublishedPrice)
             VALUES
             (@Title, @Price, @City, @District, @CoverImage, @Description, @Type,
              @CategoryID, @AppUserId, @AppUserId, @Address, @Location, @CreatedDate, @IsApproved,
-             @PortfolioNo);
+             @PortfolioNo, @LastPublishedPrice);
             SELECT CAST(SCOPE_IDENTITY() AS INT);
             """;
 
@@ -58,7 +68,8 @@ public sealed class ProductRepository : IProductRepository
             dto.Location,
             CreatedDate = dto.CreatedDate == default ? DateTime.Now : dto.CreatedDate,
             dto.IsApproved,
-            PortfolioNo = $"P{RandomNumberGenerator.GetInt32(10_000_000, 100_000_000)}"
+            PortfolioNo = $"P{RandomNumberGenerator.GetInt32(10_000_000, 100_000_000)}",
+            LastPublishedPrice = dto.IsApproved ? dto.Price : (decimal?)null
         };
 
         using var connection = _context.CreateConnection();
@@ -105,7 +116,8 @@ public sealed class ProductRepository : IProductRepository
                 InitialAgentId = COALESCE(InitialAgentId, @AppUserId),
                 Location = @Location,
                 DealOfTheDay = @DealOfTheDay,
-                IsApproved = @IsApproved
+                IsApproved = @IsApproved,
+                LastPublishedPrice = @LastPublishedPrice
             WHERE ProductID = @ProductID;
             """;
         const string upsertDetailsSql = """
@@ -160,24 +172,6 @@ public sealed class ProductRepository : IProductRepository
             END;
             """;
 
-        var productParameters = new
-        {
-            dto.ProductID,
-            dto.Title,
-            dto.Price,
-            dto.City,
-            dto.District,
-            dto.CoverImage,
-            dto.Description,
-            dto.Type,
-            dto.Address,
-            dto.CategoryID,
-            AppUserId = dto.AppUserId is > 0 ? dto.AppUserId : null,
-            dto.Location,
-            dto.DealOfTheDay,
-            dto.IsApproved
-        };
-
         using var connection = _context.CreateConnection();
         connection.Open();
         using var transaction = connection.BeginTransaction();
@@ -185,17 +179,55 @@ public sealed class ProductRepository : IProductRepository
         try
         {
             var assignment = await connection.QuerySingleOrDefaultAsync<ProductAssignmentState>(
-                "SELECT ProductID, AppUserId FROM Product WITH (UPDLOCK, HOLDLOCK) WHERE ProductID = @productId",
+                "SELECT ProductID, AppUserId, Price, IsApproved, LastPublishedPrice, Title FROM Product WITH (UPDLOCK, HOLDLOCK) WHERE ProductID = @productId",
                 new { productId = dto.ProductID },
                 transaction
             );
             if (assignment is null)
                 throw new KeyNotFoundException("İlan bulunamadı.");
 
-            await ValidateAssigneeAsync(connection, transaction, productParameters.AppUserId, dto.IsApproved);
+            var targetAppUserId = dto.AppUserId is > 0 ? dto.AppUserId : null;
+            await ValidateAssigneeAsync(connection, transaction, targetAppUserId, dto.IsApproved);
+
+            decimal? newLastPublishedPrice;
+            if (dto.IsApproved)
+            {
+                if (assignment.LastPublishedPrice.HasValue && dto.Price < assignment.LastPublishedPrice.Value)
+                {
+                    await _notificationRepository.InsertFavoriteNotificationsForPriceDropAsync(
+                        connection, transaction, dto.ProductID, dto.Title, assignment.LastPublishedPrice.Value, dto.Price);
+                }
+                newLastPublishedPrice = dto.Price;
+            }
+            else
+            {
+                newLastPublishedPrice = assignment.LastPublishedPrice;
+            }
+
+            var productParameters = new
+            {
+                dto.ProductID,
+                dto.Title,
+                dto.Price,
+                dto.City,
+                dto.District,
+                dto.CoverImage,
+                dto.Description,
+                dto.Type,
+                dto.Address,
+                dto.CategoryID,
+                AppUserId = targetAppUserId,
+                dto.Location,
+                dto.DealOfTheDay,
+                dto.IsApproved,
+                LastPublishedPrice = newLastPublishedPrice
+            };
+
             await connection.ExecuteAsync(updateProductSql, productParameters, transaction);
+
             if (assignment.AppUserId != productParameters.AppUserId)
             {
+                var batchId = Guid.NewGuid();
                 await connection.ExecuteAsync(
                     @"INSERT INTO ProductAssignmentHistory
                       (ProductId, FromAppUserId, ToAppUserId, ChangedByUserId, ChangeType, BatchId)
@@ -206,11 +238,27 @@ public sealed class ProductRepository : IProductRepository
                         fromUserId = assignment.AppUserId,
                         toUserId = productParameters.AppUserId,
                         changedByUserId,
-                        batchId = Guid.NewGuid()
+                        batchId
                     },
                     transaction
                 );
+
+                if (productParameters.AppUserId.HasValue)
+                {
+                    await _notificationRepository.InsertNotificationAsync(connection, transaction, new NotificationInsertModel
+                    {
+                        RecipientUserId = productParameters.AppUserId.Value,
+                        Type = NotificationType.ProductReassigned,
+                        Title = "Yeni Portföy/İlan Atandı",
+                        Message = $"\"{dto.Title}\" başlıklı ilan portföyünüze atandı.",
+                        EntityType = "Product",
+                        EntityId = dto.ProductID,
+                        ActionUrl = "/EstateAgent/MyAdverts/Index",
+                        DeduplicationKey = $"product_reassigned:{dto.ProductID}:{productParameters.AppUserId.Value}:{batchId}"
+                    });
+                }
             }
+
             await connection.ExecuteAsync(
                 upsertDetailsSql,
                 CreateDetailsParameters(dto.ProductID, dto),
@@ -251,17 +299,17 @@ public sealed class ProductRepository : IProductRepository
             {
                 await connection.ExecuteAsync(
                     """
-                    DECLARE @requestId INT;
-                    SELECT @requestId=PropertyRequestId FROM PropertyRequest WITH (UPDLOCK, HOLDLOCK)
-                    WHERE ConvertedProductId=@productId AND Status='Published';
+                    DECLARE @requestId INT, @oldStatus VARCHAR(50);
+                    SELECT @requestId=PropertyRequestId, @oldStatus=Status FROM PropertyRequest WITH (UPDLOCK, HOLDLOCK)
+                    WHERE ConvertedProductId=@productId AND Status IN ('Published', 'Assigned', 'Preparing');
                     IF @requestId IS NOT NULL
                     BEGIN
-                        UPDATE PropertyRequest SET Status='Preparing', LastStatusAt=SYSUTCDATETIME()
+                        UPDATE PropertyRequest SET Status='Reviewing', LastStatusAt=SYSUTCDATETIME()
                         WHERE PropertyRequestId=@requestId;
                         INSERT INTO PropertyRequestStatusHistory
                             (PropertyRequestId, OldStatus, NewStatus, ChangedByUserId, CustomerMessage)
-                        VALUES (@requestId, 'Published', 'Preparing', @changedByUserId,
-                                N'İlan üzerinde güncelleme yapılıyor ve yeniden onaylanacak.');
+                        VALUES (@requestId, @oldStatus, 'Reviewing', @changedByUserId,
+                                N'İlanınız danışman tarafından hazırlandı ve yönetici onayına gönderildi.');
                     END
                     """,
                     new { productId = dto.ProductID, changedByUserId }, transaction);
@@ -285,7 +333,7 @@ public sealed class ProductRepository : IProductRepository
         try
         {
             var product = await connection.QuerySingleOrDefaultAsync<ProductApprovalState>(
-                "SELECT ProductID, AppUserId, IsApproved FROM Product WITH (UPDLOCK, HOLDLOCK) WHERE ProductID=@productId",
+                "SELECT ProductID, AppUserId, Price, IsApproved, LastPublishedPrice, Title FROM Product WITH (UPDLOCK, HOLDLOCK) WHERE ProductID=@productId",
                 new { productId },
                 transaction);
 
@@ -303,11 +351,24 @@ public sealed class ProductRepository : IProductRepository
             if (isApproved && request?.Status is ("Rejected" or "Cancelled"))
                 throw new InvalidOperationException("Reddedilmiş veya iptal edilmiş bir talebe bağlı ilan yayınlanamaz.");
 
-            if (product.IsApproved != isApproved)
+            if (isApproved)
+            {
+                if (product.LastPublishedPrice.HasValue && product.Price < product.LastPublishedPrice.Value)
+                {
+                    await _notificationRepository.InsertFavoriteNotificationsForPriceDropAsync(
+                        connection, transaction, productId, product.Title, product.LastPublishedPrice.Value, product.Price);
+                }
+
+                await connection.ExecuteAsync(
+                    "UPDATE Product SET IsApproved=1, LastPublishedPrice=@price WHERE ProductID=@productId",
+                    new { productId, price = product.Price },
+                    transaction);
+            }
+            else if (product.IsApproved)
             {
                 await connection.ExecuteAsync(
-                    "UPDATE Product SET IsApproved=@isApproved WHERE ProductID=@productId",
-                    new { productId, isApproved },
+                    "UPDATE Product SET IsApproved=0 WHERE ProductID=@productId",
+                    new { productId },
                     transaction);
             }
 
@@ -366,6 +427,16 @@ public sealed class ProductRepository : IProductRepository
             );
             await connection.ExecuteAsync(
                 "DELETE FROM ProductDetails WHERE ProductID = @productId",
+                parameters,
+                transaction
+            );
+            await connection.ExecuteAsync(
+                "DELETE FROM ProductAssignmentHistory WHERE ProductId = @productId",
+                parameters,
+                transaction
+            );
+            await connection.ExecuteAsync(
+                "UPDATE PropertyRequest SET ConvertedProductId = NULL WHERE ConvertedProductId = @productId",
                 parameters,
                 transaction
             );
@@ -525,13 +596,20 @@ public sealed class ProductRepository : IProductRepository
     {
         public int ProductID { get; set; }
         public int? AppUserId { get; set; }
+        public decimal Price { get; set; }
+        public bool IsApproved { get; set; }
+        public decimal? LastPublishedPrice { get; set; }
+        public string Title { get; set; } = string.Empty;
     }
 
     private sealed class ProductApprovalState
     {
         public int ProductID { get; set; }
         public int? AppUserId { get; set; }
+        public decimal Price { get; set; }
         public bool IsApproved { get; set; }
+        public decimal? LastPublishedPrice { get; set; }
+        public string Title { get; set; } = string.Empty;
     }
 
     private sealed class RequestPublicationState

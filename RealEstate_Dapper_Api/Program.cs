@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using RealEstate_Dapper_Api.Extensions;
 using RealEstate_Dapper_Api.Middlewares;
+using RealEstate_Dapper_Api.Services;
 using RealEstate_Dapper_Api.Tools;
 using System.Text;
 using System.Security.Claims;
@@ -19,6 +20,7 @@ builder.Services.AddControllers();
 builder.Services.AddFluentValidationAutoValidation().AddFluentValidationClientsideAdapters();
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 builder.Services.AddRepositoryServices();
+builder.Services.AddHostedService<NotificationCleanupBackgroundService>();
 
 var jwtSettings = builder.Configuration
     .GetSection(JwtSettings.SectionName)

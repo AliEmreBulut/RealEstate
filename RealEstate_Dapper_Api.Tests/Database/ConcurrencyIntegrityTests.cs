@@ -21,7 +21,7 @@ public sealed class ConcurrencyIntegrityTests
             .ToArray();
         var expectedTables = new[]
         {
-            "AppUser", "BottomGrid", "Category", "Contact", "Favorites", "PopularLocation",
+            "AppUser", "BottomGrid", "Category", "Contact", "Favorites", "Notification", "PopularLocation",
             "Product", "ProductAssignmentHistory", "ProductDetails", "ProductImage",
             "PropertyRequest", "PropertyRequestStatusHistory", "Service", "Testimonial",
             "UserStatusHistory", "WhoWeAreDetail"
@@ -39,10 +39,10 @@ public sealed class ConcurrencyIntegrityTests
                  INNER JOIN sys.tables t ON t.object_id=i.object_id
                  WHERE t.is_ms_shipped=0 AND i.name IS NOT NULL) AS Indexes;
             """);
-        Assert.Equal(140, counts.Columns);
-        Assert.Equal(19, counts.ForeignKeys);
+        Assert.Equal(154, counts.Columns);
+        Assert.Equal(20, counts.ForeignKeys);
         Assert.Equal(3, counts.Checks);
-        Assert.Equal(39, counts.Indexes);
+        Assert.Equal(42, counts.Indexes);
     }
 
     [SqlServerFact]
@@ -55,7 +55,7 @@ public sealed class ConcurrencyIntegrityTests
             FROM sys.indexes
             WHERE name IN (
                 'UX_Favorites_AppUserId_ProductId', 'UQ_Favorites_AppUser_Product',
-                'UX_AppUser_Email', 'UX_PropertyRequest_SubmissionKey');
+                'UX_AppUser_Email', 'UX_PropertyRequest_SubmissionKey', 'UX_Notification_DeduplicationKey');
             """)).ToDictionary(row => row.IndexName, StringComparer.OrdinalIgnoreCase);
 
         Assert.Contains(indexes, pair =>
@@ -64,6 +64,7 @@ public sealed class ConcurrencyIntegrityTests
             && pair.Key is "UX_Favorites_AppUserId_ProductId" or "UQ_Favorites_AppUser_Product");
         Assert.True(indexes["UX_AppUser_Email"].IsUnique);
         Assert.True(indexes["UX_PropertyRequest_SubmissionKey"].IsUnique);
+        Assert.True(indexes["UX_Notification_DeduplicationKey"].IsUnique);
     }
 
     [IsolatedSqlServerFact]

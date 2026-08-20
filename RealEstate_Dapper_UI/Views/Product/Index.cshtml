@@ -94,9 +94,20 @@
                                             </div>
                                         </td>
                                         <td class="text-center">
-                                            <span class="badge @(item.IsApproved ? "badge-soft-success" : "badge-soft-secondary")">
-                                                @(item.IsApproved ? "Yayında" : "Onay bekliyor")
-                                            </span>
+                                            @if (item.IsApproved)
+                                            {
+                                                <span class="badge badge-soft-success">Yayında</span>
+                                            }
+                                            else if (!string.IsNullOrEmpty(item.EmployeeName))
+                                            {
+                                                <span class="badge badge-soft-warning text-dark" title="Danışman tarafından düzenlendi/onaya gönderildi">
+                                                    <i class="fa fa-user-edit me-1"></i> Danışman Onayı
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge badge-soft-secondary">Taslak</span>
+                                            }
                                         </td>
                                         <td class="text-end text-nowrap">
                                             <div class="d-inline-flex align-items-center justify-content-end gap-1">

@@ -1,0 +1,36 @@
+@{
+    int unreadCount = ViewBag.UnreadCount ?? 0;
+    string badgeClass = unreadCount > 0 ? "has-unread" : "d-none";
+    string displayCount = unreadCount > 99 ? "99+" : unreadCount.ToString();
+    string headerBadgeClass = unreadCount > 0 ? "" : "d-none";
+}
+<div class="nav-item dropdown notification-hub-container" data-notification-hub>
+    <a href="javascript:void(0);" class="nav-link notification-hub-toggle" data-bs-toggle="dropdown" data-toggle="dropdown" aria-expanded="false" aria-label="Bildirimleri göster">
+        <i class="fa fa-bell"></i>
+        <span class="notification-badge @badgeClass" data-notification-badge>@displayCount</span>
+    </a>
+    <div class="dropdown-menu dropdown-menu-end notification-dropdown shadow-sm border-0 m-0">
+        <div class="notification-header d-flex align-items-center justify-content-between px-3 py-2 border-bottom">
+            <div class="d-flex align-items-center gap-2">
+                <strong class="small text-dark"><i class="fa fa-bell text-primary me-1"></i> Bildirimler</strong>
+                <span class="badge bg-primary rounded-pill text-white small px-2 py-1 notification-header-badge @headerBadgeClass" data-notification-header-badge>@displayCount Yeni</span>
+            </div>
+            <button type="button" class="btn btn-link btn-sm p-0 text-muted notification-mark-all-btn text-decoration-none" data-notification-read-all title="Tümünü okundu işaretle">
+                <small><i class="fa fa-check-double me-1"></i>Tümünü Oku</small>
+            </button>
+        </div>
+
+        <div class="notification-body custom-scrollbar" data-notification-list style="max-height: 360px; overflow-y: auto;">
+            <div class="notification-loading p-4 text-center text-muted">
+                <span class="spinner-border spinner-border-sm text-primary me-1" role="status"></span>
+                <small>Bildirimler yükleniyor...</small>
+            </div>
+        </div>
+
+        <div class="notification-footer text-center p-2 border-top bg-light">
+            <a href="/Notification/Index" class="btn btn-sm btn-light w-100 text-primary fw-semibold small text-decoration-none">
+                <i class="fa fa-list me-1"></i> Tüm Bildirimleri Görüntüle
+            </a>
+        </div>
+    </div>
+</div>

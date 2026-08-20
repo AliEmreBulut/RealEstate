@@ -1,0 +1,149 @@
+@model RealEstate_Dapper_UI.Dtos.NotificationDtos.NotificationPagedResultDto
+@{
+    if (User.IsInRole("Admin"))
+    {
+        Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    }
+    else if (User.IsInRole("Agent"))
+    {
+        Layout = "~/Areas/EstateAgent/Views/Shared/_EstateAgentLayout.cshtml";
+    }
+    else
+    {
+        Layout = "~/Views/Shared/_DefaultLayout.cshtml";
+    }
+    ViewData["Title"] = "Bildirim Merkezi";
+}
+@{
+    bool isStandardUser = !User.IsInRole("Admin") && !User.IsInRole("Agent");
+}
+
+@if (isStandardUser)
+{
+    @await Component.InvokeAsync("_DefaultPageHeaderComponentPartial", new { pageTitle = "Bildirim Merkezi", breadcrumbActive = "Hesap Yönetimi" })
+}
+
+<div class="@(isStandardUser ? "container py-5" : "container-fluid pt-4 px-4 pb-5")">
+    <div class="row g-4">
+        <div class="col-12">
+            <div class="bg-light rounded p-4 shadow-sm border">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 pb-3 border-bottom">
+                    <div>
+                        <h4 class="mb-1 text-primary d-flex align-items-center gap-2">
+                            <i class="fa fa-bell"></i>
+                            <span>Bildirim Merkezi</span>
+                        </h4>
+                        <p class="text-muted small mb-0">Tüm sistem ve süreç bildirimlerinizi buradan takip edebilirsiniz.</p>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        @if (Model.UnreadCount > 0)
+                        {
+                            <span class="badge bg-warning text-dark px-3 py-2">
+                                <i class="fa fa-envelope me-1"></i>@Model.UnreadCount Okunmamış
+                            </span>
+                            <button type="button" class="btn btn-outline-primary btn-sm px-3 py-2 d-flex align-items-center gap-1" id="page-mark-all-read-btn">
+                                <i class="fa fa-check-double"></i>
+                                <span>Tümünü Okundu Yap</span>
+                            </button>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success text-white px-3 py-2">
+                                <i class="fa fa-check-circle me-1"></i>Tüm Bildirimler Okundu
+                            </span>
+                        }
+                    </div>
+                </div>
+
+                @if (Model.Items == null || Model.Items.Count == 0)
+                {
+                    <div class="text-center py-5">
+                        <div class="mb-3 text-muted" style="font-size: 3rem;">
+                            <i class="fa fa-bell-slash"></i>
+                        </div>
+                        <h5 class="text-muted">Henüz Bildiriminiz Bulunmuyor</h5>
+                        <p class="text-muted small">Yeni bir talep veya fiyat değişikliği olduğunda burada görüntülenecektir.</p>
+                        <a href="/Default/Index" class="btn btn-primary btn-sm mt-2">
+                            <i class="fa fa-home me-1"></i> Anasayfaya Dön
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <div class="list-group list-group-flush notification-page-list">
+                        @foreach (var item in Model.Items)
+                        {
+                            <div class="list-group-item list-group-item-action p-3 rounded mb-2 border @(item.IsRead ? "bg-white" : "bg-light border-primary-subtle shadow-sm notification-unread")"
+                                 data-notification-id="@item.NotificationId">
+                                <div class="d-flex align-items-start gap-3">
+                                    <div class="notification-icon-box flex-shrink-0 mt-1">
+                                        <span class="badge rounded-circle p-2 @(item.IsRead ? "bg-light text-secondary border" : "bg-primary text-white")" style="width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center;">
+                                            <i class="@item.IconClass @(item.IsRead ? "" : "text-white")" style="font-size: 1rem;"></i>
+                                        </span>
+                                    </div>
+                                    <div class="flex-grow-1 min-w-0">
+                                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
+                                            <h6 class="mb-0 text-dark fw-bold @(item.IsRead ? "" : "text-primary")">
+                                                @item.Title
+                                                @if (!item.IsRead)
+                                                {
+                                                    <span class="badge bg-danger rounded-pill ms-2" style="font-size: 0.65rem;">YENİ</span>
+                                                }
+                                            </h6>
+                                            <span class="text-muted small text-nowrap">
+                                                <i class="fa fa-clock me-1"></i>@item.TimeAgo
+                                            </span>
+                                        </div>
+                                        <p class="mb-2 text-secondary small text-break">@item.Message</p>
+                                        <div class="d-flex align-items-center gap-3">
+                                            @if (!string.IsNullOrWhiteSpace(item.ActionUrl))
+                                            {
+                                                <a href="@item.ActionUrl" class="btn btn-sm btn-outline-primary py-1 px-3 notification-action-link"
+                                                   data-notification-action data-id="@item.NotificationId" data-url="@item.ActionUrl">
+                                                    <i class="fa fa-arrow-right me-1"></i> İlgili Sayfaya Git
+                                                </a>
+                                            }
+                                            @if (!item.IsRead)
+                                            {
+                                                <button type="button" class="btn btn-sm btn-link text-muted p-0 text-decoration-none page-mark-single-read-btn"
+                                                        data-single-read-id="@item.NotificationId">
+                                                    <small><i class="fa fa-check me-1"></i>Okundu İşaretle</small>
+                                                </button>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    @if (Model.TotalPages > 1)
+                    {
+                        <div class="d-flex justify-content-center mt-4">
+                            <nav aria-label="Bildirim sayfaları">
+                                <ul class="pagination pagination-sm m-0">
+                                    <li class="page-item @(Model.HasPreviousPage ? "" : "disabled")">
+                                        <a class="page-link" href="/Notification/Index?page=@(Model.Page - 1)&pageSize=@Model.PageSize" aria-label="Önceki">
+                                            <span aria-hidden="true">&laquo; Önceki</span>
+                                        </a>
+                                    </li>
+                                    @for (int p = 1; p <= Model.TotalPages; p++)
+                                    {
+                                        <li class="page-item @(p == Model.Page ? "active" : "")">
+                                            <a class="page-link" href="/Notification/Index?page=@p&pageSize=@Model.PageSize">@p</a>
+                                        </li>
+                                    }
+                                    <li class="page-item @(Model.HasNextPage ? "" : "disabled")">
+                                        <a class="page-link" href="/Notification/Index?page=@(Model.Page + 1)&pageSize=@Model.PageSize" aria-label="Sonraki">
+                                            <span aria-hidden="true">Sonraki &raquo;</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </nav>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>

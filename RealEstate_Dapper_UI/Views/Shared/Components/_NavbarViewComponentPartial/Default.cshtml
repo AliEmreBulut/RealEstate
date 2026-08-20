@@ -59,6 +59,7 @@
 
                     @if (isAuthenticated)
                     {
+                        @await Component.InvokeAsync("_NavbarNotificationComponentPartial")
                         <div class="header-profile-menu" data-profile-menu>
                             <button type="button" class="header-profile-toggle" aria-haspopup="true" aria-expanded="false" aria-label="Hesap menüsünü aç">
                                 <span>@initial</span>

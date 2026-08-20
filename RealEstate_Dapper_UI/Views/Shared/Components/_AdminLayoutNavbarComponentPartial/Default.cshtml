@@ -8,6 +8,7 @@
     <div class="navbar-nav align-items-center ms-auto">
         <a href="/AdminPropertyRequest/Index" class="nav-link" title="İlan talepleri"><i class="fa fa-paper-plane me-lg-2"></i><span class="d-none d-lg-inline-flex">İlan Talepleri</span></a>
         <a href="/Product/CreateProduct" class="nav-link" title="Yeni ilan"><i class="fa fa-plus-circle me-lg-2"></i><span class="d-none d-lg-inline-flex">Yeni İlan</span></a>
+        @await Component.InvokeAsync("_NavbarNotificationComponentPartial")
         <div class="nav-item dropdown">
             <a href="javascript:void(0);" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
                 <span class="admin-navbar-avatar me-lg-2">@displayName.Substring(0, 1).ToUpperInvariant()</span>

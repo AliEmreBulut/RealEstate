@@ -1,7 +1,9 @@
 using Dapper;
 using RealEstate_Dapper_Api.Enums;
 using RealEstate_Dapper_Api.Dtos.PropertyRequestDtos;
+using RealEstate_Dapper_Api.Dtos.NotificationDtos;
 using RealEstate_Dapper_Api.Models.DapperContext;
+using RealEstate_Dapper_Api.Repositories.NotificationRepository;
 using Microsoft.Data.SqlClient;
 using System.Data;
 
@@ -10,10 +12,17 @@ namespace RealEstate_Dapper_Api.Repositories.PropertyRequestRepository
     public class PropertyRequestRepository : IPropertyRequestRepository
     {
         private readonly Context _context;
+        private readonly INotificationRepository _notificationRepository;
 
         public PropertyRequestRepository(Context context)
+            : this(context, new NotificationRepository.NotificationRepository(context))
+        {
+        }
+
+        public PropertyRequestRepository(Context context, INotificationRepository notificationRepository)
         {
             _context = context;
+            _notificationRepository = notificationRepository;
         }
 
         public async Task<bool> CreatePropertyRequestAsync(CreatePropertyRequestDto createPropertyRequestDto)
@@ -80,6 +89,10 @@ namespace RealEstate_Dapper_Api.Repositories.PropertyRequestRepository
                            VALUES (@requestId, NULL, 'Pending', @userId, N'Talebiniz sisteme alındı.');
                            """,
                         new { requestId, userId = createPropertyRequestDto.AppUserId }, transaction, commandTimeout: 60);
+
+                    await _notificationRepository.InsertAdminNotificationsForPropertyRequestCreatedAsync(
+                        connection, transaction, requestId, createPropertyRequestDto.Title);
+
                     transaction.Commit();
                     return true;
                 }
@@ -167,7 +180,7 @@ namespace RealEstate_Dapper_Api.Repositories.PropertyRequestRepository
             {
                 var request = await connection.QuerySingleOrDefaultAsync<RequestAssignmentState>(
                     """
-                       SELECT PropertyRequestId, AssignedAgentId, ConvertedProductId, Status, Title, Description,
+                       SELECT PropertyRequestId, AssignedAgentId, AppUserId, ConvertedProductId, Status, Title, Description,
                               Price, City, District, CategoryID
                        FROM PropertyRequest WITH (UPDLOCK, HOLDLOCK) WHERE PropertyRequestId = @id
                        """,
@@ -213,6 +226,8 @@ namespace RealEstate_Dapper_Api.Repositories.PropertyRequestRepository
                     await connection.ExecuteAsync("INSERT INTO ProductDetails (ProductID) VALUES (@productId)", new { productId }, transaction);
                 }
 
+                var isReassignment = request.AssignedAgentId != dto.AgentId;
+
                 await connection.ExecuteAsync(
                     """
                        UPDATE PropertyRequest SET AssignedAgentId=@agentId, AssignedByUserId=@adminId,
@@ -234,6 +249,39 @@ namespace RealEstate_Dapper_Api.Repositories.PropertyRequestRepository
                         internalNote = dto.InternalNote,
                         customerMessage = dto.CustomerMessage
                     }, transaction);
+
+                if (isReassignment)
+                {
+                    // Atanan yeni danismana bildirim
+                    await _notificationRepository.InsertNotificationAsync(connection, transaction, new NotificationInsertModel
+                    {
+                        RecipientUserId = dto.AgentId,
+                        Type = NotificationType.PropertyRequestAssigned,
+                        Title = "Yeni Talep Atandı",
+                        Message = $"\"{request.Title}\" başlıklı ilan talebi size atandı.",
+                        EntityType = "PropertyRequest",
+                        EntityId = id,
+                        ActionUrl = "/EstateAgent/AssignedRequests/Index",
+                        DeduplicationKey = $"request_assigned_agent:{id}:{dto.AgentId}"
+                    });
+
+                    // Talep sahibine bildirim
+                    if (request.AppUserId.HasValue)
+                    {
+                        await _notificationRepository.InsertNotificationAsync(connection, transaction, new NotificationInsertModel
+                        {
+                            RecipientUserId = request.AppUserId.Value,
+                            Type = NotificationType.PropertyRequestAssigned,
+                            Title = "Talebinize Danışman Atandı",
+                            Message = $"\"{request.Title}\" başlıklı ilan talebiniz için danışman ataması yapıldı.",
+                            EntityType = "PropertyRequest",
+                            EntityId = id,
+                            ActionUrl = "/Profile/Index#v-pills-requests",
+                            DeduplicationKey = $"request_assigned_member:{id}:{dto.AgentId}"
+                        });
+                    }
+                }
+
                 transaction.Commit();
             }
             catch { transaction.Rollback(); throw; }
@@ -247,7 +295,7 @@ namespace RealEstate_Dapper_Api.Repositories.PropertyRequestRepository
             try
             {
                 var request = await connection.QuerySingleOrDefaultAsync<RequestProgressState>(
-                    "SELECT Status, AssignedAgentId FROM PropertyRequest WITH (UPDLOCK, HOLDLOCK) WHERE PropertyRequestId=@id",
+                    "SELECT Status, AssignedAgentId, AppUserId, Title FROM PropertyRequest WITH (UPDLOCK, HOLDLOCK) WHERE PropertyRequestId=@id",
                     new { id }, transaction);
                 if (request is null) throw new KeyNotFoundException("İlan talebi bulunamadı.");
                 if (!isAdmin && request.AssignedAgentId != actorId) throw new UnauthorizedAccessException("Bu talep size atanmamış.");
@@ -256,21 +304,44 @@ namespace RealEstate_Dapper_Api.Repositories.PropertyRequestRepository
                 if (!isAdmin && StatusRank(dto.Status) < StatusRank(request.Status))
                     throw new InvalidOperationException("Talep süreci önceki bir aşamaya geri alınamaz.");
 
-                await connection.ExecuteAsync(
-                    """
-                       UPDATE PropertyRequest SET Status=@status, LastStatusAt=SYSUTCDATETIME() WHERE PropertyRequestId=@id;
-                       INSERT INTO PropertyRequestStatusHistory
-                           (PropertyRequestId, OldStatus, NewStatus, ChangedByUserId, CustomerMessage)
-                       VALUES (@id, @oldStatus, @status, @actorId, @customerMessage);
-                       """,
-                    new
+                if (request.Status != dto.Status)
+                {
+                    await connection.ExecuteAsync(
+                        """
+                           UPDATE PropertyRequest SET Status=@status, LastStatusAt=SYSUTCDATETIME() WHERE PropertyRequestId=@id;
+                           INSERT INTO PropertyRequestStatusHistory
+                               (PropertyRequestId, OldStatus, NewStatus, ChangedByUserId, CustomerMessage)
+                           VALUES (@id, @oldStatus, @status, @actorId, @customerMessage);
+                           """,
+                        new
+                        {
+                            id,
+                            status = dto.Status,
+                            oldStatus = request.Status,
+                            actorId,
+                            customerMessage = dto.CustomerMessage
+                        }, transaction);
+
+                    if (request.AppUserId.HasValue)
                     {
-                        id,
-                        status = dto.Status,
-                        oldStatus = request.Status,
-                        actorId,
-                        customerMessage = dto.CustomerMessage
-                    }, transaction);
+                        var safeMessage = !string.IsNullOrWhiteSpace(dto.CustomerMessage)
+                            ? dto.CustomerMessage.Trim()
+                            : GetSafeStatusMessage(request.Title, dto.Status);
+
+                        await _notificationRepository.InsertNotificationAsync(connection, transaction, new NotificationInsertModel
+                        {
+                            RecipientUserId = request.AppUserId.Value,
+                            Type = NotificationType.PropertyRequestStatusChanged,
+                            Title = "Talep Durumu Güncellendi",
+                            Message = safeMessage,
+                            EntityType = "PropertyRequest",
+                            EntityId = id,
+                            ActionUrl = "/Profile/Index#v-pills-requests",
+                            DeduplicationKey = $"request_status:{id}:{dto.Status}"
+                        });
+                    }
+                }
+
                 transaction.Commit();
             }
             catch { transaction.Rollback(); throw; }
@@ -284,7 +355,7 @@ namespace RealEstate_Dapper_Api.Repositories.PropertyRequestRepository
             try
             {
                 var request = await connection.QuerySingleOrDefaultAsync<UserCancellationState>(
-                    "SELECT AppUserId, Status FROM PropertyRequest WITH (UPDLOCK, HOLDLOCK) WHERE PropertyRequestId=@id",
+                    "SELECT AppUserId, Status, Title FROM PropertyRequest WITH (UPDLOCK, HOLDLOCK) WHERE PropertyRequestId=@id",
                     new { id }, transaction);
 
                 if (request is null)
@@ -306,6 +377,18 @@ namespace RealEstate_Dapper_Api.Repositories.PropertyRequestRepository
                            (@id, @oldStatus, 'Cancelled', @userId, NULL, N'Talebinizi iptal ettiniz.');
                        """,
                     new { id, oldStatus = request.Status, userId }, transaction);
+
+                await _notificationRepository.InsertNotificationAsync(connection, transaction, new NotificationInsertModel
+                {
+                    RecipientUserId = userId,
+                    Type = NotificationType.PropertyRequestStatusChanged,
+                    Title = "Talep İptal Edildi",
+                    Message = $"\"{request.Title}\" başlıklı ilan talebiniz iptal edildi.",
+                    EntityType = "PropertyRequest",
+                    EntityId = id,
+                    ActionUrl = "/Profile/Index#v-pills-requests",
+                    DeduplicationKey = $"request_status:{id}:Cancelled"
+                });
 
                 transaction.Commit();
             }
@@ -345,10 +428,24 @@ namespace RealEstate_Dapper_Api.Repositories.PropertyRequestRepository
             return requests;
         }
 
+        private static string GetSafeStatusMessage(string title, string status) => status switch
+        {
+            "ContactAttempted" => "Talebinizle ilgili danışmanınız sizinle iletişime geçmeye çalıştı.",
+            "Contacted" => "Talebinizle ilgili danışmanınız sizinle iletişime geçti.",
+            "AppointmentScheduled" => "İlanınız için randevu planlandı.",
+            "Preparing" => "İlanınız danışman tarafından hazırlanıyor.",
+            "Reviewing" => "İlanınız danışman tarafından hazırlandı ve yönetici onayına gönderildi.",
+            "Published" => "İlanınız yayına alındı.",
+            "Rejected" => "Talebiniz bu aşamada işleme alınamadı.",
+            "Cancelled" => "Talebiniz iptal edildi.",
+            _ => $"\"{title}\" başlıklı ilan talebinizin durumu güncellendi: {status}"
+        };
+
         private sealed class RequestAssignmentState
         {
             public int PropertyRequestId { get; set; }
             public int? AssignedAgentId { get; set; }
+            public int? AppUserId { get; set; }
             public int? ConvertedProductId { get; set; }
             public string Status { get; set; } = "";
             public string Title { get; set; } = "";
@@ -358,8 +455,19 @@ namespace RealEstate_Dapper_Api.Repositories.PropertyRequestRepository
             public string District { get; set; } = "";
             public int CategoryID { get; set; }
         }
-        private sealed class RequestProgressState { public string Status { get; set; } = ""; public int? AssignedAgentId { get; set; } }
-        private sealed class UserCancellationState { public int? AppUserId { get; set; } public string Status { get; set; } = ""; }
+        private sealed class RequestProgressState
+        {
+            public string Status { get; set; } = "";
+            public int? AssignedAgentId { get; set; }
+            public int? AppUserId { get; set; }
+            public string Title { get; set; } = "";
+        }
+        private sealed class UserCancellationState
+        {
+            public int? AppUserId { get; set; }
+            public string Status { get; set; } = "";
+            public string Title { get; set; } = "";
+        }
         private static int StatusRank(string status) => status switch
         {
             "Assigned" => 0,

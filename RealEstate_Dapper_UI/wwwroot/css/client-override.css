@@ -158,16 +158,78 @@
 
 
 .property-card {
-    border-radius: 6px;
+    border-radius: 8px;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
     overflow: hidden;
     background: var(--bg-color);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
 }
 
-.property-card__img {
-    height: 250px;
+.property-card .box16 {
+    position: relative;
     width: 100%;
-    object-fit: cover;
+    height: 240px !important;
+    min-height: 240px !important;
+    max-height: 240px !important;
+    overflow: hidden;
+    background-color: #f0f2f5;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    border-bottom-left-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+}
+
+.property-card .box16 a {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.locations-1 .box16 img,
+.property-card .box16 img,
+.property-card__img,
+img.property-card__img {
+    width: 100% !important;
+    height: 240px !important;
+    min-height: 240px !important;
+    max-height: 240px !important;
+    object-fit: cover !important;
+    object-position: center !important;
+    display: block !important;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    border-bottom-left-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+}
+
+/* Equalize carousel card heights in owl carousel */
+#owl-property .owl-stage {
+    display: flex;
+}
+
+#owl-property .owl-item {
+    display: flex;
+    flex: 1 0 auto;
+    height: auto;
+}
+
+#owl-property .owl-item .item {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+}
+
+.listing-img {
+    display: flex;
+    flex-direction: column;
+}
+
+.listing-img .property-card {
+    width: 100%;
+    height: 100%;
 }
 
 .property-card__badges-left {
@@ -685,10 +747,13 @@
 
 
 /* Popüler Şehirler Görseli */
+.popular .box16 img,
 .city-card__img {
-    height: 180px;
-    width: 100%;
-    object-fit: cover;
+    height: 180px !important;
+    min-height: 180px !important;
+    max-height: 180px !important;
+    width: 100% !important;
+    object-fit: cover !important;
 }
 
 /* Danışmanlar Carousel & Kartı */
@@ -1341,7 +1406,34 @@
 #site-header .header-profile-dropdown a:hover,
 #site-header .header-profile-dropdown a:focus { background: rgba(253, 126, 20, .1); color: #fd7e14; }
 #site-header .header-profile-divider { height: 1px; margin: 6px 4px; background: var(--border-color-light); }
-#site-header .header-profile-dropdown .header-profile-logout { color: #dc3545; }
+#site-header .header-profile-dropdown button.header-profile-logout {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 11px;
+    border-radius: 9px;
+    color: #dc3545;
+    font-size: .88rem;
+    font-weight: 600;
+    background: transparent;
+    border: none;
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+}
+
+#site-header .header-profile-dropdown button.header-profile-logout i {
+    width: 16px; 
+    color: #dc3545; 
+    text-align: center;
+}
+
+#site-header .header-profile-dropdown button.header-profile-logout:hover,
+#site-header .header-profile-dropdown button.header-profile-logout:focus {
+    background: rgba(220, 53, 69, .1); 
+    color: #dc3545;
+}
 
 #site-header .header-theme-toggle input {
     position: absolute;
@@ -1652,4 +1744,165 @@
 @view-transition { navigation: auto; }
 .page-fade-in { animation: fadeInContent 0.22s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
 @keyframes fadeInContent { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+
+.profile-agent-avatar { width: 48px !important; height: 48px !important; object-fit: cover !important; }
+
+/* ==========================================================================
+   In-App Notification Hub & Navbar Component Styling
+   ========================================================================== */
+.notification-hub-container {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+.notification-hub-toggle {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    color: var(--font-color, #495057);
+    font-size: 1.15rem;
+    transition: all 0.2s ease-in-out;
+    text-decoration: none !important;
+}
+
+.notification-hub-toggle:hover,
+.notification-hub-toggle:focus {
+    color: #fd7e14;
+    background: rgba(253, 126, 20, 0.1);
+}
+
+.notification-badge {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 9px;
+    background-color: #dc3545;
+    color: #ffffff;
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+    box-shadow: 0 0 0 2px #ffffff;
+    transform: translate(25%, -25%);
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.notification-badge.has-unread {
+    animation: badgePulse 2.5s infinite;
+}
+
+@keyframes badgePulse {
+    0% { transform: translate(25%, -25%) scale(1); box-shadow: 0 0 0 2px #ffffff; }
+    50% { transform: translate(25%, -25%) scale(1.1); box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.4); }
+    100% { transform: translate(25%, -25%) scale(1); box-shadow: 0 0 0 2px #ffffff; }
+}
+
+.notification-dropdown {
+    width: 340px !important;
+    max-width: 100vw !important;
+    border-radius: 12px !important;
+    overflow: hidden;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.14) !important;
+    border: 1px solid rgba(0, 0, 0, 0.08) !important;
+    animation: dropdownFadeIn 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 1050;
+    right: 0 !important;
+    left: auto !important;
+}
+
+@media (max-width: 768px) {
+    .notification-dropdown {
+        position: fixed !important;
+        top: 70px !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        border-radius: 0 0 12px 12px !important;
+        max-height: calc(100vh - 70px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+    }
+    
+    .notification-dropdown .notification-body {
+        max-height: calc(100vh - 180px) !important;
+    }
+}
+
+@keyframes dropdownFadeIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.notification-dropdown-item {
+    position: relative;
+    transition: background-color 0.15s ease-in-out;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.04) !important;
+    text-decoration: none !important;
+}
+
+.notification-dropdown-item:hover {
+    background-color: rgba(253, 126, 20, 0.05) !important;
+}
+
+.notification-item-unread {
+    background-color: #f8faff !important;
+}
+
+.notification-unread-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #0d6efd;
+    display: inline-block;
+    margin-top: 6px;
+}
+
+.notification-message-clamp {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.35;
+}
+
+.notification-mark-all-btn:hover {
+    color: #0d6efd !important;
+}
+
+[data-theme="dark"] .notification-dropdown {
+    background-color: #1a2236 !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+[data-theme="dark"] .notification-dropdown .notification-header,
+[data-theme="dark"] .notification-dropdown .notification-footer {
+    background-color: #151c2d !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+[data-theme="dark"] .notification-dropdown-item {
+    background-color: #1a2236 !important;
+    color: #e9ecef !important;
+    border-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+[data-theme="dark"] .notification-dropdown-item:hover {
+    background-color: #242d45 !important;
+}
+
+[data-theme="dark"] .notification-item-unread {
+    background-color: #1f2a44 !important;
+}
+
+[data-theme="dark"] .notification-badge {
+    box-shadow: 0 0 0 2px #1a2236;
+}
 

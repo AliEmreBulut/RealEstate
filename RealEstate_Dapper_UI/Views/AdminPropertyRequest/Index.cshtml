@@ -84,7 +84,16 @@
                                             <span class="text-muted small">@item.RequestDate.ToString("dd.MM.yyyy HH:mm")</span>
                                         </td>
                                         <td class="text-nowrap">
-                                            <span class="badge @(item.Status is "Rejected" or "Cancelled" ? "bg-danger" : item.Status == "Published" ? "bg-success" : "bg-warning text-dark")">@StatusText(item.Status)</span>
+                                            @if (item.ConvertedProductId.HasValue && item.Status == "Reviewing")
+                                            {
+                                                <span class="badge bg-warning text-dark" title="Danışman taslağı düzenledi ve yayınlanması için onay bekliyor.">
+                                                    <i class="fa fa-clock me-1"></i>Onay Bekliyor
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge @(item.Status is "Rejected" or "Cancelled" ? "bg-danger" : item.Status == "Published" ? "bg-success" : "bg-warning text-dark")">@StatusText(item.Status)</span>
+                                            }
                                         </td>
                                         <td class="text-nowrap">
                                             @if (item.AssignedAgentId.HasValue) { <strong class="small">@item.AssignedAgentName</strong> }

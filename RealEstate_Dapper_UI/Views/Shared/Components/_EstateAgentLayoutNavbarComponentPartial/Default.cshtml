@@ -9,6 +9,7 @@
     </div>
     <div class="navbar-nav align-items-center ms-auto">
         <a href="/EstateAgent/AssignedRequests/Index" class="nav-link" title="Atanan talepler"><i class="fa fa-phone me-lg-2"></i><span class="d-none d-lg-inline-flex">Taleplerim</span></a>
+        @await Component.InvokeAsync("_NavbarNotificationComponentPartial")
         <div class="nav-item dropdown">
             <a href="javascript:void(0);" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
                 <span class="agent-navbar-avatar me-lg-2">@((User.Identity?.Name ?? "D").Substring(0, 1).ToUpperInvariant())</span>

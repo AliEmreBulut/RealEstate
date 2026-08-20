@@ -13,6 +13,7 @@ using RealEstate_Dapper_Api.Repositories.TestimonialRepository;
 using RealEstate_Dapper_Api.Repositories.WhoWeAreRepository;
 using RealEstate_Dapper_Api.Repositories.AppUserRepository;
 using RealEstate_Dapper_Api.Repositories.FavoriteRepository;
+using RealEstate_Dapper_Api.Repositories.NotificationRepository;
 
 namespace RealEstate_Dapper_Api.Extensions
 {
@@ -37,6 +38,7 @@ namespace RealEstate_Dapper_Api.Extensions
             services.AddTransient<IPropertyRequestRepository, PropertyRequestRepository>();
             services.AddTransient<IFavoriteRepository, FavoriteRepository>();
             services.AddTransient<IAppUserRepository, AppUserRepository>();
+            services.AddTransient<INotificationRepository, NotificationRepository>();
         }
     }
 }
