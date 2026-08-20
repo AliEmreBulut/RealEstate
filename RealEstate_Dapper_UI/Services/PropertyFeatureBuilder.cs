@@ -1,9 +1,11 @@
+using System.Globalization;
 using RealEstate_Dapper_UI.Dtos.ProductDtos;
 
 namespace RealEstate_Dapper_UI.Services
 {
     public class PropertyFeatureBuilder : IPropertyFeatureBuilder
     {
+        private static readonly CultureInfo TurkishCulture = CultureInfo.GetCultureInfo("tr-TR");
         private static readonly string[] ResidentialKeywords = { "daire", "konut", "villa", "müstakil" };
         private static readonly string[] LandKeywords = { "arsa" };
         private static readonly string[] CommercialKeywords = { "iş yeri", "is yeri", "ticari" };
@@ -15,7 +17,7 @@ namespace RealEstate_Dapper_UI.Services
             var features = new List<PropertyFeature>();
             AddCommonFeatures(features, product);
 
-            var category = product.CategoryName?.ToLower() ?? "";
+            var category = product.CategoryName?.ToLower(TurkishCulture) ?? "";
 
             if (Matches(category, ResidentialKeywords))
             {
