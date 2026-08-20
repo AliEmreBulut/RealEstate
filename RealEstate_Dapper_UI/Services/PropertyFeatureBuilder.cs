@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 using RealEstate_Dapper_UI.Dtos.ProductDtos;
 
 namespace RealEstate_Dapper_UI.Services
@@ -6,9 +7,9 @@ namespace RealEstate_Dapper_UI.Services
     public class PropertyFeatureBuilder : IPropertyFeatureBuilder
     {
         private static readonly CultureInfo TurkishCulture = CultureInfo.GetCultureInfo("tr-TR");
-        private static readonly string[] ResidentialKeywords = { "daire", "konut", "villa", "müstakil" };
+        private static readonly string[] ResidentialKeywords = { "daire", "konut", "villa", "mustakil" };
         private static readonly string[] LandKeywords = { "arsa" };
-        private static readonly string[] CommercialKeywords = { "iş yeri", "is yeri", "ticari" };
+        private static readonly string[] CommercialKeywords = { "isyeri", "ticari" };
 
         public List<PropertyFeature> Build(ResultProductSingleDto product)
         {
@@ -17,7 +18,7 @@ namespace RealEstate_Dapper_UI.Services
             var features = new List<PropertyFeature>();
             AddCommonFeatures(features, product);
 
-            var category = product.CategoryName?.ToLower(TurkishCulture) ?? "";
+            var category = NormalizeForMatch(product.CategoryName);
 
             if (Matches(category, ResidentialKeywords))
             {
@@ -35,8 +36,51 @@ namespace RealEstate_Dapper_UI.Services
             return features;
         }
 
-        private static bool Matches(string category, string[] keywords) =>
-            keywords.Any(category.Contains);
+        private static bool Matches(string normalizedCategory, string[] keywords) =>
+            keywords.Any(normalizedCategory.Contains);
+
+        private static string NormalizeForMatch(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return string.Empty;
+
+            var builder = new StringBuilder(value.Length);
+            foreach (var ch in value.Normalize(NormalizationForm.FormC))
+            {
+                var lower = char.ToLower(ch, TurkishCulture);
+                switch (lower)
+                {
+                    case 'ı':
+                    case 'i':
+                        builder.Append('i');
+                        break;
+                    case 'ş':
+                        builder.Append('s');
+                        break;
+                    case 'ğ':
+                        builder.Append('g');
+                        break;
+                    case 'ü':
+                        builder.Append('u');
+                        break;
+                    case 'ö':
+                        builder.Append('o');
+                        break;
+                    case 'ç':
+                        builder.Append('c');
+                        break;
+                    case ' ':
+                    case '-':
+                    case '_':
+                        break;
+                    default:
+                        builder.Append(lower);
+                        break;
+                }
+            }
+
+            return builder.ToString();
+        }
 
         private static void AddCommonFeatures(List<PropertyFeature> features, ResultProductSingleDto product)
         {

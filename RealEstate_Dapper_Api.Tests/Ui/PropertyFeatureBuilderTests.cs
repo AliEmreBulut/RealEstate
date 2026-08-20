@@ -1,3 +1,4 @@
+using System.Globalization;
 using RealEstate_Dapper_UI.Dtos.ProductDtos;
 using RealEstate_Dapper_UI.Services;
 
@@ -137,6 +138,39 @@ public sealed class PropertyFeatureBuilderTests
         Assert.Equal("4", ValueOf(features, "Bölüm Sayısı"));
         Assert.Equal("Merkezi", ValueOf(features, "Isıtma"));
         Assert.DoesNotContain("Arsa (m²)", features.Select(x => x.Title));
+    }
+
+    [Fact]
+    public void Build_ForCommercialCategory_WorksUnderInvariantHostCulture()
+    {
+        var previousCulture = CultureInfo.CurrentCulture;
+        var previousUiCulture = CultureInfo.CurrentUICulture;
+
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-US");
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en-US");
+
+            var product = new ResultProductSingleDto
+            {
+                CategoryName = "\u0130\u015f Yeri",
+                Type = "Kiral\u0131k",
+                CreatedDate = DateTime.Now,
+                CommercialType = "Ofis",
+                RoomCount = 4,
+                Heating = "Merkezi"
+            };
+
+            var features = _builder.Build(product);
+
+            Assert.Equal("Ofis", ValueOf(features, "\u0130\u015f Yeri Tipi"));
+            Assert.Equal("4", ValueOf(features, "B\u00f6l\u00fcm Say\u0131s\u0131"));
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = previousCulture;
+            CultureInfo.CurrentUICulture = previousUiCulture;
+        }
     }
 
     [Fact]
