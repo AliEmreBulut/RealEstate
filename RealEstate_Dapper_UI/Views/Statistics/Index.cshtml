@@ -1,3 +1,4 @@
+@model RealEstate_Dapper_UI.Models.StatisticsViewModel
 @{
     ViewData["Title"] = "İstatistikler";
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
@@ -12,7 +13,7 @@
                 </div>
                 <div class="stat-card__content">
                     <p class="stat-card__label mb-1">Aktif Kategori</p>
-                    <h3 class="stat-card__value mb-0">@ViewBag.activeCategoryCount</h3>
+                    <h3 class="stat-card__value mb-0">@Model.ActiveCategoryCount</h3>
                 </div>
             </article>
         </div>
@@ -24,7 +25,7 @@
                 </div>
                 <div class="stat-card__content">
                     <p class="stat-card__label mb-1">Aktif Personel</p>
-                    <h3 class="stat-card__value mb-0">@ViewBag.activeEmployeeCount</h3>
+                    <h3 class="stat-card__value mb-0">@Model.ActiveEmployeeCount</h3>
                 </div>
             </article>
         </div>
@@ -36,7 +37,7 @@
                 </div>
                 <div class="stat-card__content">
                     <p class="stat-card__label mb-1">Ortalama Kira Fiyatı</p>
-                    <h3 class="stat-card__value mb-0">@ViewBag.averageProductPriceByRent</h3>
+                    <h3 class="stat-card__value mb-0">@Model.AverageProductPriceByRent</h3>
                 </div>
             </article>
         </div>
@@ -48,7 +49,7 @@
                 </div>
                 <div class="stat-card__content">
                     <p class="stat-card__label mb-1">Ortalama Satış Fiyatı</p>
-                    <h3 class="stat-card__value mb-0">@ViewBag.averageProductPriceBySale</h3>
+                    <h3 class="stat-card__value mb-0">@Model.AverageProductPriceBySale</h3>
                 </div>
             </article>
         </div>
@@ -60,7 +61,7 @@
                 </div>
                 <div class="stat-card__content">
                     <p class="stat-card__label mb-1">Ortalama Oda Sayısı</p>
-                    <h3 class="stat-card__value mb-0">@ViewBag.averageRoomCount</h3>
+                    <h3 class="stat-card__value mb-0">@Model.AverageRoomCount</h3>
                 </div>
             </article>
         </div>
@@ -72,7 +73,7 @@
                 </div>
                 <div class="stat-card__content">
                     <p class="stat-card__label mb-1">En Popüler Kategori</p>
-                    <h3 class="stat-card__value mb-0">@ViewBag.categoryNameByMaxProductCount</h3>
+                    <h3 class="stat-card__value mb-0">@Model.CategoryNameByMaxProductCount</h3>
                 </div>
             </article>
         </div>
@@ -84,7 +85,7 @@
                 </div>
                 <div class="stat-card__content">
                     <p class="stat-card__label mb-1">En Popüler Şehir</p>
-                    <h3 class="stat-card__value mb-0">@ViewBag.cityNameByMaxProductCount</h3>
+                    <h3 class="stat-card__value mb-0">@Model.CityNameByMaxProductCount</h3>
                 </div>
             </article>
         </div>
@@ -96,7 +97,7 @@
                 </div>
                 <div class="stat-card__content">
                     <p class="stat-card__label mb-1">Farklı Şehir Sayısı</p>
-                    <h3 class="stat-card__value mb-0">@ViewBag.defferentCityCount</h3>
+                    <h3 class="stat-card__value mb-0">@Model.DifferentCityCount</h3>
                 </div>
             </article>
         </div>
@@ -108,7 +109,7 @@
                 </div>
                 <div class="stat-card__content">
                     <p class="stat-card__label mb-1">En Başarılı Personel</p>
-                    <h3 class="stat-card__value mb-0">@ViewBag.employeeNameByMaxProductCount</h3>
+                    <h3 class="stat-card__value mb-0">@Model.EmployeeNameByMaxProductCount</h3>
                 </div>
             </article>
         </div>
@@ -120,7 +121,7 @@
                 </div>
                 <div class="stat-card__content">
                     <p class="stat-card__label mb-1">En Son İlan Fiyatı</p>
-                    <h3 class="stat-card__value mb-0">@ViewBag.lastProductPrice</h3>
+                    <h3 class="stat-card__value mb-0">@Model.LastProductPrice</h3>
                 </div>
             </article>
         </div>
@@ -132,7 +133,7 @@
                 </div>
                 <div class="stat-card__content">
                     <p class="stat-card__label mb-1">En Yeni Bina Yılı</p>
-                    <h3 class="stat-card__value mb-0">@ViewBag.newestBuildingYear</h3>
+                    <h3 class="stat-card__value mb-0">@Model.NewestBuildingYear</h3>
                 </div>
             </article>
         </div>
@@ -144,7 +145,7 @@
                 </div>
                 <div class="stat-card__content">
                     <p class="stat-card__label mb-1">En Eski Bina Yılı</p>
-                    <h3 class="stat-card__value mb-0">@ViewBag.oldestBuildingYear</h3>
+                    <h3 class="stat-card__value mb-0">@Model.OldestBuildingYear</h3>
                 </div>
             </article>
         </div>
@@ -156,7 +157,7 @@
                 </div>
                 <div class="stat-card__content">
                     <p class="stat-card__label mb-1">Pasif Kategoriler</p>
-                    <h3 class="stat-card__value mb-0">@ViewBag.passiveCategoryCount</h3>
+                    <h3 class="stat-card__value mb-0">@Model.PassiveCategoryCount</h3>
                 </div>
             </article>
         </div>
@@ -168,7 +169,7 @@
                 </div>
                 <div class="stat-card__content">
                     <p class="stat-card__label mb-1">Toplam İlan Sayısı</p>
-                    <h3 class="stat-card__value mb-0">@ViewBag.productCount</h3>
+                    <h3 class="stat-card__value mb-0">@Model.ProductCount</h3>
                 </div>
             </article>
         </div>

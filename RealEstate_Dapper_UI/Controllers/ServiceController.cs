@@ -9,10 +9,12 @@ namespace RealEstate_Dapper_UI.Controllers
     public class ServiceController : Controller
     {
         private readonly IApiService _apiService;
+        private readonly ILogger<ServiceController> _logger;
 
-        public ServiceController(IApiService apiService)
+        public ServiceController(IApiService apiService, ILogger<ServiceController> logger)
         {
             _apiService = apiService;
+            _logger = logger;
         }
 
         public async Task<IActionResult> Index()
@@ -22,9 +24,9 @@ namespace RealEstate_Dapper_UI.Controllers
                 var values = await _apiService.GetAsync<List<ResultServiceDto>>("Services");
                 return View(values ?? new List<ResultServiceDto>());
             }
-            catch (Exception)
+            catch (Exception exception)
             {
-                // API'ye bağlanılamadığında sayfa yine de açılsın
+                _logger.LogError(exception, "Hizmet listesi alinamadi; sayfa bos liste ile aciliyor.");
             }
             return View(new List<ResultServiceDto>());
         }
@@ -68,6 +70,7 @@ namespace RealEstate_Dapper_UI.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Hizmet silinemedi. ServiceId: {ServiceId}", id);
                 TempData["error"] = "Silme işlemi sırasında hata oluştu: " + ex.Message;
             }
             return RedirectToAction("Index");

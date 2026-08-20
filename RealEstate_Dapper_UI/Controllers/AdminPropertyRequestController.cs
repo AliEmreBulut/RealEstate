@@ -10,10 +10,12 @@ namespace RealEstate_Dapper_UI.Controllers
     public class AdminPropertyRequestController : Controller
     {
         private readonly IApiService _apiService;
+        private readonly ILogger<AdminPropertyRequestController> _logger;
 
-        public AdminPropertyRequestController(IApiService apiService)
+        public AdminPropertyRequestController(IApiService apiService, ILogger<AdminPropertyRequestController> logger)
         {
             _apiService = apiService;
+            _logger = logger;
         }
 
         public async Task<IActionResult> Index()
@@ -26,6 +28,7 @@ namespace RealEstate_Dapper_UI.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Ilan talepleri alinamadi; sayfa bos liste ile aciliyor.");
                 ViewBag.ErrorMessage = $"Talepler yüklenirken hata oluştu: {ex.Message}";
             }
             return View(new List<ResultPropertyRequestDto>());
@@ -41,7 +44,11 @@ namespace RealEstate_Dapper_UI.Controllers
                 if (error == null) TempData["success"] = data ?? "Talep danışmana atandı.";
                 else TempData["error"] = error;
             }
-            catch (Exception ex) { TempData["error"] = ex.Message; }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Ilan talebi danismana atanamadi. RequestId: {RequestId}", id);
+                TempData["error"] = ex.Message;
+            }
             return RedirectToAction(nameof(Index));
         }
 
@@ -62,6 +69,7 @@ namespace RealEstate_Dapper_UI.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Ilan talebi silinemedi. RequestId: {RequestId}", id);
                 TempData["error"] = $"Hata oluştu: {ex.Message}";
             }
             
@@ -86,6 +94,7 @@ namespace RealEstate_Dapper_UI.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Ilan talebi durumu guncellenemedi. RequestId: {RequestId}, Durum: {Status}", id, status);
                 TempData["error"] = $"Hata oluştu: {ex.Message}";
             }
             return RedirectToAction("Index");

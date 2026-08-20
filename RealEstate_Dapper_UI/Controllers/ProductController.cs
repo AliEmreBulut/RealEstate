@@ -14,12 +14,14 @@ namespace RealEstate_Dapper_UI.Controllers
     public class ProductController : Controller
     {
         private readonly IApiService _apiService;
-        private readonly IWebHostEnvironment _env;
+        private readonly IImageStorageService _imageStorage;
+        private readonly ILogger<ProductController> _logger;
 
-        public ProductController(IApiService apiService, IWebHostEnvironment env)
+        public ProductController(IApiService apiService, IImageStorageService imageStorage, ILogger<ProductController> logger)
         {
             _apiService = apiService;
-            _env = env;
+            _imageStorage = imageStorage;
+            _logger = logger;
         }
 
         private async Task LoadDropdownsAsync()
@@ -29,83 +31,19 @@ namespace RealEstate_Dapper_UI.Controllers
                 var categories = await _apiService.GetAsync<List<ResultCategoryDto>>("Categories");
                 if (categories != null)
                 {
-                    ViewBag.v = new SelectList(categories, "CategoryID", "CategoryName");
+                    ViewBag.Categories = new SelectList(categories, "CategoryID", "CategoryName");
                 }
 
                 var employees = User.IsInRole("Admin") ? await _apiService.GetAsync<List<ResultEmployeeDto>>("Employee") : null;
                 if (employees != null)
                 {
-                    ViewBag.v2 = new SelectList(employees, "EmployeeID", "Name");
+                    ViewBag.Agents = new SelectList(employees, "EmployeeID", "Name");
                 }
             }
-            catch (Exception)
+            catch (Exception exception)
             {
-                // Dropdown yükleme hatası oluşursa boş kalır
+                _logger.LogError(exception, "Urun formu dropdown verileri yuklenemedi; listeler bos kalacak.");
             }
-        }
-
-        /// <summary>
-        /// Yüklenen dosyaları wwwroot/uploads/properties/ altına GUID ile kaydeder,
-        /// göreli yol listesini döndürür.
-        /// </summary>
-        private async Task<List<string>> SaveGalleryImagesAsync(List<IFormFile>? files)
-        {
-            var savedPaths = new List<string>();
-            if (files == null || files.Count == 0) return savedPaths;
-
-            var uploadDir = Path.Combine(_env.WebRootPath, "uploads", "properties");
-            Directory.CreateDirectory(uploadDir);
-
-            var allowedExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-                { ".jpg", ".jpeg", ".png", ".gif", ".webp", ".bmp" };
-
-            foreach (var file in files)
-            {
-                if (file.Length == 0) continue;
-
-                var extension = Path.GetExtension(file.FileName);
-                if (!allowedExtensions.Contains(extension)) continue;
-
-                // Dosya boyutu kontrolü (max 10 MB)
-                if (file.Length > 10 * 1024 * 1024) continue;
-
-                var uniqueName = $"{Guid.NewGuid()}{extension}";
-                var filePath = Path.Combine(uploadDir, uniqueName);
-
-                using (var stream = new FileStream(filePath, FileMode.Create))
-                {
-                    await file.CopyToAsync(stream);
-                }
-
-                savedPaths.Add($"/uploads/properties/{uniqueName}");
-            }
-            return savedPaths;
-        }
-
-        /// <summary>
-        /// Tek bir dosyayı wwwroot/uploads/properties/ altına GUID ile kaydeder,
-        /// göreli yolu döndürür. Geçersizse null döner.
-        /// </summary>
-        private async Task<string?> SaveSingleImageAsync(IFormFile? file)
-        {
-            if (file == null || file.Length == 0) return null;
-
-            var allowedExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-                { ".jpg", ".jpeg", ".png", ".gif", ".webp", ".bmp" };
-            var extension = Path.GetExtension(file.FileName);
-            if (!allowedExtensions.Contains(extension)) return null;
-            if (file.Length > 10 * 1024 * 1024) return null;
-
-            var uploadDir = Path.Combine(_env.WebRootPath, "uploads", "properties");
-            Directory.CreateDirectory(uploadDir);
-
-            var uniqueName = $"{Guid.NewGuid()}{extension}";
-            var filePath = Path.Combine(uploadDir, uniqueName);
-            using (var stream = new FileStream(filePath, FileMode.Create))
-            {
-                await file.CopyToAsync(stream);
-            }
-            return $"/uploads/properties/{uniqueName}";
         }
 
         public async Task<IActionResult> Index(int page = 1)
@@ -124,9 +62,9 @@ namespace RealEstate_Dapper_UI.Controllers
 
                 return View(values ?? new PagedResult<ResultProductDto>());
             }
-            catch (Exception)
+            catch (Exception exception)
             {
-                // API'ye bağlanılamadığında sayfa yine de açılsın
+                _logger.LogError(exception, "Ilan listesi alinamadi; sayfa bos liste ile aciliyor. Sayfa: {Page}", page);
             }
             return View(new PagedResult<ResultProductDto>());
         }
@@ -147,15 +85,13 @@ namespace RealEstate_Dapper_UI.Controllers
                 return View(createProductDtos);
             }
 
-            // Kapak fotoğrafını kaydet
-            var coverPath = await SaveSingleImageAsync(CoverImageFile);
+            var coverPath = await _imageStorage.SaveAsync(CoverImageFile);
             if (coverPath != null)
             {
                 createProductDtos.CoverImage = coverPath;
             }
 
-            // Galeri görsellerini kaydet
-            var uploadedPaths = await SaveGalleryImagesAsync(GalleryImages);
+            var uploadedPaths = await _imageStorage.SaveManyAsync(GalleryImages);
             if (uploadedPaths.Count > 0)
             {
                 createProductDtos.Images = uploadedPaths;
@@ -196,6 +132,7 @@ namespace RealEstate_Dapper_UI.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Ilan silinemedi. ProductId: {ProductId}", id);
                 TempData["error"] = "Silme işlemi sırasında hata oluştu: " + ex.Message;
             }
             return RedirectToAction("Index");
@@ -221,6 +158,7 @@ namespace RealEstate_Dapper_UI.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Ilan yayin durumu guncellenemedi. ProductId: {ProductId}", id);
                 var errMsg = $"Yayın durumu güncellenirken hata oluştu: {ex.Message}";
                 if (isAjax) return Json(new { success = false, message = errMsg });
                 TempData["error"] = errMsg;
@@ -258,14 +196,12 @@ namespace RealEstate_Dapper_UI.Controllers
                 return View(updateProductDtos);
             }
 
-            // Kapak fotoğrafını kaydet
-            var coverPath = await SaveSingleImageAsync(CoverImageFile);
+            var coverPath = await _imageStorage.SaveAsync(CoverImageFile);
             if (coverPath != null)
             {
                 updateProductDtos.CoverImage = coverPath;
             }
 
-            // Galeri görsellerini birleştir
             var allImages = new List<string>();
 
             if (ExistingImages != null)
@@ -273,7 +209,7 @@ namespace RealEstate_Dapper_UI.Controllers
                 allImages.AddRange(ExistingImages.Where(x => !string.IsNullOrWhiteSpace(x)));
             }
 
-            var uploadedPaths = await SaveGalleryImagesAsync(GalleryImages);
+            var uploadedPaths = await _imageStorage.SaveManyAsync(GalleryImages);
             allImages.AddRange(uploadedPaths);
 
             updateProductDtos.Images = allImages.Count > 0 ? allImages : null;

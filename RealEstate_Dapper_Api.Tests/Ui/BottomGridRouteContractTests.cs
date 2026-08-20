@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging.Abstractions;
 using RealEstate_Dapper_UI.Controllers;
 using RealEstate_Dapper_UI.Dtos.BottomGridDtos;
 using RealEstate_Dapper_UI.Services;
@@ -13,7 +14,7 @@ public sealed class BottomGridRouteContractTests
     public async Task AllBottomGridActions_UsePluralApiRoute()
     {
         var api = new RecordingApiService();
-        var controller = new BottomGridController(api)
+        var controller = new BottomGridController(api, NullLogger<BottomGridController>.Instance)
         {
             TempData = new TempDataDictionary(new DefaultHttpContext(), new InMemoryTempDataProvider())
         };

@@ -11,10 +11,12 @@ namespace RealEstate_Dapper_UI.Controllers
     public class EmployeeController : Controller
     { 
         private readonly IApiService _apiService;
+        private readonly ILogger<EmployeeController> _logger;
 
-        public EmployeeController(IApiService apiService)
+        public EmployeeController(IApiService apiService, ILogger<EmployeeController> logger)
         {
             _apiService = apiService;
+            _logger = logger;
         }
 
         public async Task<IActionResult> Index()
@@ -24,9 +26,9 @@ namespace RealEstate_Dapper_UI.Controllers
                 var values = await _apiService.GetAsync<List<ResultEmployeeDto>>("Employee/admin");
                 return View(values ?? new List<ResultEmployeeDto>());
             }
-            catch (Exception)
+            catch (Exception exception)
             {
-                // API'ye bağlanılamadığında sayfa yine de açılsın
+                _logger.LogError(exception, "Personel listesi alinamadi; sayfa bos liste ile aciliyor.");
             }
             return View(new List<ResultEmployeeDto>());
         }
@@ -89,6 +91,7 @@ namespace RealEstate_Dapper_UI.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Personel pasiflestirilemedi. EmployeeId: {EmployeeId}", id);
                 TempData["error"] = "Pasifleştirme sırasında hata oluştu: " + ex.Message;
             }
             return RedirectToAction("Index");

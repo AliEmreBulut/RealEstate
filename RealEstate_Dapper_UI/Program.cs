@@ -15,6 +15,8 @@ builder.Services.AddControllersWithViews(options =>
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IApiService, ApiService>();
+builder.Services.AddSingleton<IImageStorageService, LocalImageStorageService>();
+builder.Services.AddSingleton<IPropertyFeatureBuilder, PropertyFeatureBuilder>();
 
 var apiBaseUrl = builder.Configuration["ApiSettings:BaseUrl"];
 if (!Uri.TryCreate(apiBaseUrl, UriKind.Absolute, out var apiBaseUri))

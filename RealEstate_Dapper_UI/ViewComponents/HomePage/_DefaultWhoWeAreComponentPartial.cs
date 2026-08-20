@@ -1,47 +1,45 @@
 using Microsoft.AspNetCore.Mvc;
-using Newtonsoft.Json;
 using RealEstate_Dapper_UI.Dtos.ServiceDtos;
 using RealEstate_Dapper_UI.Dtos.WhoWeAreDtos;
+using RealEstate_Dapper_UI.Services;
 
 namespace RealEstate_Dapper_UI.ViewComponents.HomePage
 {
-    public class _DefaultWhoWeAreComponentPartial:ViewComponent
+    public class _DefaultWhoWeAreComponentPartial : ViewComponent
     {
-        private readonly IHttpClientFactory _httpClientFactory;
+        private readonly IApiService _apiService;
+        private readonly ILogger<_DefaultWhoWeAreComponentPartial> _logger;
 
-        public _DefaultWhoWeAreComponentPartial(IHttpClientFactory httpClientFactory)
+        public _DefaultWhoWeAreComponentPartial(
+            IApiService apiService,
+            ILogger<_DefaultWhoWeAreComponentPartial> logger)
         {
-            _httpClientFactory = httpClientFactory;
+            _apiService = apiService;
+            _logger = logger;
         }
 
         public async Task<IViewComponentResult> InvokeAsync()
         {
             try
             {
-                var client = _httpClientFactory.CreateClient("ApiClient");
-                var client2 = _httpClientFactory.CreateClient("ApiClient");
+                var whoWeAreDetails = await _apiService.GetAsync<List<ResultWhoWeAreDetailDto>>("WhoWeAreDetail");
+                var services = await _apiService.GetAsync<List<ResultServiceDto>>("Services");
 
-                var responseMessage = await client.GetAsync("WhoWeAreDetail");
-                var responseMessage2 = await client2.GetAsync("Services");
-
-                if (responseMessage.IsSuccessStatusCode && responseMessage2.IsSuccessStatusCode)
+                if (whoWeAreDetails != null && services != null)
                 {
-                    var jsonData= await responseMessage.Content.ReadAsStringAsync();
-                    var jsonData2 = await responseMessage2.Content.ReadAsStringAsync();
-
-                    var value =JsonConvert.DeserializeObject<List<ResultWhoWeAreDetailDto>>(jsonData);
-                    var value2 = JsonConvert.DeserializeObject<List<ResultServiceDto>>(jsonData2);
-
-                    ViewBag.title = value?.Select(x => x.Title).FirstOrDefault() ?? "";
-                    ViewBag.subTitle = value?.Select(x => x.Subtitle).FirstOrDefault() ?? "";
-                    ViewBag.description1 = value?.Select(x => x.Description1).FirstOrDefault() ?? "";
-                    ViewBag.description2 = value?.Select(x => x.Description2).FirstOrDefault() ?? "";
-                    return View(value2 ?? new List<ResultServiceDto>());
+                    var detail = whoWeAreDetails.FirstOrDefault();
+                    ViewBag.title = detail?.Title ?? "";
+                    ViewBag.subTitle = detail?.Subtitle ?? "";
+                    ViewBag.description1 = detail?.Description1 ?? "";
+                    ViewBag.description2 = detail?.Description2 ?? "";
+                    return View(services);
                 }
             }
-            catch (Exception)
+            catch (Exception exception)
             {
+                _logger.LogError(exception, "Hakkimizda bileseni yuklenemedi; bos icerik gosteriliyor.");
             }
+
             ViewBag.title = "";
             ViewBag.subTitle = "";
             ViewBag.description1 = "";

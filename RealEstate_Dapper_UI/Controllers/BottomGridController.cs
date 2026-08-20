@@ -11,10 +11,12 @@ namespace RealEstate_Dapper_UI.Controllers
     public class BottomGridController : Controller
     {
         private readonly IApiService _apiService;
+        private readonly ILogger<BottomGridController> _logger;
 
-        public BottomGridController(IApiService apiService)
+        public BottomGridController(IApiService apiService, ILogger<BottomGridController> logger)
         {
             _apiService = apiService;
+            _logger = logger;
         }
 
         public async Task<IActionResult> Index()
@@ -24,9 +26,9 @@ namespace RealEstate_Dapper_UI.Controllers
                 var values = await _apiService.GetAsync<List<ResultBottomGridDto>>("BottomGrids");
                 return View(values ?? new List<ResultBottomGridDto>());
             }
-            catch (Exception)
+            catch (Exception exception)
             {
-                // API'ye bağlanılaadığında sayfa yine de açılsın
+                _logger.LogError(exception, "Alt grid listesi alinamadi; sayfa bos liste ile aciliyor.");
             }
             return View(new List<ResultBottomGridDto>());
         }
@@ -66,6 +68,7 @@ namespace RealEstate_Dapper_UI.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Alt grid kaydi silinemedi. BottomGridId: {BottomGridId}", id);
                 TempData["error"] = "Silme işlemi sırasında hata oluştu: " + ex.Message;
             }
             return RedirectToAction("Index");

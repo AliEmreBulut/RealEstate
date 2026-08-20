@@ -41,13 +41,13 @@
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label small fw-semibold text-secondary">Kategori *</label>
-                                <select asp-for="CategoryID" asp-items="ViewBag.v" class="form-select" id="CategoryID" required>
+                                <select asp-for="CategoryID" asp-items="ViewBag.Categories" class="form-select" id="CategoryID" required>
                                     <option value="">Lütfen Kategori Seçin</option>
                                 </select>
                             </div>
                             @if (User.IsInRole("Admin")) { <div class="col-md-3">
                                 <label class="form-label small fw-semibold text-secondary">Sorumlu Danışman</label>
-                                <select asp-for="AppUserId" asp-items="ViewBag.v2" class="form-select">
+                                <select asp-for="AppUserId" asp-items="ViewBag.Agents" class="form-select">
                                     <option value="">Danışman Seçin</option>
                                 </select>
                             </div> }

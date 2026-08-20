@@ -1,33 +1,37 @@
 using Microsoft.AspNetCore.Mvc;
-using Newtonsoft.Json;
 using RealEstate_Dapper_UI.Dtos.TestimonialDtos;
+using RealEstate_Dapper_UI.Services;
 
 namespace RealEstate_Dapper_UI.ViewComponents.HomePage
 {
-    public class _DefaultOurTestimonialComponentPartial:ViewComponent
+    public class _DefaultOurTestimonialComponentPartial : ViewComponent
     {
-        private readonly IHttpClientFactory _httpClientFactory;
+        private readonly IApiService _apiService;
+        private readonly ILogger<_DefaultOurTestimonialComponentPartial> _logger;
 
-        public _DefaultOurTestimonialComponentPartial(IHttpClientFactory httpClientFactory)
+        public _DefaultOurTestimonialComponentPartial(
+            IApiService apiService,
+            ILogger<_DefaultOurTestimonialComponentPartial> logger)
         {
-            _httpClientFactory = httpClientFactory;
+            _apiService = apiService;
+            _logger = logger;
         }
+
         public async Task<IViewComponentResult> InvokeAsync()
         {
             try
             {
-                var client = _httpClientFactory.CreateClient("ApiClient");
-                var responseMessage = await client.GetAsync("Testimonial");
-                if (responseMessage.IsSuccessStatusCode)
+                var values = await _apiService.GetAsync<List<ResultTestimonialDto>>("Testimonial");
+                if (values != null)
                 {
-                    var jsonData = await responseMessage.Content.ReadAsStringAsync();
-                    var values = JsonConvert.DeserializeObject<List<ResultTestimonialDto>>(jsonData);
-                    return View(values ?? new List<ResultTestimonialDto>());
+                    return View(values);
                 }
             }
-            catch (Exception)
+            catch (Exception exception)
             {
+                _logger.LogError(exception, "Referans bileseni yuklenemedi; bos liste gosteriliyor.");
             }
+
             return View(new List<ResultTestimonialDto>());
         }
     }

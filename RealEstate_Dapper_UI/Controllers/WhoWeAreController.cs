@@ -1,21 +1,20 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RealEstate_Dapper_UI.Services;
-using Newtonsoft.Json;
-using RealEstate_Dapper_UI.Dtos.EmployeeDtos;
 using RealEstate_Dapper_UI.Dtos.WhoWeAreDtos;
-using System.Text;
 
 namespace RealEstate_Dapper_UI.Controllers
 {
     [Authorize(Roles = "Admin")]
     public class WhoWeAreController : Controller
     {
-        IApiService _apiService;
+        private readonly IApiService _apiService;
+        private readonly ILogger<WhoWeAreController> _logger;
 
-        public WhoWeAreController(IApiService apiService)
+        public WhoWeAreController(IApiService apiService, ILogger<WhoWeAreController> logger)
         {
             _apiService = apiService;
+            _logger = logger;
         }
 
         public async Task<IActionResult> Index()
@@ -25,9 +24,9 @@ namespace RealEstate_Dapper_UI.Controllers
                 var values = await _apiService.GetAsync<List<ResultWhoWeAreDetailDto>>("WhoWeAreDetail");
                 return View(values ?? new List<ResultWhoWeAreDetailDto>());
             }
-            catch (Exception)
+            catch (Exception exception)
             {
-                // API'ye baðlanýlamadýðýnda sayfa yine de açýlsýn
+                _logger.LogError(exception, "Hakkimizda listesi alinamadi; sayfa bos liste ile aciliyor.");
             }
             return View(new List<ResultWhoWeAreDetailDto>());
         }
@@ -45,7 +44,7 @@ namespace RealEstate_Dapper_UI.Controllers
             var isSuccess = await _apiService.PostAsync("WhoWeAreDetail", createWhoWeAreDetailDto);
             if (isSuccess)
             {
-                TempData["success"] = "Ýþlem baþarýyla gerçekleþtirildi.";
+                TempData["success"] = "Ä°ÅŸlem baÅŸarÄ±yla gerÃ§ekleÅŸtirildi.";
                 return RedirectToAction("Index");
             }
 
@@ -59,7 +58,7 @@ namespace RealEstate_Dapper_UI.Controllers
             var isSuccess = await _apiService.DeleteAsync($"WhoWeAreDetail/{id}");
             if (isSuccess)
             {
-                TempData["success"] = "Ýþlem baþarýyla gerçekleþtirildi.";
+                TempData["success"] = "Ä°ÅŸlem baÅŸarÄ±yla gerÃ§ekleÅŸtirildi.";
                 return RedirectToAction("Index");
             }
             return View();
@@ -81,19 +80,10 @@ namespace RealEstate_Dapper_UI.Controllers
             var isSuccess = await _apiService.PutAsync("WhoWeAreDetail", updateWhoWeAreDto);
             if (isSuccess)
             {
-                TempData["success"] = "Ýþlem baþarýyla gerçekleþtirildi.";
+                TempData["success"] = "Ä°ÅŸlem baÅŸarÄ±yla gerÃ§ekleÅŸtirildi.";
                 return RedirectToAction("Index");
             }
             return View();
         }
     }
 }
-
-
-
-
-
-
-
-
-

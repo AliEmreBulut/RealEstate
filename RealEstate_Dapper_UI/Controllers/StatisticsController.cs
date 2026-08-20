@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using RealEstate_Dapper_UI.Models;
 using RealEstate_Dapper_UI.Services;
 using System.Globalization;
 
@@ -21,10 +22,10 @@ namespace RealEstate_Dapper_UI.Controllers
             return value.ToString(CultureInfo.InvariantCulture);
         }
 
-        private async Task<string> GetDecimalStatAsync(string endpoint)
+        private async Task<string> GetPriceStatAsync(string endpoint)
         {
             var value = await _apiService.GetAsync<decimal>($"Statistics/{endpoint}");
-            return value.ToString(CultureInfo.InvariantCulture);
+            return value.ToString("N0") + " ₺";
         }
 
         private async Task<string> GetStringStatAsync(string endpoint, string fallback = "Yok")
@@ -33,33 +34,28 @@ namespace RealEstate_Dapper_UI.Controllers
             return string.IsNullOrWhiteSpace(value) ? fallback : value;
         }
 
-        private string FormatPrice(string priceStr)
-        {
-            if (decimal.TryParse(priceStr, NumberStyles.Any, CultureInfo.InvariantCulture, out decimal price))
-            {
-                return price.ToString("N0") + " ₺";
-            }
-            return priceStr;
-        }
-
         public async Task<IActionResult> Index()
         {
-            ViewBag.activeCategoryCount = await GetIntStatAsync("ActiveCategoryCount");
-            ViewBag.activeEmployeeCount = await GetIntStatAsync("ActiveEmployeeCount");
-            ViewBag.averageProductPriceByRent = FormatPrice(await GetDecimalStatAsync("AverageProductPriceByRent"));
-            ViewBag.averageProductPriceBySale = FormatPrice(await GetDecimalStatAsync("AverageProductPriceBySale"));
-            ViewBag.averageRoomCount = await GetIntStatAsync("AverageRoomCount");
-            ViewBag.categoryNameByMaxProductCount = await GetStringStatAsync("CategoryNameByMaxProductCount");
-            ViewBag.cityNameByMaxProductCount = await GetStringStatAsync("CityNameByMaxProductCount");
-            ViewBag.defferentCityCount = await GetIntStatAsync("DefferentCityCount");
-            ViewBag.employeeNameByMaxProductCount = await GetStringStatAsync("EmployeeNameByMaxProductCount");
-            ViewBag.lastProductPrice = FormatPrice(await GetDecimalStatAsync("LastProductPrice"));
-            ViewBag.newestBuildingYear = await GetStringStatAsync("NewestBuildingYear", "-");
-            ViewBag.oldestBuildingYear = await GetStringStatAsync("OldestBuildingYear", "-");
-            ViewBag.passiveCategoryCount = await GetIntStatAsync("PassiveCategoryCount");
-            ViewBag.productCount = await GetIntStatAsync("ProductCount");
+            var model = new StatisticsViewModel
+            {
+                ActiveCategoryCount = await GetIntStatAsync("ActiveCategoryCount"),
+                ActiveEmployeeCount = await GetIntStatAsync("ActiveEmployeeCount"),
+                AverageProductPriceByRent = await GetPriceStatAsync("AverageProductPriceByRent"),
+                AverageProductPriceBySale = await GetPriceStatAsync("AverageProductPriceBySale"),
+                AverageRoomCount = await GetIntStatAsync("AverageRoomCount"),
+                CategoryNameByMaxProductCount = await GetStringStatAsync("CategoryNameByMaxProductCount"),
+                CityNameByMaxProductCount = await GetStringStatAsync("CityNameByMaxProductCount"),
+                // Route adi API sozlesmesinin parcasi oldugu icin "Defferent" yazimi korunuyor.
+                DifferentCityCount = await GetIntStatAsync("DefferentCityCount"),
+                EmployeeNameByMaxProductCount = await GetStringStatAsync("EmployeeNameByMaxProductCount"),
+                LastProductPrice = await GetPriceStatAsync("LastProductPrice"),
+                NewestBuildingYear = await GetStringStatAsync("NewestBuildingYear", "-"),
+                OldestBuildingYear = await GetStringStatAsync("OldestBuildingYear", "-"),
+                PassiveCategoryCount = await GetIntStatAsync("PassiveCategoryCount"),
+                ProductCount = await GetIntStatAsync("ProductCount")
+            };
 
-            return View();
+            return View(model);
         }
     }
 }

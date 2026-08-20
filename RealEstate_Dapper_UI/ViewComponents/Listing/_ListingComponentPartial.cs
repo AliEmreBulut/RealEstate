@@ -1,16 +1,22 @@
 using Microsoft.AspNetCore.Mvc;
-using Newtonsoft.Json;
 using RealEstate_Dapper_UI.Dtos.ProductDtos;
+using RealEstate_Dapper_UI.Services;
 
 namespace RealEstate_Dapper_UI.ViewComponents.Listing
 {
     public class _ListingComponentPartial : ViewComponent
     {
-        private readonly IHttpClientFactory _httpClientFactory;
+        private const int PageSize = 16;
 
-        public _ListingComponentPartial(IHttpClientFactory httpClientFactory)
+        private readonly IApiService _apiService;
+        private readonly ILogger<_ListingComponentPartial> _logger;
+
+        public _ListingComponentPartial(
+            IApiService apiService,
+            ILogger<_ListingComponentPartial> logger)
         {
-            _httpClientFactory = httpClientFactory;
+            _apiService = apiService;
+            _logger = logger;
         }
 
         public async Task<IViewComponentResult> InvokeAsync(
@@ -56,25 +62,22 @@ namespace RealEstate_Dapper_UI.ViewComponents.Listing
                 if (smartHome.HasValue) queryString += $"&smartHome={smartHome}";
                 if (builtYear.HasValue) queryString += $"&builtYear={builtYear}";
 
-                var client = _httpClientFactory.CreateClient("ApiClient");
-                var responseMessage = await client.GetAsync($"Products/GetFilteredProducts{queryString}");
-                if (responseMessage.IsSuccessStatusCode)
+                var values = await _apiService.GetAsync<List<ResultProductListWithCategoryDto>>(
+                    $"Products/GetFilteredProducts{queryString}");
+
+                if (values != null)
                 {
-                    var jsonData = await responseMessage.Content.ReadAsStringAsync();
-                    var values = JsonConvert.DeserializeObject<List<ResultProductListWithCategoryDto>>(jsonData);
-                    
-                    int pageSize = 16;
                     ViewBag.CurrentPage = page;
-                    ViewBag.TotalPages = (int)Math.Ceiling((values?.Count ?? 0) / (double)pageSize);
-                    
-                    var pagedValues = values?.Skip((page - 1) * pageSize).Take(pageSize).ToList() ?? new List<ResultProductListWithCategoryDto>();
-                    
-                    return View(pagedValues);
+                    ViewBag.TotalPages = (int)Math.Ceiling(values.Count / (double)PageSize);
+
+                    return View(values.Skip((page - 1) * PageSize).Take(PageSize).ToList());
                 }
             }
-            catch (Exception)
+            catch (Exception exception)
             {
+                _logger.LogError(exception, "Ilan listesi bileseni yuklenemedi; bos liste gosteriliyor.");
             }
+
             return View(new List<ResultProductListWithCategoryDto>());
         }
     }

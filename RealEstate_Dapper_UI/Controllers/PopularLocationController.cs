@@ -11,10 +11,12 @@ namespace RealEstate_Dapper_UI.Controllers
     public class PopularLocationController : Controller
     {
         private readonly IApiService _apiService;
+        private readonly ILogger<PopularLocationController> _logger;
 
-        public PopularLocationController(IApiService apiService)
+        public PopularLocationController(IApiService apiService, ILogger<PopularLocationController> logger)
         {
             _apiService = apiService;
+            _logger = logger;
         }
 
         public async Task<IActionResult> Index()
@@ -24,9 +26,9 @@ namespace RealEstate_Dapper_UI.Controllers
                 var values = await _apiService.GetAsync<List<ResultPopularLocationDto>>("PopularLocation");
                 return View(values ?? new List<ResultPopularLocationDto>());
             }
-            catch (Exception)
+            catch (Exception exception)
             {
-                // API'ye bağlanılamadığında sayfa yine de açılsın
+                _logger.LogError(exception, "Populer lokasyon listesi alinamadi; sayfa bos liste ile aciliyor.");
             }
             return View(new List<ResultPopularLocationDto>());
         }
@@ -65,6 +67,7 @@ namespace RealEstate_Dapper_UI.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Populer lokasyon silinemedi. LocationId: {LocationId}", id);
                 TempData["error"] = "Silme işlemi sırasında hata oluştu: " + ex.Message;
             }
             return RedirectToAction("Index");

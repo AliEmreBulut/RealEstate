@@ -1,34 +1,37 @@
 using Microsoft.AspNetCore.Mvc;
-using Newtonsoft.Json;
-using RealEstate_Dapper_UI.Dtos.BottomGridDtos;
 using RealEstate_Dapper_UI.Dtos.PopularLocationDtos;
+using RealEstate_Dapper_UI.Services;
 
 namespace RealEstate_Dapper_UI.ViewComponents.HomePage
 {
-    public class _DefaultProductListExploreCitiesComponentPartial:ViewComponent
+    public class _DefaultProductListExploreCitiesComponentPartial : ViewComponent
     {
-        private readonly IHttpClientFactory _httpClientFactory;
+        private readonly IApiService _apiService;
+        private readonly ILogger<_DefaultProductListExploreCitiesComponentPartial> _logger;
 
-        public _DefaultProductListExploreCitiesComponentPartial(IHttpClientFactory httpClientFactory)
+        public _DefaultProductListExploreCitiesComponentPartial(
+            IApiService apiService,
+            ILogger<_DefaultProductListExploreCitiesComponentPartial> logger)
         {
-            _httpClientFactory = httpClientFactory;
+            _apiService = apiService;
+            _logger = logger;
         }
+
         public async Task<IViewComponentResult> InvokeAsync()
         {
             try
             {
-                var client = _httpClientFactory.CreateClient("ApiClient");
-                var responseMessage = await client.GetAsync("PopularLocation");
-                if (responseMessage.IsSuccessStatusCode)
+                var values = await _apiService.GetAsync<List<ResultPopularLocationDto>>("PopularLocation");
+                if (values != null)
                 {
-                    var jsonData = await responseMessage.Content.ReadAsStringAsync();
-                    var values = JsonConvert.DeserializeObject<List<ResultPopularLocationDto>>(jsonData);
-                    return View(values ?? new List<ResultPopularLocationDto>());
+                    return View(values);
                 }
             }
-            catch (Exception)
+            catch (Exception exception)
             {
+                _logger.LogError(exception, "Populer lokasyon bileseni yuklenemedi; bos liste gosteriliyor.");
             }
+
             return View(new List<ResultPopularLocationDto>());
         }
     }

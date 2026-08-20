@@ -13,14 +13,18 @@ namespace RealEstate_Dapper_UI.Controllers
     public class PropertyController : Controller
     {
         private readonly IApiService _apiService;
+        private readonly IPropertyFeatureBuilder _featureBuilder;
+        private readonly ILogger<PropertyController> _logger;
 
-        public PropertyController(IApiService apiService)
+        public PropertyController(IApiService apiService, IPropertyFeatureBuilder featureBuilder, ILogger<PropertyController> logger)
         {
             _apiService = apiService;
+            _featureBuilder = featureBuilder;
+            _logger = logger;
         }
 
         [HttpGet("Property/Index/{id}")]
-                public async Task<IActionResult> Index(int id)
+        public async Task<IActionResult> Index(int id)
         {
             // Get product details
             var values = await _apiService.GetAsync<ResultProductSingleDto>($"Products/{id}");
@@ -42,104 +46,7 @@ namespace RealEstate_Dapper_UI.Controllers
                 
                 ViewBag.EmployeeListings = employeeListings;
 
-                // Dinamik özellikleri doldurma
-                values.Features = new List<PropertyFeature>();
-
-                // Ortak Özellikler
-                if(!string.IsNullOrEmpty(values.PortfolioNo)) 
-                    values.Features.Add(new PropertyFeature { Title = "Portföy No", Value = values.PortfolioNo, Icon = "fa-hashtag" });
-                
-                values.Features.Add(new PropertyFeature { Title = "Emlak Tipi", Value = values.CategoryName + " / " + values.Type, Icon = "fa-home" });
-                
-                var diff = (DateTime.Now - values.CreatedDate).Days;
-                values.Features.Add(new PropertyFeature { Title = "Yayınlanma Tarihi", Value = diff == 0 ? "Bugün yayına girdi" : diff + " gündür yayında", Icon = "fa-calendar" });
-
-                if(values.ProductSize.HasValue) 
-                    values.Features.Add(new PropertyFeature { Title = "m² (Net)", Value = values.ProductSize.Value.ToString(), Icon = "fa-expand" });
-                    
-                if(values.BuiltYear.HasValue) 
-                    values.Features.Add(new PropertyFeature { Title = "Bina Yapım Yılı", Value = values.BuiltYear.Value.ToString(), Icon = "fa-building-o" });
-
-                if(!string.IsNullOrEmpty(values.StructureStatus)) 
-                    values.Features.Add(new PropertyFeature { Title = "Yapının Durumu", Value = values.StructureStatus, Icon = "fa-check-square-o" });
-                    
-                if(!string.IsNullOrEmpty(values.DeedStatus)) 
-                    values.Features.Add(new PropertyFeature { Title = "Tapu Durumu", Value = values.DeedStatus, Icon = "fa-file-text-o" });
-
-                if(values.EligibleForCredit.HasValue) 
-                    values.Features.Add(new PropertyFeature { Title = "Krediye Uygun", Value = values.EligibleForCredit.Value ? "Evet" : "Hayır", Icon = "fa-credit-card" });
-
-                // Kategoriye Göre Ayrışan Özellikler
-                string cat = values.CategoryName?.ToLower() ?? "";
-                
-                if (cat.Contains("daire") || cat.Contains("konut") || cat.Contains("villa") || cat.Contains("müstakil"))
-                {
-                    values.Features.Add(new PropertyFeature { Title = "Oda Sayısı", Value = (values.RoomCount ?? 0) + "+" + (values.LivingRoomCount ?? 0), Icon = "fa-bed" });
-                    
-                    if(values.BathCount.HasValue)
-                        values.Features.Add(new PropertyFeature { Title = "Banyo Sayısı", Value = values.BathCount.Value.ToString(), Icon = "fa-bath" });
-                        
-                    if(!string.IsNullOrEmpty(values.Floor))
-                        values.Features.Add(new PropertyFeature { Title = "Bulunduğu Kat", Value = values.Floor, Icon = "fa-level-up" });
-                        
-                    if(values.TotalFloors.HasValue)
-                        values.Features.Add(new PropertyFeature { Title = "Kat Sayısı", Value = values.TotalFloors.Value.ToString(), Icon = "fa-building" });
-                        
-                    if(!string.IsNullOrEmpty(values.Heating))
-                        values.Features.Add(new PropertyFeature { Title = "Isıtma", Value = values.Heating, Icon = "fa-fire" });
-                        
-                    if(values.Balcony.HasValue)
-                        values.Features.Add(new PropertyFeature { Title = "Balkon", Value = values.Balcony.Value ? "Var" : "Yok", Icon = "fa-sun-o" });
-                        
-                    if(values.Elevator.HasValue)
-                        values.Features.Add(new PropertyFeature { Title = "Asansör", Value = values.Elevator.Value ? "Var" : "Yok", Icon = "fa-arrow-up" });
-                        
-                    if(values.InSite.HasValue)
-                        values.Features.Add(new PropertyFeature { Title = "Site İçerisinde", Value = values.InSite.Value ? "Evet" : "Hayır", Icon = "fa-shield" });
-                        
-                    if(values.MasterBathroom.HasValue)
-                        values.Features.Add(new PropertyFeature { Title = "Ebeveyn Banyosu", Value = values.MasterBathroom.Value ? "Var" : "Yok", Icon = "fa-bath" });
-                        
-                    if(values.DressingRoom.HasValue)
-                        values.Features.Add(new PropertyFeature { Title = "Giyinme Odası", Value = values.DressingRoom.Value ? "Var" : "Yok", Icon = "fa-tag" });
-                        
-                    if(values.UnderfloorHeating.HasValue)
-                        values.Features.Add(new PropertyFeature { Title = "Yerden Isıtma", Value = values.UnderfloorHeating.Value ? "Var" : "Yok", Icon = "fa-fire" });
-                        
-                    if(values.SmartHome.HasValue)
-                        values.Features.Add(new PropertyFeature { Title = "Akıllı Ev Sistemi", Value = values.SmartHome.Value ? "Var" : "Yok", Icon = "fa-mobile" });
-                        
-                    if(cat.Contains("villa") && !string.IsNullOrEmpty(values.GarageSize))
-                        values.Features.Add(new PropertyFeature { Title = "Garaj", Value = values.GarageSize, Icon = "fa-car" });
-                }
-                else if (cat.Contains("arsa"))
-                {
-                    if(values.LandArea.HasValue)
-                        values.Features.Add(new PropertyFeature { Title = "Arsa (m²)", Value = values.LandArea.Value.ToString(), Icon = "fa-map-o" });
-                        
-                    if(!string.IsNullOrEmpty(values.Ada))
-                        values.Features.Add(new PropertyFeature { Title = "Ada", Value = values.Ada, Icon = "fa-map-marker" });
-                        
-                    if(!string.IsNullOrEmpty(values.Parsel))
-                        values.Features.Add(new PropertyFeature { Title = "Parsel", Value = values.Parsel, Icon = "fa-map-pin" });
-                        
-                    if(!string.IsNullOrEmpty(values.Emsal))
-                        values.Features.Add(new PropertyFeature { Title = "Emsal (Kaks)", Value = values.Emsal, Icon = "fa-pie-chart" });
-                        
-                    if(!string.IsNullOrEmpty(values.Gabari))
-                        values.Features.Add(new PropertyFeature { Title = "Gabari", Value = values.Gabari, Icon = "fa-arrows-v" });
-                }
-                else if (cat.Contains("iş yeri") || cat.Contains("is yeri") || cat.Contains("ticari"))
-                {
-                    if(!string.IsNullOrEmpty(values.CommercialType))
-                        values.Features.Add(new PropertyFeature { Title = "İş Yeri Tipi", Value = values.CommercialType, Icon = "fa-briefcase" });
-                        
-                    if(values.RoomCount.HasValue)
-                        values.Features.Add(new PropertyFeature { Title = "Bölüm Sayısı", Value = values.RoomCount.Value.ToString(), Icon = "fa-th-large" });
-                        
-                    if(!string.IsNullOrEmpty(values.Heating))
-                        values.Features.Add(new PropertyFeature { Title = "Isıtma", Value = values.Heating, Icon = "fa-fire" });
-                }
+                values.Features = _featureBuilder.Build(values);
 
                 return View(values);
             }
@@ -173,9 +80,11 @@ namespace RealEstate_Dapper_UI.Controllers
 
                 return View(values ?? new PagedResult<ResultProductListWithCategoryDto>());
             }
-            catch (Exception)
+            catch (Exception exception)
             {
-                // Hata durumunda bos liste donsun
+                _logger.LogError(exception,
+                    "Ilan arama sonuclari alinamadi; bos liste donuyor. Arama: {SearchKeyValue}, Kategori: {CategoryId}, Sehir: {City}",
+                    searchKeyValue, propertyCategoryId, city);
             }
             
             return View(new PagedResult<ResultProductListWithCategoryDto>());

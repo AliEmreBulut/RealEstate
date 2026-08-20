@@ -1,4 +1,5 @@
 @using RealEstate_Dapper_UI.Models
+@model ListingFilterViewModel
 @{
     ViewData["Title"] = "İlanlar";
     Layout = "~/Views/Shared/_DefaultLayout.cshtml";
@@ -19,25 +20,25 @@
                         <div class="form-group mb-0 listing-filter-bar__item--lg">
                             <select name="categoryId" class="form-control listing-filter-bar__select">
                                 <option value="">Kategori Seçiniz</option>
-                                <option value="1" selected="@(ViewBag.CategoryId == 1 ? "selected" : null)">Daire</option>
-                                <option value="2" selected="@(ViewBag.CategoryId == 2 ? "selected" : null)">Arsa</option>
-                                <option value="3" selected="@(ViewBag.CategoryId == 3 ? "selected" : null)">Villa</option>
-                                <option value="4" selected="@(ViewBag.CategoryId == 4 ? "selected" : null)">İş Yeri</option>
+                                <option value="1" selected="@(Model.CategoryId == 1 ? "selected" : null)">Daire</option>
+                                <option value="2" selected="@(Model.CategoryId == 2 ? "selected" : null)">Arsa</option>
+                                <option value="3" selected="@(Model.CategoryId == 3 ? "selected" : null)">Villa</option>
+                                <option value="4" selected="@(Model.CategoryId == 4 ? "selected" : null)">İş Yeri</option>
                             </select>
                         </div>
 
                         <div class="form-group mb-0 listing-filter-bar__item--md">
                             <select name="type" class="form-control listing-filter-bar__select">
                                 <option value="">İşlem Türü Seçiniz</option>
-                                <option value="Satılık" selected="@(ViewBag.Type == "Satılık" ? "selected" : null)">Satılık</option>
-                                <option value="Kiralık" selected="@(ViewBag.Type == "Kiralık" ? "selected" : null)">Kiralık</option>
+                                <option value="Satılık" selected="@(Model.Type == "Satılık" ? "selected" : null)">Satılık</option>
+                                <option value="Kiralık" selected="@(Model.Type == "Kiralık" ? "selected" : null)">Kiralık</option>
                             </select>
                         </div>
 
                         <div class="form-group mb-0 listing-filter-bar__item--md">
                             <select name="city" class="form-control listing-filter-bar__select">
                                 <option value="">Şehir Seçiniz</option>
-                                @foreach (var item in CityHelper.GetCitySelectList(ViewBag.City as string))
+                                @foreach (var item in CityHelper.GetCitySelectList(Model.City))
                                 {
                                     if (item.Selected)
                                     {
@@ -81,8 +82,8 @@
                                     <div class="col-md-6 mb-4">
                                         <label class="listing-filter-modal__label">Fiyat Aralığı (₺)</label>
                                         <div class="d-flex listing-filter-modal__range-row">
-                                            <input type="number" name="minPrice" value="@ViewBag.MinPrice" class="form-control listing-filter-modal__input" placeholder="Min" />
-                                            <input type="number" name="maxPrice" value="@ViewBag.MaxPrice" class="form-control listing-filter-modal__input" placeholder="Max" />
+                                            <input type="number" name="minPrice" value="@Model.MinPrice" class="form-control listing-filter-modal__input" placeholder="Min" />
+                                            <input type="number" name="maxPrice" value="@Model.MaxPrice" class="form-control listing-filter-modal__input" placeholder="Max" />
                                         </div>
                                     </div>
 
@@ -90,8 +91,8 @@
                                     <div class="col-md-6 mb-4">
                                         <label class="listing-filter-modal__label">Metrekare (m²)</label>
                                         <div class="d-flex listing-filter-modal__range-row">
-                                            <input type="number" name="minSize" value="@ViewBag.MinSize" class="form-control listing-filter-modal__input" placeholder="Min" />
-                                            <input type="number" name="maxSize" value="@ViewBag.MaxSize" class="form-control listing-filter-modal__input" placeholder="Max" />
+                                            <input type="number" name="minSize" value="@Model.MinSize" class="form-control listing-filter-modal__input" placeholder="Min" />
+                                            <input type="number" name="maxSize" value="@Model.MaxSize" class="form-control listing-filter-modal__input" placeholder="Max" />
                                         </div>
                                     </div>
 
@@ -100,11 +101,11 @@
                                         <label class="listing-filter-modal__label">Oda Sayısı</label>
                                         <select name="roomCount" class="form-control listing-filter-modal__input">
                                             <option value="">Tümü</option>
-                                            <option value="1" selected="@(ViewBag.RoomCount == 1 ? "selected" : null)">1+ Oda</option>
-                                            <option value="2" selected="@(ViewBag.RoomCount == 2 ? "selected" : null)">2+ Oda</option>
-                                            <option value="3" selected="@(ViewBag.RoomCount == 3 ? "selected" : null)">3+ Oda</option>
-                                            <option value="4" selected="@(ViewBag.RoomCount == 4 ? "selected" : null)">4+ Oda</option>
-                                            <option value="5" selected="@(ViewBag.RoomCount == 5 ? "selected" : null)">5+ Oda</option>
+                                            <option value="1" selected="@(Model.RoomCount == 1 ? "selected" : null)">1+ Oda</option>
+                                            <option value="2" selected="@(Model.RoomCount == 2 ? "selected" : null)">2+ Oda</option>
+                                            <option value="3" selected="@(Model.RoomCount == 3 ? "selected" : null)">3+ Oda</option>
+                                            <option value="4" selected="@(Model.RoomCount == 4 ? "selected" : null)">4+ Oda</option>
+                                            <option value="5" selected="@(Model.RoomCount == 5 ? "selected" : null)">5+ Oda</option>
                                         </select>
                                     </div>
 
@@ -113,9 +114,9 @@
                                         <label class="listing-filter-modal__label">Banyo Sayısı</label>
                                         <select name="bathCount" class="form-control listing-filter-modal__input">
                                             <option value="">Tümü</option>
-                                            <option value="1" selected="@(ViewBag.BathCount == 1 ? "selected" : null)">1+ Banyo</option>
-                                            <option value="2" selected="@(ViewBag.BathCount == 2 ? "selected" : null)">2+ Banyo</option>
-                                            <option value="3" selected="@(ViewBag.BathCount == 3 ? "selected" : null)">3+ Banyo</option>
+                                            <option value="1" selected="@(Model.BathCount == 1 ? "selected" : null)">1+ Banyo</option>
+                                            <option value="2" selected="@(Model.BathCount == 2 ? "selected" : null)">2+ Banyo</option>
+                                            <option value="3" selected="@(Model.BathCount == 3 ? "selected" : null)">3+ Banyo</option>
                                         </select>
                                     </div>
 
@@ -124,9 +125,9 @@
                                         <label class="listing-filter-modal__label">Yatak Odası</label>
                                         <select name="bedRoomCount" class="form-control listing-filter-modal__input">
                                             <option value="">Tümü</option>
-                                            <option value="1" selected="@(ViewBag.BedRoomCount == 1 ? "selected" : null)">1+ Yatak Odası</option>
-                                            <option value="2" selected="@(ViewBag.BedRoomCount == 2 ? "selected" : null)">2+ Yatak Odası</option>
-                                            <option value="3" selected="@(ViewBag.BedRoomCount == 3 ? "selected" : null)">3+ Yatak Odası</option>
+                                            <option value="1" selected="@(Model.BedRoomCount == 1 ? "selected" : null)">1+ Yatak Odası</option>
+                                            <option value="2" selected="@(Model.BedRoomCount == 2 ? "selected" : null)">2+ Yatak Odası</option>
+                                            <option value="3" selected="@(Model.BedRoomCount == 3 ? "selected" : null)">3+ Yatak Odası</option>
                                         </select>
                                     </div>
 
@@ -135,17 +136,17 @@
                                         <label class="listing-filter-modal__label">Isıtma</label>
                                         <select name="heating" class="form-control listing-filter-modal__input">
                                             <option value="">Tümü</option>
-                                            <option value="Doğalgaz" selected="@(ViewBag.Heating == "Doğalgaz" ? "selected" : null)">Doğalgaz</option>
-                                            <option value="Klima" selected="@(ViewBag.Heating == "Klima" ? "selected" : null)">Klima</option>
-                                            <option value="Merkezi" selected="@(ViewBag.Heating == "Merkezi" ? "selected" : null)">Merkezi</option>
-                                            <option value="Yerden Isıtma" selected="@(ViewBag.Heating == "Yerden Isıtma" ? "selected" : null)">Yerden Isıtma</option>
+                                            <option value="Doğalgaz" selected="@(Model.Heating == "Doğalgaz" ? "selected" : null)">Doğalgaz</option>
+                                            <option value="Klima" selected="@(Model.Heating == "Klima" ? "selected" : null)">Klima</option>
+                                            <option value="Merkezi" selected="@(Model.Heating == "Merkezi" ? "selected" : null)">Merkezi</option>
+                                            <option value="Yerden Isıtma" selected="@(Model.Heating == "Yerden Isıtma" ? "selected" : null)">Yerden Isıtma</option>
                                         </select>
                                     </div>
 
                                     <!-- Built Year -->
                                     <div class="col-md-4 mb-4">
                                         <label class="listing-filter-modal__label">Bina Yapım Yılı (Min)</label>
-                                        <input type="number" name="builtYear" value="@ViewBag.BuiltYear" class="form-control listing-filter-modal__input" placeholder="Örn: 2010" />
+                                        <input type="number" name="builtYear" value="@Model.BuiltYear" class="form-control listing-filter-modal__input" placeholder="Örn: 2010" />
                                     </div>
 
                                     <!-- Checkboxes -->
@@ -154,37 +155,37 @@
                                         <div class="row">
                                             <div class="col-md-3 col-6 mb-2">
                                                 <div class="custom-control custom-checkbox">
-                                                    <input type="checkbox" name="eligibleForCredit" value="true" class="custom-control-input" id="creditCheck" @(ViewBag.EligibleForCredit == true ? "checked" : "")>
+                                                    <input type="checkbox" name="eligibleForCredit" value="true" class="custom-control-input" id="creditCheck" @(Model.EligibleForCredit == true ? "checked" : "")>
                                                     <label class="custom-control-label listing-filter-modal__checkbox-label" for="creditCheck">Krediye Uygun</label>
                                                 </div>
                                             </div>
                                             <div class="col-md-3 col-6 mb-2">
                                                 <div class="custom-control custom-checkbox">
-                                                    <input type="checkbox" name="inSite" value="true" class="custom-control-input" id="siteCheck" @(ViewBag.InSite == true ? "checked" : "")>
+                                                    <input type="checkbox" name="inSite" value="true" class="custom-control-input" id="siteCheck" @(Model.InSite == true ? "checked" : "")>
                                                     <label class="custom-control-label listing-filter-modal__checkbox-label" for="siteCheck">Site İçerisinde</label>
                                                 </div>
                                             </div>
                                             <div class="col-md-3 col-6 mb-2">
                                                 <div class="custom-control custom-checkbox">
-                                                    <input type="checkbox" name="masterBathroom" value="true" class="custom-control-input" id="masterBathCheck" @(ViewBag.MasterBathroom == true ? "checked" : "")>
+                                                    <input type="checkbox" name="masterBathroom" value="true" class="custom-control-input" id="masterBathCheck" @(Model.MasterBathroom == true ? "checked" : "")>
                                                     <label class="custom-control-label listing-filter-modal__checkbox-label" for="masterBathCheck">Ebeveyn Banyosu</label>
                                                 </div>
                                             </div>
                                             <div class="col-md-3 col-6 mb-2">
                                                 <div class="custom-control custom-checkbox">
-                                                    <input type="checkbox" name="dressingRoom" value="true" class="custom-control-input" id="dressingCheck" @(ViewBag.DressingRoom == true ? "checked" : "")>
+                                                    <input type="checkbox" name="dressingRoom" value="true" class="custom-control-input" id="dressingCheck" @(Model.DressingRoom == true ? "checked" : "")>
                                                     <label class="custom-control-label listing-filter-modal__checkbox-label" for="dressingCheck">Giyinme Odası</label>
                                                 </div>
                                             </div>
                                             <div class="col-md-3 col-6 mb-2">
                                                 <div class="custom-control custom-checkbox">
-                                                    <input type="checkbox" name="underfloorHeating" value="true" class="custom-control-input" id="underfloorCheck" @(ViewBag.UnderfloorHeating == true ? "checked" : "")>
+                                                    <input type="checkbox" name="underfloorHeating" value="true" class="custom-control-input" id="underfloorCheck" @(Model.UnderfloorHeating == true ? "checked" : "")>
                                                     <label class="custom-control-label listing-filter-modal__checkbox-label" for="underfloorCheck">Yerden Isıtma</label>
                                                 </div>
                                             </div>
                                             <div class="col-md-3 col-6 mb-2">
                                                 <div class="custom-control custom-checkbox">
-                                                    <input type="checkbox" name="smartHome" value="true" class="custom-control-input" id="smartHomeCheck" @(ViewBag.SmartHome == true ? "checked" : "")>
+                                                    <input type="checkbox" name="smartHome" value="true" class="custom-control-input" id="smartHomeCheck" @(Model.SmartHome == true ? "checked" : "")>
                                                     <label class="custom-control-label listing-filter-modal__checkbox-label" for="smartHomeCheck">Akıllı Ev Sistemi</label>
                                                 </div>
                                             </div>
@@ -203,25 +204,25 @@
             </form>
 
             @await Component.InvokeAsync("_ListingComponentPartial", new { 
-                categoryId = ViewBag.CategoryId, 
-                type = ViewBag.Type, 
-                city = ViewBag.City, 
-                minPrice = ViewBag.MinPrice, 
-                maxPrice = ViewBag.MaxPrice,
-                roomCount = ViewBag.RoomCount,
-                bathCount = ViewBag.BathCount,
-                bedRoomCount = ViewBag.BedRoomCount,
-                minSize = ViewBag.MinSize,
-                maxSize = ViewBag.MaxSize,
-                heating = ViewBag.Heating,
-                eligibleForCredit = ViewBag.EligibleForCredit,
-                inSite = ViewBag.InSite,
-                masterBathroom = ViewBag.MasterBathroom,
-                dressingRoom = ViewBag.DressingRoom,
-                underfloorHeating = ViewBag.UnderfloorHeating,
-                smartHome = ViewBag.SmartHome,
-                builtYear = ViewBag.BuiltYear,
-                page = ViewBag.Page ?? 1 
+                categoryId = Model.CategoryId, 
+                type = Model.Type, 
+                city = Model.City, 
+                minPrice = Model.MinPrice, 
+                maxPrice = Model.MaxPrice,
+                roomCount = Model.RoomCount,
+                bathCount = Model.BathCount,
+                bedRoomCount = Model.BedRoomCount,
+                minSize = Model.MinSize,
+                maxSize = Model.MaxSize,
+                heating = Model.Heating,
+                eligibleForCredit = Model.EligibleForCredit,
+                inSite = Model.InSite,
+                masterBathroom = Model.MasterBathroom,
+                dressingRoom = Model.DressingRoom,
+                underfloorHeating = Model.UnderfloorHeating,
+                smartHome = Model.SmartHome,
+                builtYear = Model.BuiltYear,
+                page = Model.Page 
             })
         </div>
     </div>
