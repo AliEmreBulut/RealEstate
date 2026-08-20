@@ -1,0 +1,28 @@
+@if (TempData["success"] != null)
+{
+    <script>
+        Swal.fire({
+            toast: true,
+            position: "top-end",
+            icon: "success",
+            title: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["success"])),
+            showConfirmButton: false,
+            timer: 3000,
+            timerProgressBar: true
+        });
+    </script>
+}
+@if (TempData["error"] != null)
+{
+    <script>
+        Swal.fire({
+            toast: true,
+            position: "top-end",
+            icon: "error",
+            title: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["error"])),
+            showConfirmButton: false,
+            timer: 4000,
+            timerProgressBar: true
+        });
+    </script>
+}

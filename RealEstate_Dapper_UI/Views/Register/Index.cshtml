@@ -91,19 +91,5 @@
 </div>
 
 @section Scripts {
-    <script>
-        function toggleAuthPassword(btn) {
-            var input = btn.parentElement.querySelector('input');
-            var icon = btn.querySelector('i');
-            if (input.type === 'password') {
-                input.type = 'text';
-                icon.classList.replace('fa-eye', 'fa-eye-slash');
-            } else {
-                input.type = 'password';
-                icon.classList.replace('fa-eye-slash', 'fa-eye');
-            }
-        }
-    </script>
-
     @await Html.PartialAsync("_AuthToastScripts")
 }

@@ -1,0 +1,35 @@
+@{
+    Layout = null;
+    var panelUi = ViewData["PanelUi"] as string ?? "admin";
+    var sidebarComponent = ViewData["SidebarComponent"] as string ?? "_AdminLayoutSideBarComponentPartial";
+    var navbarComponent = ViewData["NavbarComponent"] as string ?? "_AdminLayoutNavbarComponentPartial";
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <partial name="_AdminHeadAssets" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body data-ui="@panelUi">
+    <div class="container-fluid position-relative bg-white d-flex p-0">
+        @await Component.InvokeAsync("_AdminLayoutSpinnerComponentPartial")
+        @await Component.InvokeAsync(sidebarComponent)
+
+        <div class="content">
+            @await Component.InvokeAsync(navbarComponent)
+            <div class="page-fade-in">
+                @RenderBody()
+            </div>
+            @await Component.InvokeAsync("_AdminLayoutFooterComponentPartial")
+        </div>
+
+        <a href="#" class="btn btn-lg btn-primary btn-lg-square back-to-top" aria-label="Yukarı dön">
+            <i class="bi bi-arrow-up"></i>
+        </a>
+    </div>
+
+    <partial name="_AdminScripts" />
+    <partial name="_PanelTempDataToastScripts" />
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

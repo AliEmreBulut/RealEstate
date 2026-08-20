@@ -75,7 +75,7 @@
                                                     <div class="profile-fav-img-wrapper">
                                                         <img src="@fav.CoverImage" class="card-img-top profile-fav-img" alt="İlan">
                                                         <span class="badge badge-success profile-fav-badge">@fav.Type</span>
-                                                        <button type="button" class="btn btn-sm profile-fav-remove-btn" title="Favorilerden Çıkar" aria-label="Favorilerden çıkar" onclick="removeFavorite(event, this, @fav.ProductID)">
+                                                        <button type="button" class="btn btn-sm profile-fav-remove-btn" title="Favorilerden Çıkar" aria-label="Favorilerden çıkar" onclick="removeFavoriteWithConfirm(event, this, @fav.ProductID)">
                                                             <i class="fa fa-trash-alt" aria-hidden="true"></i>
                                                         </button>
                                                     </div>
@@ -420,78 +420,7 @@
             }
         });
     }
-
-    function removeFavorite(event, buttonElement, productId) {
-        event.preventDefault();
-
-        Swal.fire({
-            title: 'Favorilerden çıkarmak istiyor musunuz?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Evet, Çıkar!',
-            cancelButtonText: 'Vazgeç'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                fetch('/Favorite/Toggle', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
-                    },
-                    body: JSON.stringify({ productId: productId })
-                }).then(async response => {
-                    const data = await response.json().catch(() => ({}));
-                    if (!response.ok) {
-                        throw new Error(data.message || 'İşlem sırasında bir hata oluştu.');
-                    }
-
-                    if (!data.isFavorite) {
-                        buttonElement.closest('.profile-fav-grid-item')?.remove();
-                    }
-
-                    Swal.fire('Başarılı!', 'İlan favorilerinizden çıkarıldı.', 'success');
-                }).catch(error => {
-                    Swal.fire('Hata', error.message, 'error');
-                });
-            }
-        });
-    }
-
-    $(document).ready(function () {
-        const hash = window.location.hash;
-        if (hash) {
-            $(`#v-pills-tab a[href="${hash}"]`).tab('show');
-        }
-        $('#v-pills-tab a').on('shown.bs.tab', function (e) {
-            if (history.replaceState) {
-                history.replaceState(null, null, e.target.hash);
-            } else {
-                window.location.hash = e.target.hash;
-            }
-        });
-    });
 </script>
 
-@if (TempData["SuccessMessage"] != null)
-{
-    <script>
-        Swal.fire({
-            icon: 'success',
-            title: 'Başarılı!',
-            text: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["SuccessMessage"]))
-        });
-    </script>
-}
-@if (TempData["ErrorMessage"] != null)
-{
-    <script>
-        Swal.fire({
-            icon: 'error',
-            title: 'Hata!',
-            text: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["ErrorMessage"]))
-        });
-    </script>
-}
+@await Html.PartialAsync("_ClientTempDataAlertScripts")
 }

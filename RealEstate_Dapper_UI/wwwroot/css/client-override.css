@@ -52,16 +52,16 @@
     transform: scale(1.1);
 }
 
-.w3l-footers-20 .grid-col-4 {
+.w3l-footers-20 .footers20 .grid-col-4 {
     grid-template-columns: repeat(4, 1fr);
     grid-gap: 30px;
 }
 
-.w3l-footers-20 ul.links li a {
+.w3l-footers-20 .footers20 ul.links li a {
     text-align: left;
 }
 
-.w3l-footers-20 ul.links li {
+.w3l-footers-20 .footers20 ul.links li {
     display: block;
     margin-bottom: 10px;
 }
@@ -167,18 +167,19 @@
     height: 100%;
 }
 
+.listing-img .property-card .box16,
 .property-card .box16 {
     position: relative;
     width: 100%;
-    height: 240px !important;
-    min-height: 240px !important;
-    max-height: 240px !important;
+    height: 240px;
+    min-height: 240px;
+    max-height: 240px;
     overflow: hidden;
     background-color: #f0f2f5;
     border-top-left-radius: 8px;
     border-top-right-radius: 8px;
-    border-bottom-left-radius: 0 !important;
-    border-bottom-right-radius: 0 !important;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
 }
 
 .property-card .box16 a {
@@ -188,20 +189,21 @@
 }
 
 .locations-1 .box16 img,
+.listing-img .property-card .box16 img,
 .property-card .box16 img,
 .property-card__img,
 img.property-card__img {
-    width: 100% !important;
-    height: 240px !important;
-    min-height: 240px !important;
-    max-height: 240px !important;
-    object-fit: cover !important;
-    object-position: center !important;
-    display: block !important;
+    width: 100%;
+    height: 240px;
+    min-height: 240px;
+    max-height: 240px;
+    object-fit: cover;
+    object-position: center;
+    display: block;
     border-top-left-radius: 8px;
     border-top-right-radius: 8px;
-    border-bottom-left-radius: 0 !important;
-    border-bottom-right-radius: 0 !important;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
 }
 
 /* Equalize carousel card heights in owl carousel */
@@ -268,7 +270,7 @@ img.property-card__img {
     justify-content: center;
     border: 1px solid rgba(255, 255, 255, 0.7);
     background: rgba(255, 255, 255, 0.9);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
     opacity: 1;
     cursor: pointer;
     transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
@@ -277,7 +279,7 @@ img.property-card__img {
 .property-card__fav-btn:hover,
 .property-card__fav-btn:focus {
     background-color: #ffffff;
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2) !important;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
     transform: scale(1.08);
 }
 
@@ -322,8 +324,9 @@ img.property-card__img {
     content: "\f08a";
 }
 
+.listing-img .property-card__fav-btn[aria-pressed="true"] .property-card__fav-icon,
 .property-card__fav-btn[aria-pressed="true"] .property-card__fav-icon {
-    color: #ff385c !important;
+    color: #ff385c;
     transform: scale(1.08);
 }
 
@@ -747,13 +750,14 @@ img.property-card__img {
 
 
 /* Popüler Şehirler Görseli */
+.locations-1.popular .box16 img,
 .popular .box16 img,
 .city-card__img {
-    height: 180px !important;
-    min-height: 180px !important;
-    max-height: 180px !important;
-    width: 100% !important;
-    object-fit: cover !important;
+    height: 180px;
+    min-height: 180px;
+    max-height: 180px;
+    width: 100%;
+    object-fit: cover;
 }
 
 /* Danışmanlar Carousel & Kartı */
@@ -1215,15 +1219,6 @@ img.property-card__img {
 
 [data-theme="dark"] .property-single__sidebar-widget ul li strong {
     color: var(--heading-color) !important;
-}
-
-[data-theme="dark"] .login-kvkk-wrapper {
-    background-color: #232d47 !important;
-    border-color: rgba(255, 255, 255, 0.1) !important;
-}
-
-[data-theme="dark"] .login-kvkk-label {
-    color: var(--font-color) !important;
 }
 
 #site-header .header-listing-cta {

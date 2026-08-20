@@ -87,6 +87,12 @@
     }
 
     function removeFavoritePageItem(buttonElement) {
+        const profileItem = buttonElement.closest(".profile-fav-grid-item");
+        if (profileItem) {
+            profileItem.remove();
+            return;
+        }
+
         const item = buttonElement.closest(".favorite-page-item");
         if (!item) return;
 
@@ -297,6 +303,24 @@
             $("header").removeClass("active");
         }
     });
+
+    window.removeFavoriteWithConfirm = async function (event, buttonElement, productId) {
+        event.preventDefault();
+
+        const result = await Swal.fire({
+            title: "Favorilerden çıkarmak istiyor musunuz?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#3085d6",
+            cancelButtonColor: "#d33",
+            confirmButtonText: "Evet, Çıkar!",
+            cancelButtonText: "Vazgeç"
+        });
+
+        if (result.isConfirmed) {
+            await window.toggleFavorite(event, buttonElement, productId);
+        }
+    };
 
     window.toggleFavorite = async function (event, buttonElement, productId) {
         event.preventDefault();

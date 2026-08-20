@@ -1,39 +1,6 @@
 @{
-    Layout = null;
+    ViewData["PanelUi"] = "agent";
+    ViewData["SidebarComponent"] = "_EstateAgentLayoutSideBarComponentPartial";
+    ViewData["NavbarComponent"] = "_EstateAgentLayoutNavbarComponentPartial";
+    Layout = "~/Views/Shared/_PanelLayout.cshtml";
 }
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-    <partial name="~/Views/Shared/_AdminHeadAssets.cshtml" />
-    @await RenderSectionAsync("Styles", required: false)
-</head>
-<body data-ui="agent">
-    <div class="container-fluid position-relative bg-white d-flex p-0">
-        @await Component.InvokeAsync("_AdminLayoutSpinnerComponentPartial")
-        @await Component.InvokeAsync("_EstateAgentLayoutSideBarComponentPartial")
-
-        <div class="content">
-            @await Component.InvokeAsync("_EstateAgentLayoutNavbarComponentPartial")
-            <div class="page-fade-in">
-                @RenderBody()
-            </div>
-            @await Component.InvokeAsync("_AdminLayoutFooterComponentPartial")
-        </div>
-
-        <a href="#" class="btn btn-lg btn-primary btn-lg-square back-to-top" aria-label="Yukarı dön">
-            <i class="bi bi-arrow-up"></i>
-        </a>
-    </div>
-
-    <partial name="~/Views/Shared/_AdminScripts.cshtml" />
-    @if (TempData["success"] != null)
-    {
-        <script>Swal.fire({toast:true,position:'top-end',icon:'success',title:@Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["success"])),showConfirmButton:false,timer:3000});</script>
-    }
-    @if (TempData["error"] != null)
-    {
-        <script>Swal.fire({toast:true,position:'top-end',icon:'error',title:@Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["error"])),showConfirmButton:false,timer:4000});</script>
-    }
-    @await RenderSectionAsync("Scripts", required: false)
-</body>
-</html>
