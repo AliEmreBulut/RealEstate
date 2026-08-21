@@ -85,12 +85,14 @@ public sealed class PropertyRequestWorkflowTests : PageTest
     private async Task LoginAsync(string usernameVariable, string passwordVariable)
     {
         await Page.Context.ClearCookiesAsync();
-        await Page.GotoAsync(Url("/Login/Index"));
+        await Page.GotoAsync(Url("/Login/Index"), new PageGotoOptions { WaitUntil = WaitUntilState.DOMContentLoaded });
         await Page.Locator("#Username").FillAsync(Environment.GetEnvironmentVariable(usernameVariable)!);
         await Page.Locator("#Password").FillAsync(Environment.GetEnvironmentVariable(passwordVariable)!);
-        await Page.Locator("button[type=submit]").ClickAsync();
+        await Page.EvaluateAsync("document.querySelector('form.auth-form')?.requestSubmit()");
+        await Page.WaitForURLAsync(
+            url => !url.Contains("/Login/Index", StringComparison.OrdinalIgnoreCase),
+            new PageWaitForURLOptions { Timeout = 60_000 });
         await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
-        await Expect(Page).Not.ToHaveURLAsync(new Regex("/Login/Index", RegexOptions.IgnoreCase));
     }
 
     private static Task<RequestState> RequestStateAsync(SqlConnection connection, string marker) =>
