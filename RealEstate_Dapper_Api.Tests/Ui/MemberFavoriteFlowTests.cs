@@ -6,7 +6,7 @@ using RealEstate_Dapper_Api.Tests.Infrastructure;
 
 namespace RealEstate_Dapper_Api.Tests.Ui;
 
-public sealed class MemberFavoriteFlowTests : PageTest
+public sealed class MemberFavoriteFlowTests : ReducedMotionPageTest
 {
     [MemberMutationUiFact]
     public async Task Member_CanAddPersistAndRemoveFavorite()

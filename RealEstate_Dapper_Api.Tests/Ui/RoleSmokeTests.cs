@@ -4,7 +4,7 @@ using RealEstate_Dapper_Api.Tests.Infrastructure;
 
 namespace RealEstate_Dapper_Api.Tests.Ui;
 
-public sealed class RoleSmokeTests : PageTest
+public sealed class RoleSmokeTests : ReducedMotionPageTest
 {
     [UiFact]
     public async Task PublicPages_OpenWithoutHttpOrConsoleErrors()

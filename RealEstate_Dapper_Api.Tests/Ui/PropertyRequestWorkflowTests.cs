@@ -6,7 +6,7 @@ using RealEstate_Dapper_Api.Tests.Infrastructure;
 
 namespace RealEstate_Dapper_Api.Tests.Ui;
 
-public sealed class PropertyRequestWorkflowTests : PageTest
+public sealed class PropertyRequestWorkflowTests : ReducedMotionPageTest
 {
     [PropertyRequestWorkflowUiFact]
     public async Task MemberSubmit_AdminAssign_AgentProgress_WorksEndToEnd()
