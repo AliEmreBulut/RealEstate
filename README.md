@@ -4,9 +4,34 @@
 
 ---
 
+## Zip'ten açma
+
+Projeyi zip olarak aldıysanız `git clone` gerekmez.
+
+1. Zip dosyasını açın (ör. `Real_Estate-main` klasörü oluşur).
+2. PowerShell veya Terminal'de proje köküne gidin:
+
+```powershell
+cd C:\Users\...\Real_Estate-main
+```
+
+3. Aşağıdaki **Docker** adımlarını uygulayın (`docker compose up --build`).
+
+> Zip içinde `bin/`, `obj/` veya `.vs/` klasörleri varsa sorun değil; Docker yine de projeyi sıfırdan derler. Mümkünse zip'e eklemeden önce bu klasörleri çıkarın — arşiv daha küçük olur.
+
+---
+
 ## En hızlı yol (Docker — önerilen)
 
 Gereksinim: [Docker Desktop](https://www.docker.com/products/docker-desktop/) kurulu olmalı.
+
+Proje klasöründe (git clone veya zip'ten açtıktan sonra):
+
+```powershell
+docker compose up --build
+```
+
+Git ile alıyorsanız:
 
 ```powershell
 git clone <repo-url>
@@ -44,9 +69,9 @@ Durdurmak için `Ctrl+C`, tamamen silmek için `docker compose down -v`.
 
 ### Adımlar
 
+Zip veya git ile aldıktan sonra proje klasöründe:
+
 ```powershell
-git clone <repo-url>
-cd RealEstate
 dotnet restore
 
 dotnet user-secrets set "JwtSettings:Key" "LocalDevSecretKey-Minimum32Bytes!!" --project .\RealEstate_Dapper_Api
