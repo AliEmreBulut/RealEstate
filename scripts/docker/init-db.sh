@@ -21,17 +21,20 @@ done
 existing="$("${SQLCMD}" -S "${DB_HOST}" -U sa -P "${SA_PASSWORD}" -C -h -1 -W -b -Q \
   "SET NOCOUNT ON; SELECT CASE WHEN DB_ID(N'${DB_NAME}') IS NULL THEN 0 ELSE 1 END;")"
 
-if [[ "$(echo "${existing}" | tr -d '[:space:]')" == "1" ]]; then
-  echo "Database ${DB_NAME} already exists; skipping schema and seed."
-  exit 0
+if [[ "$(echo "${existing}" | tr -d '[:space:]')" == "0" ]]; then
+  echo "Creating database ${DB_NAME} from baseline schema..."
+  "${SQLCMD}" -S "${DB_HOST}" -U sa -P "${SA_PASSWORD}" -C -b \
+    -i /scripts/000_baseline_schema.sql -v "DatabaseName=${DB_NAME}"
+else
+  echo "Database ${DB_NAME} already exists; applying idempotent seeds."
 fi
 
-echo "Creating database ${DB_NAME} from baseline schema..."
-"${SQLCMD}" -S "${DB_HOST}" -U sa -P "${SA_PASSWORD}" -C -b \
-  -i /scripts/000_baseline_schema.sql -v "DatabaseName=${DB_NAME}"
-
-echo "Seeding demo data..."
+echo "Applying minimum test seed..."
 "${SQLCMD}" -S "${DB_HOST}" -U sa -P "${SA_PASSWORD}" -C -d "${DB_NAME}" -b \
   -i /scripts/seed.sql -v "TestDatabase=${DB_NAME}"
 
-echo "Database ${DB_NAME} is ready."
+echo "Applying demo seed..."
+"${SQLCMD}" -S "${DB_HOST}" -U sa -P "${SA_PASSWORD}" -C -d "${DB_NAME}" -b \
+  -i /scripts/seed-demo.sql -v "TestDatabase=${DB_NAME}"
+
+echo "Database ${DB_NAME} is ready (schema + test + demo data)."

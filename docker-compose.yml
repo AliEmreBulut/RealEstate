@@ -32,6 +32,7 @@ services:
     volumes:
       - ./scripts/000_baseline_schema.sql:/scripts/000_baseline_schema.sql:ro
       - ./scripts/test-db/seed.sql:/scripts/seed.sql:ro
+      - ./scripts/test-db/seed-demo.sql:/scripts/seed-demo.sql:ro
       - ./scripts/docker/init-db.sh:/scripts/init-db.sh:ro
     entrypoint: ["/bin/bash", "/scripts/init-db.sh"]
     restart: "no"

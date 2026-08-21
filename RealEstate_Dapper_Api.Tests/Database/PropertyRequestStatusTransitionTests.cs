@@ -14,8 +14,7 @@ using Xunit;
 namespace RealEstate_Dapper_Api.Tests.Database;
 
 // Atama aninda taslak ilan olusur ve talep 'Assigned' durumunda kalir. Danisman bu taslagi
-// kaydettiginde talep dogrudan 'Reviewing'e atlamamalidir; aksi halde musteri iletisim
-// asamalari hic yasanmadan "ilan onaya gonderildi" mesajini gorur.
+// kaydettiginde talep otomatik 'Reviewing'e gecmemelidir; onaya gonderme ayri bir adimdir.
 public sealed class PropertyRequestStatusTransitionTests
 {
     [IsolatedSqlServerFact]
@@ -80,7 +79,7 @@ public sealed class PropertyRequestStatusTransitionTests
                 new { requestId });
             Assert.Equal(0, reviewingHistory);
 
-            // Normal surec islediginde ('Preparing') kaydetmek talebi onaya gondermelidir.
+            // Normal surec islediginde ('Preparing') taslak kaydetmek durumu degistirmemeli.
             await requestRepository.UpdateProgressAsync(requestId, new UpdatePropertyRequestProgressDto
             {
                 Status = "ContactAttempted",
@@ -96,7 +95,18 @@ public sealed class PropertyRequestStatusTransitionTests
 
             var afterPreparingSave = await connection.ExecuteScalarAsync<string>(
                 "SELECT Status FROM PropertyRequest WHERE PropertyRequestId=@requestId", new { requestId });
-            Assert.Equal("Reviewing", afterPreparingSave);
+            Assert.Equal("Preparing", afterPreparingSave);
+
+            reviewingHistory = await connection.ExecuteScalarAsync<int>(
+                "SELECT COUNT(1) FROM PropertyRequestStatusHistory WHERE PropertyRequestId=@requestId AND NewStatus='Reviewing'",
+                new { requestId });
+            Assert.Equal(0, reviewingHistory);
+
+            await requestRepository.SubmitForApprovalAsync(requestId, agentId);
+
+            var afterSubmit = await connection.ExecuteScalarAsync<string>(
+                "SELECT Status FROM PropertyRequest WHERE PropertyRequestId=@requestId", new { requestId });
+            Assert.Equal("Reviewing", afterSubmit);
         }
         finally
         {
