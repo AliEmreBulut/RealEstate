@@ -64,12 +64,12 @@ namespace RealEstate_Dapper_UI.Services
         private static char FoldTurkishChar(char ch) =>
             ch switch
             {
-                'İ' or 'ı' or 'I' or 'i' => 'i',
-                'Ş' or 'ş' => 's',
-                'Ğ' or 'ğ' => 'g',
-                'Ü' or 'ü' => 'u',
-                'Ö' or 'ö' => 'o',
-                'Ç' or 'ç' => 'c',
+                '\u0130' or '\u0131' or 'I' or 'i' => 'i',
+                '\u015e' or '\u015f' => 's',
+                '\u011e' or '\u011f' => 'g',
+                '\u00dc' or '\u00fc' => 'u',
+                '\u00d6' or '\u00f6' => 'o',
+                '\u00c7' or '\u00e7' => 'c',
                 _ => char.ToLowerInvariant(ch)
             };
 

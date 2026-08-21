@@ -141,6 +141,25 @@ public sealed class PropertyFeatureBuilderTests
     }
 
     [Fact]
+    public void Build_ForCommercialCategory_MatchesAsciiCategoryName()
+    {
+        var product = new ResultProductSingleDto
+        {
+            CategoryName = "Is Yeri",
+            Type = "Kiralik",
+            CreatedDate = DateTime.Now,
+            CommercialType = "Ofis",
+            RoomCount = 2,
+            Heating = "Merkezi"
+        };
+
+        var features = _builder.Build(product);
+
+        Assert.Equal("Ofis", ValueOf(features, "\u0130\u015f Yeri Tipi"));
+        Assert.Equal("2", ValueOf(features, "B\u00f6l\u00fcm Say\u0131s\u0131"));
+    }
+
+    [Fact]
     public void Build_ForCommercialCategory_WorksUnderInvariantHostCulture()
     {
         var previousCulture = CultureInfo.CurrentCulture;
