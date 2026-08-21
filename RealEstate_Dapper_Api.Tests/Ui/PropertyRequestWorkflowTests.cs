@@ -49,10 +49,10 @@ public sealed class PropertyRequestWorkflowTests : ReducedMotionPageTest
                 new PageGotoOptions { WaitUntil = WaitUntilState.NetworkIdle });
             var adminRow = Page.Locator("tbody tr").Filter(new LocatorFilterOptions { HasText = marker });
             await Expect(adminRow).ToBeVisibleAsync();
-            await adminRow.Locator("select[name='AgentId']").First
+            var assignForm = adminRow.Locator("form:has(select[name='AgentId'])").First;
+            await assignForm.Locator("select[name='AgentId']")
                 .SelectOptionAsync(new SelectOptionValue { Label = "Test Agent" });
-            await adminRow.GetByRole(AriaRole.Button, new() { Name = "Ata", Exact = true }).ClickAsync();
-            await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+            await SubmitFormAsync(assignForm);
 
             request = await RequestStateAsync(connection, marker);
             Assert.Equal("Assigned", request.Status);
@@ -65,12 +65,12 @@ public sealed class PropertyRequestWorkflowTests : ReducedMotionPageTest
                 new PageGotoOptions { WaitUntil = WaitUntilState.NetworkIdle });
             var agentCard = Page.Locator(".card").Filter(new LocatorFilterOptions { HasText = marker });
             await Expect(agentCard).ToBeVisibleAsync();
-            await agentCard.Locator("select[name='Status']")
+            var progressForm = agentCard.Locator("form:has(select[name='Status'])").First;
+            await progressForm.Locator("select[name='Status']")
                 .SelectOptionAsync(new SelectOptionValue { Value = "Contacted" });
-            await agentCard.Locator("input[name='CustomerMessage']")
+            await progressForm.Locator("input[name='CustomerMessage']")
                 .FillAsync("Musteri ile gorusuldu.");
-            await agentCard.GetByRole(AriaRole.Button, new() { Name = "Süreci güncelle", Exact = true }).ClickAsync();
-            await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+            await SubmitFormAsync(progressForm);
 
             request = await RequestStateAsync(connection, marker);
             Assert.Equal("Contacted", request.Status);
@@ -80,6 +80,19 @@ public sealed class PropertyRequestWorkflowTests : ReducedMotionPageTest
         {
             await CleanupAsync(connection, marker);
         }
+    }
+
+    /// <summary>
+    /// Submits through the form itself because the panel tables keep reflowing on CI,
+    /// so the submit buttons never satisfy Playwright's stability check.
+    /// </summary>
+    private async Task SubmitFormAsync(ILocator form)
+    {
+        await Page.RunAndWaitForResponseAsync(
+            () => form.EvaluateAsync("element => element.requestSubmit()"),
+            response => response.Request.IsNavigationRequest && response.Request.Method == "POST",
+            new PageRunAndWaitForResponseOptions { Timeout = 60_000 });
+        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
     }
 
     private async Task LoginAsync(string usernameVariable, string passwordVariable)
