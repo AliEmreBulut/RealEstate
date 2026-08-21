@@ -2,6 +2,8 @@
 
 .NET 8, Dapper ve SQL Server tabanlı emlak yönetim uygulaması.
 
+**Proje özeti:** Emlak vitrini + yönetim paneli; roller (Admin, Member, Agent), iş akışları, mimari ve dev handoff notları için bkz. [HANDOFF.md](HANDOFF.md).
+
 ---
 
 ## Zip'ten açma
