@@ -223,7 +223,7 @@ namespace RealEstate_Dapper_UI.Controllers
             var isSuccess = await _apiService.PutAsync(isAgent ? "Products/Mine" : "Products", updateProductDtos);
             if (isSuccess)
             {
-                TempData["success"] = isAgent ? "İlan güncellendi ve admin onayına gönderildi." : "İlan başarıyla güncellendi.";
+                TempData["success"] = isAgent ? "Taslak guncellendi. Lütfen admin onayina gönderiniz." : "İlan başarıyla güncellendi.";
                 return isAgent ? RedirectToAction("Index", "MyAdverts", new { area = "EstateAgent" }) : RedirectToAction("Index");
             }
             

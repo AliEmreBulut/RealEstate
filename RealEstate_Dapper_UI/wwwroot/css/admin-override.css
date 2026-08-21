@@ -57,6 +57,14 @@ html {
     padding: 0.35em 0.65em;
 }
 
+.badge-soft-approval {
+    background-color: #e8eaf6 !important;
+    color: #3949ab !important;
+    font-weight: 600;
+    font-size: 0.78rem;
+    padding: 0.35em 0.65em;
+}
+
 .btn-action-icon {
     width: 32px;
     height: 32px;
@@ -119,6 +127,83 @@ html {
     min-width: 70px;
     display: inline-block;
     text-align: center;
+}
+
+.property-request-table {
+    overflow-x: visible;
+}
+
+.property-request-actions-cell {
+    width: auto;
+    max-width: 18rem;
+    white-space: normal;
+    vertical-align: middle !important;
+}
+
+.property-request-actions {
+    width: auto;
+    max-width: 100%;
+    margin-left: auto;
+}
+
+.property-request-actions__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.property-request-actions__toolbar > .btn,
+.property-request-actions__toolbar > .badge,
+.property-request-actions__toolbar > form,
+.property-request-actions__toolbar > .property-request-actions__spacer {
+    flex: 0 0 auto;
+}
+
+.property-request-actions__toolbar > form {
+    display: inline-flex;
+    margin: 0;
+}
+
+.property-request-actions__btn {
+    width: auto;
+    height: 32px;
+    padding: 0 0.65rem;
+    font-size: 0.8125rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+}
+
+.property-request-actions__btn--fixed {
+    width: auto;
+    flex: 0 0 auto;
+}
+
+.property-request-actions__placeholder {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    font-size: 0.8125rem;
+    white-space: nowrap;
+}
+
+.property-request-actions__spacer {
+    display: block;
+}
+
+.property-request-actions__panel {
+    margin-top: 0.5rem;
+    text-align: left;
+}
+
+@media (max-width: 991.98px) {
+    .property-request-table {
+        overflow-x: auto;
+    }
 }
 
 /* Statistics dashboard */

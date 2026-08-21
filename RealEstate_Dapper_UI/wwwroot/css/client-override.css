@@ -1,10 +1,12 @@
 #owl-property,
-#owl-employees {
+#owl-employees,
+#owl-bottom-grid {
     position: relative;
 }
 
 #owl-property .owl-nav,
-#owl-employees .owl-nav {
+#owl-employees .owl-nav,
+#owl-bottom-grid .owl-nav {
     position: absolute;
     top: 50%;
     width: 100%;
@@ -18,7 +20,9 @@
 #owl-property .owl-nav button.owl-prev,
 #owl-property .owl-nav button.owl-next,
 #owl-employees .owl-nav button.owl-prev,
-#owl-employees .owl-nav button.owl-next {
+#owl-employees .owl-nav button.owl-next,
+#owl-bottom-grid .owl-nav button.owl-prev,
+#owl-bottom-grid .owl-nav button.owl-next {
     pointer-events: auto;
     background: #ffffff !important;
     color: #1a1a1a !important;
@@ -45,7 +49,8 @@
 }
 
 #owl-property .owl-nav button:hover,
-#owl-employees .owl-nav button:hover {
+#owl-employees .owl-nav button:hover,
+#owl-bottom-grid .owl-nav button:hover {
     background: #4DC7A0 !important;
     color: #ffffff !important;
     border-color: #4DC7A0 !important;
@@ -222,6 +227,82 @@ img.property-card__img {
     flex-direction: column;
     width: 100%;
     height: 100%;
+}
+
+#owl-bottom-grid .owl-stage {
+    display: flex;
+}
+
+#owl-bottom-grid .owl-item {
+    display: flex;
+    flex: 1 0 auto;
+    height: auto;
+}
+
+#owl-bottom-grid .owl-item .item {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+}
+
+#owl-bottom-grid .area-box {
+    background: var(--bg-color, #fff);
+}
+
+.bottom-grid-carousel-wrap {
+    position: relative;
+    margin-inline: clamp(4.5rem, 7vw, 6.5rem);
+}
+
+#owl-bottom-grid .owl-nav {
+    top: 50%;
+    transform: translateY(-50%);
+    margin-top: 0 !important;
+}
+
+#owl-bottom-grid .owl-nav button.owl-prev,
+#owl-bottom-grid .owl-nav button.owl-next {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    margin: 0 !important;
+}
+
+#owl-bottom-grid .owl-nav button.owl-prev {
+    left: clamp(-6.5rem, -7vw, -4.5rem);
+}
+
+#owl-bottom-grid .owl-nav button.owl-next {
+    right: clamp(-6.5rem, -7vw, -4.5rem);
+}
+
+#owl-bottom-grid .owl-nav button.owl-prev:hover,
+#owl-bottom-grid .owl-nav button.owl-next:hover {
+    transform: translateY(-50%) scale(1.1);
+}
+
+#owl-bottom-grid .owl-nav.disabled {
+    display: block !important;
+}
+
+#owl-bottom-grid .owl-nav button.disabled {
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+@media (max-width: 767.98px) {
+    .bottom-grid-carousel-wrap {
+        margin-inline: 2.75rem;
+    }
+
+    #owl-bottom-grid .owl-nav button.owl-prev {
+        left: -2.75rem;
+    }
+
+    #owl-bottom-grid .owl-nav button.owl-next {
+        right: -2.75rem;
+    }
 }
 
 .listing-img {

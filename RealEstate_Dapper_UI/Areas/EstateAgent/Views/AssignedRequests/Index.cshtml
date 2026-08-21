@@ -2,7 +2,18 @@
 @{
     ViewData["Title"] = "Atanan İlan Talepleri";
     Layout = "~/Areas/EstateAgent/Views/Shared/_EstateAgentLayout.cshtml";
-    string StatusText(string status) => status switch { "Assigned" => "Yeni atandı", "ContactAttempted" => "Arama yapıldı", "Contacted" => "Görüşüldü", "AppointmentScheduled" => "Randevu planlandı", "Preparing" => "İlan hazırlanıyor", "Published" => "Yayında", "Rejected" => "Reddedildi", "Cancelled" => "İptal", _ => status };
+    string StatusText(string status) => status switch {
+        "Assigned" => "Yeni atandı",
+        "ContactAttempted" => "Arama yapıldı",
+        "Contacted" => "Görüşüldü",
+        "AppointmentScheduled" => "Randevu planlandı",
+        "Preparing" => "İlan hazırlanıyor",
+        "Reviewing" => "Onay bekliyor",
+        "Published" => "Yayında",
+        "Rejected" => "Reddedildi",
+        "Cancelled" => "İptal",
+        _ => status
+    };
 }
 <div class="container-fluid pt-4 px-4">
     <div class="bg-white rounded p-4 shadow-sm">
@@ -10,8 +21,6 @@
             <h5 class="mb-1"><i class="fa fa-phone text-primary me-2"></i>Atanan İlan Talepleri</h5>
             <small class="text-muted">Yalnızca size atanmış müşteri talepleri gösterilir.</small>
         </div>
-        @if (TempData["success"] is string success) { <div class="alert alert-success">@success</div> }
-        @if (TempData["error"] is string error) { <div class="alert alert-danger">@error</div> }
         @if (!Model.Any()) { <div class="alert alert-info">Şu anda size atanmış bir talep yok.</div> }
         @foreach (var item in Model)
         {
@@ -22,14 +31,35 @@
                             <h6 class="mb-1">@item.Title</h6>
                             <div class="text-muted small">@item.NameSurname · <a href="tel:@item.PhoneNumber">@item.PhoneNumber</a> · @item.Email</div>
                             <div class="text-muted small mt-1">@item.District / @item.City · @item.CategoryName</div>
-                            <span class="badge badge-soft-primary mt-2">@StatusText(item.Status)</span>
-                            @if (item.ConvertedProductId.HasValue)
+                            <span class="badge @(item.Status == "Reviewing" ? "badge-soft-approval" : "badge-soft-primary") mt-2">@StatusText(item.Status)</span>
+                            @if (item.ConvertedProductId.HasValue && item.Status != "Reviewing")
                             {
-                                <a class="btn btn-sm btn-outline-primary mt-2 ms-2" href="/Product/UpdateProduct/@item.ConvertedProductId">Taslak ilanı düzenle</a>
+                                var canSubmit = item.Status == "Preparing";
+                                <div class="d-flex flex-wrap gap-1 mt-2">
+                                    <a class="btn btn-sm btn-outline-primary" href="/Product/UpdateProduct/@item.ConvertedProductId">Taslak ilanı düzenle</a>
+                                    @if (item.Status is not ("Published" or "Rejected" or "Cancelled"))
+                                    {
+                                        <form asp-action="SubmitForApproval" method="post" class="d-inline"
+                                              onsubmit="return confirmAction(event, this, 'İlan taslağını yönetici onayına göndermek istediğinize emin misiniz?');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@item.PropertyRequestId" />
+                                            <button class="btn btn-sm btn-primary" type="submit"
+                                                    @(canSubmit ? "" : "disabled")
+                                                    title="@(canSubmit ? "Taslağı yönetici onayına gönder" : "Önce süreci 'İlan hazırlanıyor' olarak güncelleyin")">
+                                                Onaya gönder
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                                <div class="text-muted small mt-1">
+                                    @(canSubmit
+                                        ? "Taslak kaydı süreci değiştirmez; onaya göndermek için butonu kullanın."
+                                        : "Onaya göndermek için sağdaki süreçten 'İlan hazırlanıyor' seçip güncelleyin.")
+                                </div>
                             }
                         </div>
                         <div class="col-lg-7">
-                            @if (item.Status is not ("Published" or "Rejected" or "Cancelled"))
+                            @if (item.Status is not ("Published" or "Rejected" or "Cancelled" or "Reviewing"))
                             {
                             <form asp-action="UpdateProgress" method="post" class="row g-2">
                                 <input type="hidden" name="id" value="@item.PropertyRequestId" />
@@ -45,6 +75,7 @@
                                 <div class="col-12 text-end"><button class="btn btn-primary btn-sm" type="submit">Süreci güncelle</button></div>
                             </form>
                             }
+                            else if (item.Status == "Reviewing") { <div class="alert alert-light border mb-0">Talep yönetici onayında. Düzenleme yapılamaz.</div> }
                             else { <div class="alert alert-light border mb-0">Bu talep süreci tamamlanmış durumda.</div> }
                         </div>
                     </div>

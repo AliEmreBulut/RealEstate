@@ -9,7 +9,6 @@ namespace RealEstate_Dapper_Api.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(Roles = "Admin")]
     public class BottomGridsController : ControllerBase
     {
         private readonly IBottomGridRepository _bottomGridRepository;
@@ -26,7 +25,18 @@ namespace RealEstate_Dapper_Api.Controllers
             var values = await _bottomGridRepository.GetAllBottomGridAsync();   
             return Ok(values);
         }
+
+        [HttpGet("{id}")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetBottomGrid(int id)
+        {
+            var value = await _bottomGridRepository.GetBottomGrid(id);
+            if (value == null) return NotFound("İlgili kayıt bulunamadı.");
+            return Ok(value);
+        }
+
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> CreateBottomGrid(CreateBottomGridDto createBottomGridDto)
         {
             if (!ModelState.IsValid) return BadRequest(ModelState);
@@ -36,6 +46,7 @@ namespace RealEstate_Dapper_Api.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteBottomGrid(int id)
         {
             if (id <= 0) return BadRequest("Geçersiz ID değeri.");
@@ -44,6 +55,7 @@ namespace RealEstate_Dapper_Api.Controllers
         }
 
         [HttpPut]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> UpdateBottomGrid(UpdateBottomGridDto updateBottomGridDto)
         {
             if (!ModelState.IsValid) return BadRequest(ModelState);
@@ -51,14 +63,5 @@ namespace RealEstate_Dapper_Api.Controllers
             await _bottomGridRepository.UpdateBottomGrid(updateBottomGridDto);
             return Ok("Başarıyla güncellendi.");
         }
-        [HttpGet("{id}")]
-        [AllowAnonymous]
-        public async Task<IActionResult> GetBottomGrid(int id)
-        {
-            var value = await _bottomGridRepository.GetBottomGrid(id);
-            if (value == null) return NotFound("İlgili kayıt bulunamadı.");
-            return Ok(value);
-        }
     }
 }
-

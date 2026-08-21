@@ -12,6 +12,7 @@ namespace RealEstate_Dapper_Api.Repositories.PropertyRequestRepository
         Task<List<ResultPropertyRequestDto>> GetAssignedToAgentAsync(int agentId);
         Task AssignAsync(int id, AssignPropertyRequestDto dto, int adminId);
         Task UpdateProgressAsync(int id, UpdatePropertyRequestProgressDto dto, int actorId, bool isAdmin);
+        Task SubmitForApprovalAsync(int id, int agentId);
         Task CancelByUserAsync(int id, int userId);
     }
 }

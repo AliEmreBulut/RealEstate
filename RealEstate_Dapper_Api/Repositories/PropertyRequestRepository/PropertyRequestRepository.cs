@@ -342,6 +342,68 @@ namespace RealEstate_Dapper_Api.Repositories.PropertyRequestRepository
             catch { transaction.Rollback(); throw; }
         }
 
+        public async Task SubmitForApprovalAsync(int id, int agentId)
+        {
+            const string customerMessage = "İlanınız danışman tarafından hazırlandı ve yönetici onayına gönderildi.";
+            using var connection = _context.CreateConnection();
+            connection.Open();
+            using var transaction = connection.BeginTransaction(IsolationLevel.Serializable);
+            try
+            {
+                var request = await connection.QuerySingleOrDefaultAsync<RequestProgressState>(
+                    """
+                    SELECT Status, AssignedAgentId, AppUserId, Title
+                    FROM PropertyRequest WITH (UPDLOCK, HOLDLOCK)
+                    WHERE PropertyRequestId=@id
+                    """,
+                    new { id }, transaction);
+                if (request is null) throw new KeyNotFoundException("İlan talebi bulunamadı.");
+                if (request.AssignedAgentId != agentId) throw new UnauthorizedAccessException("Bu talep size atanmamış.");
+                if (request.Status is "Published" or "Rejected" or "Cancelled")
+                    throw new InvalidOperationException("Sonlandırılmış bir talep onaya gönderilemez.");
+                if (request.Status == "Reviewing")
+                    throw new InvalidOperationException("Bu talep zaten yönetici onayında.");
+                if (request.Status != "Preparing")
+                    throw new InvalidOperationException("Talebi onaya göndermeden önce süreci 'İlan hazırlanıyor' olarak güncelleyin.");
+
+                var hasDraft = await connection.ExecuteScalarAsync<int>(
+                    "SELECT COUNT(1) FROM PropertyRequest WHERE PropertyRequestId=@id AND ConvertedProductId IS NOT NULL",
+                    new { id }, transaction);
+                if (hasDraft == 0)
+                    throw new InvalidOperationException("Onaya göndermek için önce taslak ilanı kaydedin.");
+
+                await connection.ExecuteAsync(
+                    """
+                       UPDATE PropertyRequest SET Status='Reviewing', LastStatusAt=SYSUTCDATETIME() WHERE PropertyRequestId=@id;
+                       INSERT INTO PropertyRequestStatusHistory
+                           (PropertyRequestId, OldStatus, NewStatus, ChangedByUserId, CustomerMessage)
+                       VALUES (@id, @oldStatus, 'Reviewing', @agentId, @customerMessage);
+                       """,
+                    new { id, oldStatus = request.Status, agentId, customerMessage }, transaction);
+
+                if (request.AppUserId.HasValue)
+                {
+                    await _notificationRepository.InsertNotificationAsync(connection, transaction, new NotificationInsertModel
+                    {
+                        RecipientUserId = request.AppUserId.Value,
+                        Type = NotificationType.PropertyRequestStatusChanged,
+                        Title = "Talep Durumu Güncellendi",
+                        Message = customerMessage,
+                        EntityType = "PropertyRequest",
+                        EntityId = id,
+                        ActionUrl = "/Profile/Index#v-pills-requests",
+                        DeduplicationKey = $"request_status:{id}:Reviewing"
+                    });
+                }
+
+                await _notificationRepository.InsertAdminNotificationsForPropertyRequestReadyForApprovalAsync(
+                    connection, transaction, id, request.Title);
+
+                transaction.Commit();
+            }
+            catch { transaction.Rollback(); throw; }
+        }
+
         public async Task CancelByUserAsync(int id, int userId)
         {
             using var connection = _context.CreateConnection();

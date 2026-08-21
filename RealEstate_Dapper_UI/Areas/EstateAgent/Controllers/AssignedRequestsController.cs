@@ -26,4 +26,15 @@ public sealed class AssignedRequestsController : Controller
         TempData[ok ? "success" : "error"] = ok ? "Müşteri süreci güncellendi." : "Güncelleme yapılamadı.";
         return RedirectToAction(nameof(Index));
     }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SubmitForApproval(int id)
+    {
+        var ok = await _apiService.PostAsync($"PropertyRequests/{id}/submit-for-approval", new { });
+        TempData[ok ? "success" : "error"] = ok
+            ? "İlan talebi yönetici onayına gönderildi."
+            : "Onaya gönderme işlemi tamamlanamadı.";
+        return RedirectToAction(nameof(Index));
+    }
 }

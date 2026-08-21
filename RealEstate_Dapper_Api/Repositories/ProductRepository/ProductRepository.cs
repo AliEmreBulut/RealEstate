@@ -290,27 +290,6 @@ public sealed class ProductRepository : IProductRepository
                        """,
                     new { productId = dto.ProductID, changedByUserId }, transaction);
             }
-            else
-            {
-                await connection.ExecuteAsync(
-                    """
-                    -- 'Assigned' ve iletisim asamalari haric tutulur: atama aninda taslak ilan
-                    -- olustugu icin danismanin ilk kaydi sureci onaya gonderilmis gibi gostermemeli.
-                    DECLARE @requestId INT, @oldStatus VARCHAR(50);
-                    SELECT @requestId=PropertyRequestId, @oldStatus=Status FROM PropertyRequest WITH (UPDLOCK, HOLDLOCK)
-                    WHERE ConvertedProductId=@productId AND Status IN ('Published', 'Preparing');
-                    IF @requestId IS NOT NULL
-                    BEGIN
-                        UPDATE PropertyRequest SET Status='Reviewing', LastStatusAt=SYSUTCDATETIME()
-                        WHERE PropertyRequestId=@requestId;
-                        INSERT INTO PropertyRequestStatusHistory
-                            (PropertyRequestId, OldStatus, NewStatus, ChangedByUserId, CustomerMessage)
-                        VALUES (@requestId, @oldStatus, 'Reviewing', @changedByUserId,
-                                N'İlanınız danışman tarafından hazırlandı ve yönetici onayına gönderildi.');
-                    END
-                    """,
-                    new { productId = dto.ProductID, changedByUserId }, transaction);
-            }
 
             transaction.Commit();
         }

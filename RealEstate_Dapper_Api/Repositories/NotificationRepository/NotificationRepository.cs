@@ -201,6 +201,54 @@ public sealed class NotificationRepository : INotificationRepository
         }
     }
 
+    public async Task InsertAdminNotificationsForPropertyRequestReadyForApprovalAsync(
+        IDbConnection connection,
+        IDbTransaction transaction,
+        int propertyRequestId,
+        string title)
+    {
+        const string sql = """
+            INSERT INTO Notification
+                (RecipientUserId, Type, Title, Message, EntityType, EntityId, ActionUrl,
+                 IsRead, CreatedAt, DeduplicationKey)
+            SELECT
+                u.UserId,
+                @type,
+                @titleText,
+                @message,
+                'PropertyRequest',
+                @propertyRequestId,
+                '/AdminPropertyRequest/Index',
+                0,
+                SYSUTCDATETIME(),
+                CONCAT('request_ready:', @propertyRequestId, ':', u.UserId)
+            FROM AppUser u WITH (UPDLOCK, HOLDLOCK)
+            WHERE u.RoleType = 1 AND u.IsActive = 1
+              AND NOT EXISTS (
+                  SELECT 1 FROM Notification n WITH (UPDLOCK, HOLDLOCK)
+                  WHERE n.DeduplicationKey = CONCAT('request_ready:', @propertyRequestId, ':', u.UserId)
+              );
+            """;
+
+        var safeTitle = string.IsNullOrWhiteSpace(title) ? "İlan Talebi" : title.Trim();
+        var message = $"\"{safeTitle}\" başlıklı ilan talebi danışman tarafından onaya gönderildi.";
+
+        try
+        {
+            await connection.ExecuteAsync(sql, new
+            {
+                type = NotificationType.PropertyRequestReadyForApproval,
+                titleText = "Onay Bekleyen İlan Talebi",
+                message,
+                propertyRequestId
+            }, transaction);
+        }
+        catch (SqlException ex) when (ex.Number is 2601 or 2627)
+        {
+            // Idempotent duplicate key guard
+        }
+    }
+
     public async Task InsertFavoriteNotificationsForPriceDropAsync(
         IDbConnection connection,
         IDbTransaction transaction,

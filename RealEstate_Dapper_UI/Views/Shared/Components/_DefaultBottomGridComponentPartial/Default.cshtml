@@ -2,21 +2,24 @@
 
 @if (Model != null && Model.Any())
 {
-    <section class="w3l-bottom-grids py-5" id="steps">
+    <section class="w3l-bottom-grids py-5" id="bottom-grid-features">
         <div class="container py-lg-5 py-md-4 py-2">
-            <div class="grids-area-hny main-cont-wthree-fea row">
-               
-                @foreach(var item in Model) 
+            <div class="bottom-grid-carousel-wrap">
+                <div id="owl-bottom-grid" class="owl-carousel owl-theme pt-md-2 pt-4">
+                @foreach (var item in Model)
                 {
-                <div class="col-lg-4 col-md-6 grids-feature">
-                    <div class="area-box no-box-shadow p-4">
-                        <span class="fa @item.Icon"></span>
-                        <h4><a href="#feature" class="title-head">@item.Title</a></h4>
-                        <p>@item.Description</p>
-                        <a href="#more" class="more">Daha Fazlası <span class="fa fa-long-arrow-right"></span> </a>
+                    <div class="item">
+                        <div class="grids-feature h-100">
+                            <div class="area-box no-box-shadow p-4 h-100 d-flex flex-column">
+                                <span class="@item.Icon"></span>
+                                <h4><a href="#feature" class="title-head">@item.Title</a></h4>
+                                <p class="flex-grow-1 mb-3">@item.Description</p>
+                                <a href="#more" class="more mt-auto">Daha Fazlası <span class="fa fa-long-arrow-right"></span></a>
+                            </div>
+                        </div>
                     </div>
-                </div>
                 }
+                </div>
             </div>
         </div>
     </section>

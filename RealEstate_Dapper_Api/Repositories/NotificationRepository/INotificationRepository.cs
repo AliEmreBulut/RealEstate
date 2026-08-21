@@ -13,5 +13,6 @@ public interface INotificationRepository
 
     Task InsertNotificationAsync(IDbConnection connection, IDbTransaction transaction, NotificationInsertModel model);
     Task InsertAdminNotificationsForPropertyRequestCreatedAsync(IDbConnection connection, IDbTransaction transaction, int propertyRequestId, string title);
+    Task InsertAdminNotificationsForPropertyRequestReadyForApprovalAsync(IDbConnection connection, IDbTransaction transaction, int propertyRequestId, string title);
     Task InsertFavoriteNotificationsForPriceDropAsync(IDbConnection connection, IDbTransaction transaction, int productId, string title, decimal oldPrice, decimal newPrice);
 }

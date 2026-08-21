@@ -178,6 +178,21 @@
                     }
                 });
             }
+
+            if ($("#owl-bottom-grid").length) {
+                $("#owl-bottom-grid").owlCarousel({
+                    ...carouselOptions,
+                    dots: false,
+                    margin: 30,
+                    nav: true,
+                    responsive: {
+                        0: { items: 1, nav: true },
+                        480: { items: 2, nav: true },
+                        768: { items: 3, nav: true },
+                        1024: { items: 3, nav: true }
+                    }
+                });
+            }
         }
 
         if ($.fn.magnificPopup) {

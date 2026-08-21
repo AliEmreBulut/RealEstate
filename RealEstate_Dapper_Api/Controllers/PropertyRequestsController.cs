@@ -146,6 +146,23 @@ namespace RealEstate_Dapper_Api.Controllers
             catch (InvalidOperationException ex) { return Conflict(ex.Message); }
         }
 
+        [HttpPost("{id}/submit-for-approval")]
+        [Authorize(Roles = "Agent")]
+        public async Task<IActionResult> SubmitForApproval(int id)
+        {
+            var agentId = GetCurrentUserId();
+            if (id <= 0) return BadRequest("Geçersiz talep numarası.");
+            if (!agentId.HasValue) return Unauthorized();
+            try
+            {
+                await _propertyRequestRepository.SubmitForApprovalAsync(id, agentId.Value);
+                return Ok("İlan talebi yönetici onayına gönderildi.");
+            }
+            catch (KeyNotFoundException ex) { return NotFound(ex.Message); }
+            catch (UnauthorizedAccessException) { return Forbid(); }
+            catch (InvalidOperationException ex) { return Conflict(ex.Message); }
+        }
+
         [HttpPost("{id}/cancel")]
         [Authorize(Roles = "Member")]
         public async Task<IActionResult> CancelByUser(int id)
