@@ -1,0 +1,14 @@
+**/.git
+**/.vs
+**/.cursor
+**/bin
+**/obj
+**/artifacts
+**/TestResults
+**/playwright-report
+**/test-results
+**/*.user
+**/*.suo
+agacyapisi.txt
+*.md
+!README.md

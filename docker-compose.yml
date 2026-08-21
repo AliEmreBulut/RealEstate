@@ -1,0 +1,66 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:-RealEstate_CI_2026!Pass}"
+    ports:
+      - "1433:1433"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q \"SELECT 1\" || exit 1",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+
+  db-init:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    user: root
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:-RealEstate_CI_2026!Pass}"
+      DB_HOST: sqlserver
+      DB_NAME: RealEstateTests
+    volumes:
+      - ./scripts/000_baseline_schema.sql:/scripts/000_baseline_schema.sql:ro
+      - ./scripts/test-db/seed.sql:/scripts/seed.sql:ro
+      - ./scripts/docker/init-db.sh:/scripts/init-db.sh:ro
+    entrypoint: ["/bin/bash", "/scripts/init-db.sh"]
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: RealEstate_Dapper_Api/Dockerfile
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    environment:
+      ASPNETCORE_ENVIRONMENT: Docker
+      ConnectionStrings__connection: "Server=sqlserver,1433;Database=RealEstateTests;User Id=sa;Password=${MSSQL_SA_PASSWORD:-RealEstate_CI_2026!Pass};Encrypt=False;TrustServerCertificate=True;MultipleActiveResultSets=True;Connect Timeout=60;Max Pool Size=100"
+      JwtSettings__Key: "docker-local-dev-only-signing-key-32b"
+    ports:
+      - "5108:8080"
+
+  ui:
+    build:
+      context: .
+      dockerfile: RealEstate_Dapper_UI/Dockerfile
+    depends_on:
+      - api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Docker
+      ApiSettings__BaseUrl: "http://api:8080/api/"
+    ports:
+      - "5109:8080"
+
+volumes:
+  sqlserver-data:
