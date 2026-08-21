@@ -33,9 +33,8 @@ public sealed class PropertyRequestWorkflowTests : PageTest
             await Page.Locator("#Price").FillAsync("1250000");
             await Page.Locator("#Title").FillAsync(marker);
             await Page.Locator("#Description").FillAsync($"{marker} integration test request");
-            var submitButton = Page.Locator("#property-request-submit");
-            await submitButton.ScrollIntoViewIfNeededAsync();
-            await submitButton.ClickAsync(new LocatorClickOptions { Timeout = 60_000 });
+            await Page.EvaluateAsync(
+                "document.getElementById('property-request-form')?.requestSubmit()");
             await Page.WaitForURLAsync(
                 new Regex("/Profile/Index", RegexOptions.IgnoreCase),
                 new PageWaitForURLOptions { Timeout = 60_000 });

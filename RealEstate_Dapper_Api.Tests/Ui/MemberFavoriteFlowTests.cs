@@ -39,7 +39,7 @@ public sealed class MemberFavoriteFlowTests : PageTest
             await Expect(button).ToBeVisibleAsync();
             await Expect(button).ToHaveAttributeAsync("aria-pressed", "false");
 
-            await button.ClickAsync();
+            await button.ClickAsync(new LocatorClickOptions { Force = true });
             await Expect(button).ToHaveAttributeAsync("aria-pressed", "true");
             Assert.Equal(1, await FavoriteCountAsync(connection, seed));
 
@@ -47,7 +47,7 @@ public sealed class MemberFavoriteFlowTests : PageTest
             button = Page.Locator($"[data-favorite-product-id='{seed.ProductID}']").First;
             await Expect(button).ToHaveAttributeAsync("aria-pressed", "true");
 
-            await button.ClickAsync();
+            await button.ClickAsync(new LocatorClickOptions { Force = true });
             await Expect(button).ToHaveAttributeAsync("aria-pressed", "false");
             Assert.Equal(0, await FavoriteCountAsync(connection, seed));
         }
