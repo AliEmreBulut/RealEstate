@@ -19,6 +19,11 @@ namespace RealEstate_Dapper_UI.Controllers
         public async Task<IActionResult> Index()
         {
             var stats = await _apiService.GetAsync<DashboardStatisticsDto>("Statistics/Dashboard");
+            if (stats is null)
+            {
+                return View(new StatisticsViewModel());
+            }
+
             return View(StatisticsViewModel.FromDashboard(stats));
         }
     }

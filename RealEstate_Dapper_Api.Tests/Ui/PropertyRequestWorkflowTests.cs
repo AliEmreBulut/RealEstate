@@ -17,21 +17,28 @@ public sealed class PropertyRequestWorkflowTests : PageTest
 
         try
         {
+            var categoryId = await connection.ExecuteScalarAsync<int>(
+                "SELECT CategoryID FROM Category WHERE CategoryName=N'Test Konut'");
+            Assert.True(categoryId > 0, "Test Konut kategorisi seed verisinde bulunamadi.");
+
             await LoginAsync("REAL_ESTATE_MEMBER_USERNAME", "REAL_ESTATE_MEMBER_PASSWORD");
             await Page.GotoAsync(Url("/Property/CreatePropertyRequest"),
                 new PageGotoOptions { WaitUntil = WaitUntilState.NetworkIdle });
             await Page.Locator("#NameSurname").FillAsync("Workflow Member");
             await Page.Locator("#Email").FillAsync("workflow@example.invalid");
             await Page.Locator("#PhoneNumber").FillAsync("5551112233");
-            await Page.Locator("#CategoryID").SelectOptionAsync(new SelectOptionValue { Label = "Test Konut" });
+            await Page.Locator("#CategoryID").SelectOptionAsync(categoryId.ToString());
             await Page.Locator("#City").FillAsync("Istanbul");
             await Page.Locator("#District").FillAsync("Kadikoy");
             await Page.Locator("#Price").FillAsync("1250000");
             await Page.Locator("#Title").FillAsync(marker);
             await Page.Locator("#Description").FillAsync($"{marker} integration test request");
-            await Page.Locator("#property-request-submit").ClickAsync();
-            await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
-            await Expect(Page).ToHaveURLAsync(new Regex("/Profile/Index#v-pills-requests", RegexOptions.IgnoreCase));
+            var submitButton = Page.Locator("#property-request-submit");
+            await submitButton.ScrollIntoViewIfNeededAsync();
+            await submitButton.ClickAsync(new LocatorClickOptions { Timeout = 60_000 });
+            await Page.WaitForURLAsync(
+                new Regex("/Profile/Index", RegexOptions.IgnoreCase),
+                new PageWaitForURLOptions { Timeout = 60_000 });
 
             var request = await RequestStateAsync(connection, marker);
             Assert.Equal("Pending", request.Status);

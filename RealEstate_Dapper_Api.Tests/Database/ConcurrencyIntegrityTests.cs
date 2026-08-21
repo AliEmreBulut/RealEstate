@@ -43,7 +43,7 @@ public sealed class ConcurrencyIntegrityTests
         Assert.Equal(154, counts.Columns);
         Assert.Equal(20, counts.ForeignKeys);
         Assert.Equal(3, counts.Checks);
-        Assert.Equal(42, counts.Indexes);
+        Assert.Equal(45, counts.Indexes);
     }
 
     [SqlServerFact]

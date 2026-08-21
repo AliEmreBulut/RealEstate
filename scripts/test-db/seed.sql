@@ -41,6 +41,11 @@ BEGIN TRY
     DECLARE @AgentId INT = (SELECT UserId FROM dbo.AppUser WHERE Username = N'agent.test');
     DECLARE @CategoryId INT = (SELECT CategoryID FROM dbo.Category WHERE CategoryName = N'Test Konut');
 
+    IF @AgentId IS NULL
+        THROW 51120, 'agent.test kullanicisi seed verisinde bulunamadi.', 1;
+    IF @CategoryId IS NULL
+        THROW 51121, 'Test Konut kategorisi seed verisinde bulunamadi.', 1;
+
     IF NOT EXISTS (SELECT 1 FROM dbo.Product WHERE PortfolioNo = N'TEST-0001')
     BEGIN
         INSERT INTO dbo.Product
@@ -52,8 +57,8 @@ BEGIN TRY
              @CategoryId, N'Satılık', N'Istanbul/Kadikoy', GETDATE(), 1, @AgentId, N'TEST-0001', @AgentId);
 
         DECLARE @ProductId INT = CAST(SCOPE_IDENTITY() AS INT);
-        INSERT INTO dbo.ProductDetails (ProductID, RoomCount, BathCount, BedRoomCount, ProductSize, LivingRoomCount)
-        VALUES (@ProductId, 3, 1, 2, 100, 1);
+        INSERT INTO dbo.ProductDetails (ProductID, RoomCount, BathCount, BedRoomCount, ProductSize, LivingRoomCount, BuiltYear)
+        VALUES (@ProductId, 3, 1, 2, 100, 1, 2020);
     END;
 
     COMMIT TRANSACTION;

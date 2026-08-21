@@ -3,6 +3,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 using RealEstate_Dapper_Api.Enums;
 using RealEstate_Dapper_Api.Models.DapperContext;
+using RealEstate_Dapper_Api.Repositories.ProductRepository;
 using RealEstate_Dapper_Api.Repositories.StatisticsRepository;
 using RealEstate_Dapper_Api.Tests.Infrastructure;
 using Xunit;
@@ -11,6 +12,19 @@ namespace RealEstate_Dapper_Api.Tests.Database;
 
 public sealed class StatisticsRepositoryTests
 {
+    [SqlServerFact]
+    public async Task GetFilteredProducts_ReturnsSeededListing()
+    {
+        await using var connection = await OpenConnectionAsync();
+        var queryService = new ProductQueryService(CreateContext());
+
+        var products = await queryService.GetFilteredProductsAsync(
+            null, null, null, null, null, null, null, null, null, null,
+            null, null, null, null, null, null, null, null);
+
+        Assert.Contains(products, product => product.Title == "Concurrency Test Ilani");
+    }
+
     [IsolatedSqlServerFact]
     public async Task GetDashboardStatisticsAsync_MatchesIndividualQueries()
     {

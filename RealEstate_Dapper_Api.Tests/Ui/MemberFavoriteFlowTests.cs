@@ -25,10 +25,17 @@ public sealed class MemberFavoriteFlowTests : PageTest
         await DeleteFavoriteAsync(connection, seed);
         try
         {
+            var productTitle = await connection.ExecuteScalarAsync<string>(
+                "SELECT Title FROM Product WHERE PortfolioNo=N'TEST-0001'");
+            Assert.False(string.IsNullOrWhiteSpace(productTitle), "TEST-0001 seed ilani bulunamadi.");
+
             await LoginAsync();
             await Page.GotoAsync(Url("/Listing/Index"), new PageGotoOptions { WaitUntil = WaitUntilState.NetworkIdle });
 
-            var button = Page.Locator($"[data-favorite-product-id='{seed.ProductID}']").First;
+            var card = Page.Locator(".property-card").Filter(new LocatorFilterOptions { HasText = productTitle! });
+            await card.WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible, Timeout = 15_000 });
+
+            var button = card.Locator($"[data-favorite-product-id='{seed.ProductID}']").First;
             await Expect(button).ToBeVisibleAsync();
             await Expect(button).ToHaveAttributeAsync("aria-pressed", "false");
 

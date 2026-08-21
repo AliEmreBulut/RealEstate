@@ -18,44 +18,61 @@ namespace RealEstate_Dapper_Api.Repositories.StatisticsRepository
         public async Task<DashboardStatisticsDto> GetDashboardStatisticsAsync()
         {
             const string query = """
-                SELECT Count(*) FROM Category WHERE CategoryStatus = 1;
-                SELECT Count(*) FROM AppUser WHERE RoleType = 3 AND IsActive = 1;
-                SELECT ISNULL(Avg(Price), 0) FROM Product INNER JOIN Category ON Product.CategoryID = Category.CategoryID WHERE Type = @rentType;
-                SELECT ISNULL(Avg(Price), 0) FROM Product INNER JOIN Category ON Product.CategoryID = Category.CategoryID WHERE Type = @saleType;
-                SELECT ISNULL(Avg(RoomCount), 0) FROM ProductDetails;
-                SELECT TOP(1) CategoryName FROM Product INNER JOIN Category ON Product.CategoryID = Category.CategoryID GROUP BY CategoryName ORDER BY Count(*) DESC;
-                SELECT TOP(1) City FROM Product GROUP BY City ORDER BY Count(*) DESC;
-                SELECT Count(DISTINCT(City)) FROM Product;
-                SELECT TOP(1) COALESCE(NULLIF(AppUser.NameSurname, ''), AppUser.Username) FROM Product INNER JOIN AppUser ON Product.AppUserId = AppUser.UserId GROUP BY AppUser.NameSurname, AppUser.Username ORDER BY Count(*) DESC;
-                SELECT TOP(1) Price FROM Product ORDER BY ProductID DESC;
-                SELECT TOP(1) BuiltYear FROM ProductDetails ORDER BY BuiltYear DESC;
-                SELECT TOP(1) BuiltYear FROM ProductDetails WHERE BuiltYear <> 0 ORDER BY BuiltYear ASC;
-                SELECT Count(*) FROM Category WHERE CategoryStatus = 0;
-                SELECT Count(*) FROM Product;
+                SELECT
+                    (SELECT COUNT(*) FROM Category WHERE CategoryStatus = 1) AS ActiveCategoryCount,
+                    (SELECT COUNT(*) FROM AppUser WHERE RoleType = 3 AND IsActive = 1) AS ActiveEmployeeCount,
+                    (SELECT ISNULL(AVG(Price), 0)
+                     FROM Product INNER JOIN Category ON Product.CategoryID = Category.CategoryID
+                     WHERE Type = @rentType) AS AverageProductPriceByRent,
+                    (SELECT ISNULL(AVG(Price), 0)
+                     FROM Product INNER JOIN Category ON Product.CategoryID = Category.CategoryID
+                     WHERE Type = @saleType) AS AverageProductPriceBySale,
+                    (SELECT ISNULL(AVG(RoomCount), 0) FROM ProductDetails) AS AverageRoomCount,
+                    (SELECT ISNULL((
+                        SELECT TOP (1) CategoryName
+                        FROM Product INNER JOIN Category ON Product.CategoryID = Category.CategoryID
+                        GROUP BY CategoryName
+                        ORDER BY COUNT(*) DESC), N'Yok')) AS CategoryNameByMaxProductCount,
+                    (SELECT ISNULL((
+                        SELECT TOP (1) City
+                        FROM Product
+                        GROUP BY City
+                        ORDER BY COUNT(*) DESC), N'Yok')) AS CityNameByMaxProductCount,
+                    (SELECT COUNT(DISTINCT City) FROM Product) AS DifferentCityCount,
+                    (SELECT ISNULL((
+                        SELECT TOP (1) COALESCE(NULLIF(AppUser.NameSurname, ''), AppUser.Username)
+                        FROM Product INNER JOIN AppUser ON Product.AppUserId = AppUser.UserId
+                        GROUP BY AppUser.NameSurname, AppUser.Username
+                        ORDER BY COUNT(*) DESC), N'Yok')) AS EmployeeNameByMaxProductCount,
+                    (SELECT ISNULL((
+                        SELECT TOP (1) Price
+                        FROM Product
+                        ORDER BY ProductID DESC), 0)) AS LastProductPrice,
+                    (SELECT ISNULL(CAST((
+                        SELECT TOP (1) BuiltYear
+                        FROM ProductDetails
+                        ORDER BY BuiltYear DESC) AS NVARCHAR(20)), N'')) AS NewestBuildingYear,
+                    (SELECT ISNULL(CAST((
+                        SELECT TOP (1) BuiltYear
+                        FROM ProductDetails
+                        WHERE BuiltYear IS NOT NULL AND BuiltYear <> 0
+                        ORDER BY BuiltYear ASC) AS NVARCHAR(20)), N'')) AS OldestBuildingYear,
+                    (SELECT COUNT(*) FROM Category WHERE CategoryStatus = 0) AS PassiveCategoryCount,
+                    (SELECT COUNT(*) FROM Product) AS ProductCount;
                 """;
 
             using var connection = _context.CreateConnection();
-            using var multi = await connection.QueryMultipleAsync(
+            var dashboard = await connection.QuerySingleAsync<DashboardStatisticsDto>(
                 query,
                 new { rentType = ProductType.Rent, saleType = ProductType.Sale });
 
-            return new DashboardStatisticsDto
-            {
-                ActiveCategoryCount = await multi.ReadFirstAsync<int>(),
-                ActiveEmployeeCount = await multi.ReadFirstAsync<int>(),
-                AverageProductPriceByRent = await multi.ReadFirstAsync<decimal>(),
-                AverageProductPriceBySale = await multi.ReadFirstAsync<decimal>(),
-                AverageRoomCount = await multi.ReadFirstAsync<int>(),
-                CategoryNameByMaxProductCount = await multi.ReadFirstAsync<string>() ?? "Yok",
-                CityNameByMaxProductCount = await multi.ReadFirstAsync<string>() ?? "Yok",
-                DifferentCityCount = await multi.ReadFirstAsync<int>(),
-                EmployeeNameByMaxProductCount = await multi.ReadFirstAsync<string>() ?? "Yok",
-                LastProductPrice = await multi.ReadFirstAsync<decimal>(),
-                NewestBuildingYear = await multi.ReadFirstAsync<string>() ?? string.Empty,
-                OldestBuildingYear = await multi.ReadFirstAsync<string>() ?? string.Empty,
-                PassiveCategoryCount = await multi.ReadFirstAsync<int>(),
-                ProductCount = await multi.ReadFirstAsync<int>()
-            };
+            dashboard.CategoryNameByMaxProductCount ??= "Yok";
+            dashboard.CityNameByMaxProductCount ??= "Yok";
+            dashboard.EmployeeNameByMaxProductCount ??= "Yok";
+            dashboard.NewestBuildingYear ??= string.Empty;
+            dashboard.OldestBuildingYear ??= string.Empty;
+
+            return dashboard;
         }
 
         public async Task<int> ActiveCategoryCount()
