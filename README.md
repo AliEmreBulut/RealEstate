@@ -1,67 +1,65 @@
-# Real Estate
+# Real Estate Management Platform
 
-.NET 8, Dapper ve SQL Server tabanlı emlak yönetim uygulaması.
+ASP.NET Core 8, Dapper ve SQL Server tabanlı; emlak vitrini, çoklu rol yönetimi, onay iş akışları ve içerik yönetim paneli (CMS) barındıran tam kapsamlı emlak yönetim uygulaması.
 
-**Proje özeti:** Emlak vitrini + yönetim paneli; roller (Admin, Member, Agent), iş akışları, mimari ve dev handoff notları için bkz. [HANDOFF.md](HANDOFF.md).
-
----
-
-## Zip'ten açma
-
-Projeyi zip olarak aldıysanız `git clone` gerekmez.
-
-1. Zip dosyasını açın (ör. `Real_Estate-main` klasörü oluşur).
-2. PowerShell veya Terminal'de proje köküne gidin:
-
-```powershell
-cd C:\Users\...\Real_Estate-main
-```
-
-3. Aşağıdaki **Docker** adımlarını uygulayın (`docker compose up --build`).
-
-> Zip içinde `bin/`, `obj/` veya `.vs/` klasörleri varsa sorun değil; Docker yine de projeyi sıfırdan derler. Mümkünse zip'e eklemeden önce bu klasörleri çıkarın — arşiv daha küçük olur.
+> Detaylı iş akışları, alan kararları ve bakım notları için: [docs/project-overview.md](docs/project-overview.md)
 
 ---
 
-## En hızlı yol (Docker — önerilen)
+## Teknoloji Yığını
 
-Gereksinim: [Docker Desktop](https://www.docker.com/products/docker-desktop/) kurulu olmalı.
+| Katman | Teknoloji |
+|--------|-----------|
+| **Backend** | ASP.NET Core 8 Web API, Dapper, FluentValidation, JWT Bearer |
+| **Frontend** | ASP.NET Core 8 MVC, ViewComponent tabanlı modüler arayüz |
+| **Veritabanı** | SQL Server (migration zinciri + baseline & demo seed) |
+| **DevOps & CI** | Docker Compose (`sql`, `db-init`, `api`, `ui`), GitHub Actions CI |
+| **Test** | xUnit, Playwright E2E, contract/yetki ve SQL concurrency testleri |
 
-Proje klasöründe (git clone veya zip'ten açtıktan sonra):
+---
+
+## Öne Çıkan Mimari ve Teknik Özellikler
+
+- **Katı Katman Ayrımı:** UI katmanı veritabanına doğrudan bağlanmaz; tüm veri akışı `IApiService` üzerinden REST API'ye gider. API tarafında veri erişimi yalnızca `Repositories/` katmanında izole edilmiştir; controller'lar doğrudan Dapper Context kullanmaz ([docs/architecture.md](docs/architecture.md)).
+- **Rol Bazlı Yetkilendirme:** `Admin`, `Agent` (Danışman) ve `Member` (Üye) rolleri için ayrıştırılmış alanlar ve uç noktalar.
+- **Kimlik Doğrulama & Güvenlik:** JWT Bearer (UI'da cookie tabanlı taşıma), BCrypt parola hashleme, login lockout, `AuthVersion` ile token invalidation ve admin kontrollü danışman davet linki akışı.
+- **Explicit Onay İş Akışı:** Üyeden gelen ilan talepleri danışman tarafından hazırlanır; taslak kayıt otomatik olarak onaya düşmez, ayrı bir `SubmitForApprovalAsync` adımıyla `Reviewing` durumuna alınır ve bildirim tetiklenir.
+- **Otomatik Test & CI (~94 Test):** Sözleşme, yetki, SQL eşzamanlılık (concurrency) ve Playwright E2E testleri GitHub Actions üzerinde otomatik çalışır. Yazma testleri güvenlik kuralı gereği yalnızca `*Tests` ile biten veritabanlarında çalışır.
+
+---
+
+## Hızlı Başlangıç (Docker — Önerilen)
+
+**Gereksinim:** [Docker Desktop](https://www.docker.com/products/docker-desktop/)
 
 ```powershell
-docker compose up --build
-```
-
-Git ile alıyorsanız:
-
-```powershell
-git clone <repo-url>
+git clone [https://github.com/AliEmreBulut/RealEstate.git](https://github.com/AliEmreBulut/RealEstate.git)
 cd RealEstate
 docker compose up --build
 ```
 
-İlk çalıştırma 2–3 dakika sürebilir (SQL Server + derleme). Hazır olunca:
+İlk çalıştırma SQL Server kurulumu ve derleme nedeniyle 2–3 dakika sürebilir. Şema ve demo verileri (`12 ilan`, CMS içerikleri, örnek talepler ve favoriler) `db-init` servisi tarafından otomatik yüklenir.
 
-| Adres | Ne var? |
-|-------|---------|
-| **http://localhost:5109** | Web arayüzü |
-| http://localhost:5108/swagger | API (Swagger) |
+| Servis | Adres |
+|--------|-------|
+| **Web Arayüzü** | http://localhost:5109 |
+| **API (Swagger)** | http://localhost:5108/swagger |
 
-**Giriş:** `admin.test` / `Test123!` (danışman: `agent.test`, üye: `member.test`)
+**Demo Hesaplar:**
+- **Admin:** `admin.test` / `Test123!`
+- **Danışman:** `agent.test` / `Test123!`
+- **Üye:** `member.test` / `Test123!`
 
-Durdurmak için `Ctrl+C`, tamamen silmek için `docker compose down -v`.
-
-> Migration dosyalarına gerek yok — Docker SQL Server'ı kurar, şemayı ve demo veriyi otomatik yükler.
+Durdurmak için `Ctrl+C`, volume'lar dahil temizlemek için `docker compose down -v` komutunu kullanabilirsiniz.
 
 ---
 
-## Manuel kurulum (Docker yoksa)
+## Manuel Kurulum (Docker Olmadan)
 
-| Proje | Rol | Varsayılan adres |
+| Proje | Rol | Varsayılan Adres |
 |-------|-----|------------------|
 | `RealEstate_Dapper_Api` | REST API + JWT | `https://localhost:44310` |
-| `RealEstate_Dapper_UI` | MVC arayüz | `http://localhost:5101` |
+| `RealEstate_Dapper_UI` | MVC Arayüz | `http://localhost:5101` |
 
 ### Gereksinimler
 
@@ -70,8 +68,6 @@ Durdurmak için `Ctrl+C`, tamamen silmek için `docker compose down -v`.
 - `sqlcmd`
 
 ### Adımlar
-
-Zip veya git ile aldıktan sonra proje klasöründe:
 
 ```powershell
 dotnet restore
@@ -87,41 +83,43 @@ dotnet run --project .\RealEstate_Dapper_Api
 dotnet run --project .\RealEstate_Dapper_UI
 ```
 
-Tarayıcı: `http://localhost:5101` → `admin.test` / `Test123!`
+Tarayıcı: `http://localhost:5101` (`admin.test` / `Test123!`)
 
 ---
 
-## Migration dosyalarına ne zaman ihtiyaç var?
+## Veritabanı ve Migration Yönetimi
 
-| Senaryo | Ne yapmalı? |
-|---------|-------------|
-| **Docker ile açıyorum** | Hiçbir şey — `docker compose up` halleder |
-| **Projeyi sıfırdan açıyorum (manuel)** | Migration yok → `setup-test-database.ps1` yeterli |
-| **Canlıdaki eski `RealEstate` DB'sini güncelliyorum** | `migrations/001`–`012` sırayla, yedek aldıktan sonra |
+| Senaryo | Yapılacak İşlem |
+|---------|-----------------|
+| **Docker ile kurulum** | Ek işlem gerekmez (`docker compose up` şema ve demo veriyi otomatik kurar) |
+| **Sıfırdan manuel kurulum** | `.\scripts\setup-test-database.ps1` çalıştırmak yeterlidir |
+| **Mevcut bir veritabanını şema olarak güncelleme** | Yedek aldıktan sonra `migrations/001`–`012` dosyalarını sırayla uygulayın |
 
-`scripts/legacy/` altındaki eski SQL dosyalarını **çalıştırmayın** ([scripts/legacy/README.md](scripts/legacy/README.md)).
-
----
-
-## Production ortamı
-
-- JWT: `JwtSettings__Key`
-- UI → API: `ApiSettings__BaseUrl`
-- Veritabanı: `ConnectionStrings__connection`
-- CORS: `Cors__AllowedOrigins__0`, …
+> `scripts/legacy/` altındaki eski SQL dosyaları arşiv amaçlıdır, çalıştırılmamalıdır ([scripts/legacy/README.md](scripts/legacy/README.md)).
 
 ---
 
-## Otomatik testler
+## Production Yapılandırması
+
+Ortam değişkenleri (Environment Variables):
+
+- **JWT:** `JwtSettings__Key`
+- **UI → API:** `ApiSettings__BaseUrl`
+- **Veritabanı:** `ConnectionStrings__connection`
+- **CORS:** `Cors__AllowedOrigins__0`, ...
+
+---
+
+## Otomatik Testler
 
 ```powershell
 dotnet test .\RealEstate_Dapper_Api.Tests\RealEstate_Dapper_Api.Tests.csproj
 ```
 
-SQL + Playwright testleri: [RealEstate_Dapper_Api.Tests/README.md](RealEstate_Dapper_Api.Tests/README.md)
+SQL ve Playwright test kurulum detayları için: [RealEstate_Dapper_Api.Tests/README.md](RealEstate_Dapper_Api.Tests/README.md)
 
 ---
 
-## Mimari
+## Lisans
 
-Katman sınırları ve Dapper kuralları: [docs/architecture.md](docs/architecture.md)
+Bu proje, MIT lisanslı açık kaynak şablon (`EvokSoftwareOrganization`) temel alınarak mimari, güvenlik, iş akışları, Dockerizasyon ve test altyapısı açısından kapsamlı şekilde yeniden yapılandırılmış ve geliştirilmiştir. Detaylar için [LICENSE](LICENSE) dosyasına bakabilirsiniz.
